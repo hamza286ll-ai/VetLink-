@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Prepare Android SDK environment
+      - name: Prepare Android SDK 37
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "Using Android SDK at: $SDK_DIR"
@@ -31,8 +31,14 @@ jobs:
           if [ -n "$SDKMGR" ]; then
             echo "Found sdkmanager: $SDKMGR"
             yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -d "$SDK_DIR/platforms/android-37" ]; then
+              "$SDKMGR" "platforms;android-37.0" || "$SDKMGR" "platforms;android-37" || true
+            fi
+            if [ ! -d "$SDK_DIR/build-tools/37.0.0" ]; then
+              "$SDKMGR" "build-tools;37.0.0" || true
+            fi
           else
-            echo "sdkmanager not found on PATH; continuing with preinstalled SDK"
+            echo "sdkmanager not found; continuing with preinstalled SDK"
           fi
 
       - name: Ensure debug keystore exists for CI build
@@ -50,11 +56,13 @@ jobs:
           fi
 
       - name: Build Debug APK
-        env:
-          GRADLE_OPTS: "-Xmx3g -Dorg.gradle.daemon=false"
         run: |
-          chmod +x gradlew || true
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            --stacktrace
 
       - name: Verify APK output
         run: ls -lh app/build/outputs/apk/debug/app-debug.apk
