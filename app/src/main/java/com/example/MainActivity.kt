@@ -1,31 +1,58 @@
 package com.example
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import com.example.ui.components.VetLinkBottomNavBar
 import com.example.ui.components.VetLinkNavigationSheet
 import com.example.ui.components.VetLinkTopChrome
+import com.example.ui.data.VetAvailabilityRepository
+import com.example.ui.data.VetProfileRecord
 import com.example.ui.model.AccountRoleType
 import com.example.ui.model.AnimalScopeFilter
 import com.example.ui.model.VetLinkScreen
+import com.example.ui.screens.VetAvailabilityScreen
 import com.example.ui.screens.VetLinkAccessScreen
 import com.example.ui.screens.VetLinkDirectoryScreen
 import com.example.ui.screens.VetLinkHomeScreen
+import com.example.ui.screens.VetLinkProviderVerificationScreen
 import com.example.ui.screens.VetLinkRequestScreen
+import com.example.ui.screens.VetLinkRouteTrackingScreen
 import com.example.ui.theme.VetLinkTheme
 import com.example.ui.theme.VetNavy
+import com.example.ui.util.ArrivalStage
+import com.example.ui.util.LocationUiState
+import com.example.ui.util.NotificationUiStatus
+import com.example.ui.util.VetLinkLocationHelper
+import com.example.ui.util.VetLinkNotificationHelper
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +71,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun VetLinkApp() {
+    val context = LocalContext.current
+
     var currentScreen by remember { mutableStateOf(VetLinkScreen.HOME) }
     var selectedCategoryId by remember { mutableStateOf<String?>(null) }
     var selectedRegion by remember { mutableStateOf("الخرطوم") }
@@ -52,22 +81,228 @@ fun VetLinkApp() {
     var accessRole by remember { mutableStateOf(AccountRoleType.OWNER) }
     var menuSheetOpen by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        VetLinkTopChrome(
-            showBack = currentScreen != VetLinkScreen.HOME,
-            onBackClick = { currentScreen = VetLinkScreen.HOME },
-            onBrandClick = { currentScreen = VetLinkScreen.HOME },
-            onMenuClick = { menuSheetOpen = true },
-        )
+    var locationState by remember { mutableStateOf<LocationUiState>(LocationUiState.Idle) }
+    var nearbyAlertsEnabled by remember { mutableStateOf(false) }
+    var notificationStatus by remember { mutableStateOf<NotificationUiStatus>(NotificationUiStatus.Off) }
+    var cancelLocationFetch by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-        when (currentScreen) {
+    val coroutineScope = rememberCoroutineScope()
+    var currentUser by remember { mutableStateOf(runCatching { Firebase.auth.currentUser }.getOrNull()) }
+    var verifiedVets by remember { mutableStateOf<List<VetProfileRecord>>(emptyList()) }
+    var scheduleFeedback by remember { mutableStateOf<String?>(null) }
+    var isScheduling by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        VetLinkNotificationHelper.ensureNotificationChannel(context)
+    }
+
+    DisposableEffect(Unit) {
+        val auth = runCatching { Firebase.auth }.getOrNull()
+        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            currentUser = firebaseAuth.currentUser
+        }
+        auth?.addAuthStateListener(listener)
+        onDispose {
+            auth?.removeAuthStateListener(listener)
+            cancelLocationFetch?.invoke()
+            cancelLocationFetch = null
+        }
+    }
+
+    LaunchedEffect(currentUser?.uid) {
+        val uid = currentUser?.uid
+        if (uid == null) {
+            verifiedVets = emptyList()
+        } else {
+            val repo = runCatching { VetAvailabilityRepository(context) }.getOrNull()
+            repo?.observeVerifiedVets()
+                ?.catch { verifiedVets = emptyList() }
+                ?.collect { vets -> verifiedVets = vets }
+        }
+    }
+
+    val scheduleForLaterFlow: (String, String, String) -> Unit = { categoryId, region, description ->
+        if (currentUser == null) {
+            scheduleFeedback = context.getString(R.string.avail_schedule_preview)
+        } else {
+            isScheduling = true
+            scheduleFeedback = null
+            val detected = (locationState as? LocationUiState.Detected)?.result
+            val center = VetLinkLocationHelper.supportedRegionCenters.firstOrNull { it.name == region }
+                ?: VetLinkLocationHelper.supportedRegionCenters.first()
+            val lat = detected?.latitude ?: center.latitude
+            val lon = detected?.longitude ?: center.longitude
+            val repoRegion = if (VetLinkLocationHelper.isAllRegions(region)) "الخرطوم" else region
+            coroutineScope.launch {
+                val repo = VetAvailabilityRepository(context)
+                val result = repo.createServiceRequest(
+                    region = repoRegion,
+                    categoryId = categoryId,
+                    description = description,
+                    ownerLatitude = lat,
+                    ownerLongitude = lon,
+                    scheduledForTomorrow9Am = true,
+                )
+                isScheduling = false
+                scheduleFeedback = if (result.isSuccess) {
+                    context.getString(R.string.avail_schedule_saved)
+                } else {
+                    context.getString(R.string.avail_sync_error)
+                }
+            }
+        }
+    }
+
+    val startLocationLookup: () -> Unit = {
+        cancelLocationFetch?.invoke()
+        locationState = LocationUiState.Locating
+        cancelLocationFetch = VetLinkLocationHelper.fetchCurrentLocation(
+            context = context,
+            onResult = { result ->
+                cancelLocationFetch = null
+                locationState = LocationUiState.Detected(result)
+                selectedRegion = result.nearestRegion
+                if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+                    val regionLabel = if (result.isWithinCoverageArea) {
+                        result.nearestRegion
+                    } else {
+                        "${result.closestCityName} (${VetLinkLocationHelper.formatDistanceKm(result.distanceToRegionKm)})"
+                    }
+                    VetLinkNotificationHelper.sendLocalAlertNotification(
+                        context = context,
+                        title = context.getString(R.string.notifications_region_title),
+                        body = context.getString(R.string.notifications_region_body, regionLabel),
+                        notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_REGION_DETECTED,
+                    )
+                }
+            },
+            onError = { errorState ->
+                cancelLocationFetch = null
+                locationState = errorState
+            },
+        )
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            startLocationLookup()
+        } else {
+            locationState = LocationUiState.PermissionDenied
+        }
+    }
+
+    val requestLocationFlow: () -> Unit = {
+        if (VetLinkLocationHelper.hasLocationPermission(context)) {
+            startLocationLookup()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                ),
+            )
+        }
+    }
+
+    val enableAlertsAndNotify: () -> Unit = {
+        if (!VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+            nearbyAlertsEnabled = false
+            notificationStatus = NotificationUiStatus.SystemDisabled
+        } else {
+            nearbyAlertsEnabled = true
+            notificationStatus = NotificationUiStatus.Enabled
+            VetLinkNotificationHelper.sendLocalAlertNotification(
+                context = context,
+                title = context.getString(R.string.notifications_enabled_title),
+                body = context.getString(R.string.notifications_enabled_body, selectedRegion),
+                notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_ALERTS_ENABLED,
+            )
+        }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            enableAlertsAndNotify()
+        } else {
+            nearbyAlertsEnabled = false
+            notificationStatus = NotificationUiStatus.PermissionDenied
+        }
+    }
+
+    val toggleAlertsFlow: (Boolean) -> Unit = { enabled ->
+        if (!enabled) {
+            nearbyAlertsEnabled = false
+            notificationStatus = NotificationUiStatus.Off
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !VetLinkNotificationHelper.hasNotificationPermission(context)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            enableAlertsAndNotify()
+        }
+    }
+
+    val sendTestNotificationFlow: () -> Unit = {
+        val sent = VetLinkNotificationHelper.sendLocalAlertNotification(
+            context = context,
+            title = context.getString(R.string.notifications_test_title),
+            body = context.getString(R.string.notifications_test_body, selectedRegion),
+            notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_TEST,
+        )
+        notificationStatus = if (sent) {
+            NotificationUiStatus.TestSent
+        } else if (!VetLinkNotificationHelper.hasNotificationPermission(context)) {
+            nearbyAlertsEnabled = false
+            NotificationUiStatus.PermissionDenied
+        } else {
+            nearbyAlertsEnabled = false
+            NotificationUiStatus.SystemDisabled
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            VetLinkBottomNavBar(
+                currentScreen = currentScreen,
+                onNavigate = { target -> currentScreen = target },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            VetLinkTopChrome(
+                showBack = currentScreen != VetLinkScreen.HOME,
+                onBackClick = { currentScreen = VetLinkScreen.HOME },
+                onBrandClick = { currentScreen = VetLinkScreen.HOME },
+                onMenuClick = { menuSheetOpen = true },
+            )
+
+            when (currentScreen) {
             VetLinkScreen.HOME -> VetLinkHomeScreen(
                 selectedCategoryId = selectedCategoryId,
                 selectedRegion = selectedRegion,
                 animalScope = animalScope,
+                locationState = locationState,
+                nearbyAlertsEnabled = nearbyAlertsEnabled,
+                notificationStatus = notificationStatus,
                 onSelectCategory = { selectedCategoryId = it },
                 onSelectRegion = { selectedRegion = it },
                 onSelectScope = { animalScope = it },
+                onRequestLocation = requestLocationFlow,
+                onToggleAlerts = toggleAlertsFlow,
+                onSendTestNotification = sendTestNotificationFlow,
+                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
                 onSearchNow = { currentScreen = VetLinkScreen.DIRECTORY },
                 onOpenDirectory = { catId ->
                     selectedCategoryId = catId
@@ -82,13 +317,31 @@ fun VetLinkApp() {
                 selectedCategoryId = selectedCategoryId,
                 selectedRegion = selectedRegion,
                 searchQuery = searchQuery,
+                locationState = locationState,
+                nearbyAlertsEnabled = nearbyAlertsEnabled,
+                notificationStatus = notificationStatus,
+                verifiedVets = verifiedVets,
+                scheduleFeedback = scheduleFeedback,
+                isScheduling = isScheduling,
                 onSelectCategory = { selectedCategoryId = it },
                 onSelectRegion = { selectedRegion = it },
                 onSearchQueryChange = { searchQuery = it },
+                onRequestLocation = requestLocationFlow,
+                onToggleAlerts = toggleAlertsFlow,
+                onSendTestNotification = sendTestNotificationFlow,
+                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
                 onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
                 onOpenAccessProvider = {
                     accessRole = AccountRoleType.PROVIDER
-                    currentScreen = VetLinkScreen.ACCESS
+                    currentScreen = VetLinkScreen.PROVIDER_VERIFICATION
+                },
+                onOpenVetAvailability = { currentScreen = VetLinkScreen.VET_AVAILABILITY },
+                onScheduleLater = {
+                    scheduleForLaterFlow(
+                        selectedCategoryId ?: "doctors",
+                        selectedRegion,
+                        "طلب موعد بيطري مجدول لغدٍ الساعة 9:00 صباحًا",
+                    )
                 },
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
@@ -97,15 +350,73 @@ fun VetLinkApp() {
             VetLinkScreen.REQUEST -> VetLinkRequestScreen(
                 initialCategoryId = selectedCategoryId,
                 initialRegion = selectedRegion,
+                scheduleFeedback = scheduleFeedback,
+                isScheduling = isScheduling,
+                onScheduleLater = scheduleForLaterFlow,
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+            )
+
+            VetLinkScreen.VET_AVAILABILITY -> VetAvailabilityScreen(
+                selectedRegion = selectedRegion,
+                locationState = locationState,
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
             )
 
             VetLinkScreen.ACCESS -> VetLinkAccessScreen(
                 initialRole = accessRole,
+                onOpenProviderVerification = { currentScreen = VetLinkScreen.PROVIDER_VERIFICATION },
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
             )
+
+            VetLinkScreen.PROVIDER_VERIFICATION -> VetLinkProviderVerificationScreen(
+                initialRegion = selectedRegion,
+                onSubmittedForReview = { typeLabel, attachedCount ->
+                    if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+                        VetLinkNotificationHelper.sendLocalAlertNotification(
+                            context = context,
+                            title = context.getString(R.string.verify_notif_title),
+                            body = context.getString(R.string.verify_notif_body, typeLabel, attachedCount),
+                            notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 1,
+                        )
+                    }
+                },
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+            )
+
+            VetLinkScreen.ROUTE_TRACKING -> VetLinkRouteTrackingScreen(
+                selectedRegion = selectedRegion,
+                locationState = locationState,
+                onStageAlert = { stage, regionLabel, remainingDistText ->
+                    if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+                        val (title, body, id) = when (stage) {
+                            ArrivalStage.APPROACHING -> Triple(
+                                context.getString(R.string.tracking_notif_approaching_title),
+                                context.getString(R.string.tracking_notif_approaching_body, regionLabel, remainingDistText),
+                                VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 2,
+                            )
+                            ArrivalStage.ARRIVED -> Triple(
+                                context.getString(R.string.tracking_notif_arrived_title),
+                                context.getString(R.string.tracking_notif_arrived_body, regionLabel),
+                                VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 3,
+                            )
+                            ArrivalStage.EN_ROUTE -> return@VetLinkRouteTrackingScreen
+                        }
+                        VetLinkNotificationHelper.sendLocalAlertNotification(
+                            context = context,
+                            title = title,
+                            body = body,
+                            notificationId = id,
+                        )
+                    }
+                },
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+            )
+            }
         }
     }
 

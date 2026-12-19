@@ -6,32 +6,48 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -55,6 +71,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -72,6 +89,122 @@ import com.example.ui.theme.VetTealBright
 import com.example.ui.theme.VetTealIconBg
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+
+/**
+ * Centers content comfortably with max readable width on tablets/foldables and
+ * adapts horizontal padding smoothly for compact (< 360dp) vs standard phones.
+ */
+@Composable
+fun VetResponsiveContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable (isCompact: Boolean) -> Unit,
+) {
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val isCompact = maxWidth < 360.dp
+        val horizontalPadding = when {
+            maxWidth < 360.dp -> 14.dp
+            maxWidth < 600.dp -> 20.dp
+            else -> 28.dp
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 640.dp)
+                .padding(horizontal = horizontalPadding),
+        ) {
+            content(isCompact)
+        }
+    }
+}
+
+private data class BottomNavItemSpec(
+    val screen: VetLinkScreen,
+    val labelRes: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val tag: String,
+)
+
+@Composable
+fun VetLinkBottomNavBar(
+    currentScreen: VetLinkScreen,
+    onNavigate: (VetLinkScreen) -> Unit,
+) {
+    val items = listOf(
+        BottomNavItemSpec(
+            screen = VetLinkScreen.HOME,
+            labelRes = R.string.bottom_nav_home,
+            icon = Icons.Outlined.Home,
+            selectedIcon = Icons.Filled.Home,
+            tag = "bottom_nav_home",
+        ),
+        BottomNavItemSpec(
+            screen = VetLinkScreen.DIRECTORY,
+            labelRes = R.string.bottom_nav_directory,
+            icon = Icons.Outlined.Search,
+            selectedIcon = Icons.Filled.Search,
+            tag = "bottom_nav_directory",
+        ),
+        BottomNavItemSpec(
+            screen = VetLinkScreen.VET_AVAILABILITY,
+            labelRes = R.string.bottom_nav_availability,
+            icon = Icons.Outlined.PowerSettingsNew,
+            selectedIcon = Icons.Filled.PowerSettingsNew,
+            tag = "bottom_nav_availability",
+        ),
+        BottomNavItemSpec(
+            screen = VetLinkScreen.ROUTE_TRACKING,
+            labelRes = R.string.bottom_nav_tracking,
+            icon = Icons.Outlined.Map,
+            selectedIcon = Icons.Filled.Map,
+            tag = "bottom_nav_tracking",
+        ),
+    )
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = VetDivider, thickness = 1.dp)
+        NavigationBar(
+            containerColor = VetSurface,
+            tonalElevation = 0.dp,
+            windowInsets = WindowInsets.navigationBars,
+        ) {
+            items.forEach { item ->
+                val selected = currentScreen == item.screen
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { onNavigate(item.screen) },
+                    modifier = Modifier.testTag(item.tag),
+                    icon = {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = stringResource(item.labelRes),
+                            modifier = Modifier.size(22.dp),
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(item.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = VetTeal,
+                        selectedTextColor = VetNavy,
+                        indicatorColor = VetMintSoft,
+                        unselectedIconColor = VetTextSecondary,
+                        unselectedTextColor = VetTextSecondary,
+                    ),
+                )
+            }
+        }
+    }
+}
 
 /**
  * Custom V-shaped VetLink brand emblem with a crisp veterinary heartbeat pulse line.
@@ -208,8 +341,10 @@ fun VetLinkTopChrome(
                 Text(
                     text = stringResource(R.string.topline_banner),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = Color.White.copy(alpha = 0.94f),
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -224,7 +359,7 @@ fun VetLinkTopChrome(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -312,6 +447,7 @@ fun VetLinkNavigationSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp)
                 .navigationBarsPadding(),
@@ -375,6 +511,36 @@ fun VetLinkNavigationSheet(
                     onDismiss()
                 },
             )
+            NavSheetItem(
+                label = stringResource(R.string.menu_provider_verification),
+                icon = Icons.Outlined.VerifiedUser,
+                selected = currentScreen == VetLinkScreen.PROVIDER_VERIFICATION,
+                tag = "nav_provider_verification",
+                onClick = {
+                    onNavigate(VetLinkScreen.PROVIDER_VERIFICATION)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_vet_availability),
+                icon = Icons.Outlined.PowerSettingsNew,
+                selected = currentScreen == VetLinkScreen.VET_AVAILABILITY,
+                tag = "nav_vet_availability",
+                onClick = {
+                    onNavigate(VetLinkScreen.VET_AVAILABILITY)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_route_tracking),
+                icon = Icons.Outlined.Map,
+                selected = currentScreen == VetLinkScreen.ROUTE_TRACKING,
+                tag = "nav_route_tracking",
+                onClick = {
+                    onNavigate(VetLinkScreen.ROUTE_TRACKING)
+                    onDismiss()
+                },
+            )
         }
     }
 }
@@ -424,50 +590,51 @@ fun VetLinkFooter(
         modifier = Modifier.fillMaxWidth(),
         color = VetSurface,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 32.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+        VetResponsiveContainer(
+            modifier = Modifier.padding(vertical = 28.dp),
         ) {
-            VetLinkBrandLockup(logoSize = 46.dp, onClick = onBrandClick)
-            Text(
-                text = stringResource(R.string.footer_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = VetTextSecondary,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.footer_locations),
-                style = MaterialTheme.typography.titleMedium,
-                color = VetNavy,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = stringResource(R.string.footer_status),
-                style = MaterialTheme.typography.bodyMedium,
-                color = VetTextSecondary,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            HorizontalDivider(color = VetDivider, thickness = 1.dp)
-            Spacer(modifier = Modifier.height(4.dp))
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                VetLinkBrandLockup(logoSize = 44.dp, onClick = onBrandClick)
                 Text(
-                    text = stringResource(R.string.footer_copyright),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = VetTextMuted,
+                    text = stringResource(R.string.footer_tagline),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VetTextSecondary,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.footer_locations),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = VetNavy,
+                    fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = stringResource(R.string.footer_closing),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = VetTextMuted,
-                    textAlign = TextAlign.End,
+                    text = stringResource(R.string.footer_status),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VetTextSecondary,
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                HorizontalDivider(color = VetDivider, thickness = 1.dp)
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.footer_copyright),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = VetTextMuted,
+                    )
+                    Text(
+                        text = stringResource(R.string.footer_closing),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = VetTextMuted,
+                        textAlign = TextAlign.End,
+                    )
+                }
             }
         }
     }

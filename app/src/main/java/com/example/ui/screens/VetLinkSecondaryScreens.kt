@@ -29,8 +29,11 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -59,14 +62,25 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.VetLinkEmptyDirectoryEmblem
 import com.example.ui.components.VetLinkFooter
+import com.example.ui.components.VetLinkNearbyAlertsCard
+import com.example.ui.components.VetResponsiveContainer
+import com.example.ui.data.VetAvailabilityLogic
+import com.example.ui.data.VetPresenceStatus
+import com.example.ui.data.VetProfileRecord
 import com.example.ui.model.AccountRoleType
+import com.example.ui.model.khartoumStateLocalities
 import com.example.ui.model.vetRegions
 import com.example.ui.model.vetServiceCategories
+import com.example.ui.util.LocationUiState
+import com.example.ui.util.NotificationUiStatus
+import com.example.ui.util.VetLinkLocationHelper
 import com.example.ui.theme.VetCanvas
 import com.example.ui.theme.VetCardBorder
 import com.example.ui.theme.VetMintBorder
 import com.example.ui.theme.VetMintSoft
 import com.example.ui.theme.VetNavy
+import com.example.ui.theme.VetOliveAccent
+import com.example.ui.theme.VetPeachAccent
 import com.example.ui.theme.VetSurface
 import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
@@ -78,17 +92,52 @@ fun VetLinkDirectoryScreen(
     selectedCategoryId: String?,
     selectedRegion: String,
     searchQuery: String,
+    locationState: LocationUiState,
+    nearbyAlertsEnabled: Boolean,
+    notificationStatus: NotificationUiStatus,
+    verifiedVets: List<VetProfileRecord> = emptyList(),
+    scheduleFeedback: String? = null,
+    isScheduling: Boolean = false,
     onSelectCategory: (String?) -> Unit,
     onSelectRegion: (String) -> Unit,
     onSearchQueryChange: (String) -> Unit,
+    onRequestLocation: () -> Unit,
+    onToggleAlerts: (Boolean) -> Unit,
+    onSendTestNotification: () -> Unit,
+    onOpenRouteTracking: () -> Unit,
     onOpenRequest: () -> Unit,
     onOpenAccessProvider: () -> Unit,
+    onOpenVetAvailability: () -> Unit = {},
+    onScheduleLater: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onBack)
     var regionOpen by remember { mutableStateOf(false) }
     val activeCategoryTitle = vetServiceCategories.firstOrNull { it.id == selectedCategoryId }?.title
+    val detectedLocation = (locationState as? LocationUiState.Detected)?.result
+    val refCenter = VetLinkLocationHelper.supportedRegionCenters.firstOrNull {
+        it.name == selectedRegion
+    } ?: VetLinkLocationHelper.supportedRegionCenters.first()
+    val ownerLat = detectedLocation?.latitude ?: refCenter.latitude
+    val ownerLon = detectedLocation?.longitude ?: refCenter.longitude
+
+    val filteredVets = remember(verifiedVets, selectedRegion, searchQuery) {
+        val query = searchQuery.trim()
+        verifiedVets.filter { vet ->
+            val regionOk = VetLinkLocationHelper.isAllRegions(selectedRegion) || vet.region == selectedRegion
+            val queryOk = query.isEmpty() ||
+                vet.displayName.contains(query, ignoreCase = true) ||
+                vet.specialty.contains(query, ignoreCase = true) ||
+                vet.region.contains(query, ignoreCase = true)
+            vet.isVerified && regionOk && queryOk
+        }.sortedBy { vet ->
+            VetLinkLocationHelper.haversineDistanceKm(ownerLat, ownerLon, vet.latitude, vet.longitude)
+        }
+    }
+    val availableWithin15Km = remember(filteredVets, ownerLat, ownerLon) {
+        VetAvailabilityLogic.matchAvailableVetsWithin15Km(ownerLat, ownerLon, filteredVets)
+    }
 
     LazyColumn(
         modifier = modifier
@@ -96,12 +145,13 @@ fun VetLinkDirectoryScreen(
             .background(VetCanvas),
     ) {
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            VetResponsiveContainer(
+                modifier = Modifier.padding(vertical = 22.dp),
             ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 Text(
                     text = "الرئيسية / دليل الخدمات",
                     style = MaterialTheme.typography.labelMedium,
@@ -200,6 +250,16 @@ fun VetLinkDirectoryScreen(
                     }
                 }
 
+                VetLinkNearbyAlertsCard(
+                    locationState = locationState,
+                    nearbyAlertsEnabled = nearbyAlertsEnabled,
+                    notificationStatus = notificationStatus,
+                    onRequestLocation = onRequestLocation,
+                    onToggleAlerts = onToggleAlerts,
+                    onSendTestNotification = onSendTestNotification,
+                    onOpenRouteTracking = onOpenRouteTracking,
+                )
+
                 // Category filter chips
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
@@ -219,6 +279,9 @@ fun VetLinkDirectoryScreen(
                 }
 
                 // Selected summary pill
+                val detectedSuffix = (locationState as? LocationUiState.Detected)?.result?.let { res ->
+                    " · الأقرب: ${res.closestCityName} (${VetLinkLocationHelper.formatDistanceKm(res.distanceToRegionKm)})"
+                }.orEmpty()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -230,85 +293,222 @@ fun VetLinkDirectoryScreen(
                             .background(VetTeal),
                     )
                     Text(
-                        text = (activeCategoryTitle ?: "كل فئات الخدمات") + " · " + selectedRegion,
+                        text = (activeCategoryTitle ?: "كل فئات الخدمات") + " · " + selectedRegion + detectedSuffix,
                         style = MaterialTheme.typography.labelLarge,
                         color = VetTextSecondary,
                     )
                 }
 
-                // Honest empty state card (zero fake listings)
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = VetSurface,
-                    border = BorderStroke(1.dp, VetCardBorder),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        VetLinkEmptyDirectoryEmblem(icon = Icons.Outlined.Assignment)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(VetTeal),
+                VetStatusLegendCard()
+
+                // Live verified vets list when available from Firestore
+                if (filteredVets.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        filteredVets.forEach { vet ->
+                            val distanceKm = VetLinkLocationHelper.haversineDistanceKm(
+                                ownerLat,
+                                ownerLon,
+                                vet.latitude,
+                                vet.longitude,
                             )
-                            Text(
-                                text = "لا نتائج مطابقة",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = VetTextSecondary,
+                            DirectoryVetStatusCard(
+                                vet = vet,
+                                distanceKm = distanceKm,
+                                withinRadius = distanceKm <= VetAvailabilityLogic.MAX_MATCH_RADIUS_KM,
                             )
-                        }
-                        Text(
-                            text = "لا توجد ملفات موثّقة في هذا البحث",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = VetNavy,
-                            textAlign = TextAlign.Center,
-                        )
-                        Text(
-                            text = "لا توجد حاليًا بيانات مقدمي خدمة مطابقة للفئة أو المنطقة المختارة. لا نعرض سجلات تجريبية على أنها أعمال حقيقية.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = VetTextSecondary,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Button(
-                            onClick = onOpenAccessProvider,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .testTag("directory_join_provider_button"),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = VetTeal,
-                                contentColor = Color.White,
-                            ),
-                        ) {
-                            Text("تقدّم كمقدم خدمة للمراجعة")
-                        }
-                        OutlinedButton(
-                            onClick = onOpenRequest,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, VetCardBorder),
-                        ) {
-                            Text("استعرض نموذج طلب الخدمة", color = VetNavy)
                         }
                     }
+                }
+
+                // Show honest no-vets-available + Schedule for later card when no verified vet is available within 15km
+                if (availableWithin15Km.isEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = VetSurface,
+                        border = BorderStroke(1.dp, VetCardBorder),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            VetLinkEmptyDirectoryEmblem(icon = Icons.Outlined.Assignment)
+                            Text(
+                                text = stringResource(R.string.avail_no_vets_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = VetNavy,
+                                textAlign = TextAlign.Center,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = stringResource(R.string.avail_no_vets_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = VetTextSecondary,
+                                textAlign = TextAlign.Center,
+                            )
+                            if (scheduleFeedback != null) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = VetMintSoft,
+                                    border = BorderStroke(1.dp, VetMintBorder),
+                                ) {
+                                    Text(
+                                        text = scheduleFeedback,
+                                        modifier = Modifier.padding(12.dp),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = VetNavy,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Button(
+                                onClick = onScheduleLater,
+                                enabled = !isScheduling,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("directory_schedule_later_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = VetTeal,
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                if (isScheduling) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        color = Color.White,
+                                        strokeWidth = 2.dp,
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Schedule,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.avail_schedule_button))
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = onOpenAccessProvider,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("directory_join_provider_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, VetCardBorder),
+                            ) {
+                                Text("تقدّم كمقدم خدمة للمراجعة", color = VetNavy)
+                            }
+                            OutlinedButton(
+                                onClick = onOpenRequest,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, VetCardBorder),
+                            ) {
+                                Text("استعرض نموذج طلب الخدمة", color = VetNavy)
+                            }
+                            OutlinedButton(
+                                onClick = onOpenVetAvailability,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("directory_open_availability_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, VetCardBorder),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PowerSettingsNew,
+                                    contentDescription = null,
+                                    tint = VetTeal,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.menu_vet_availability), color = VetNavy)
+                            }
+                        }
+                    }
+                }
                 }
             }
         }
         item { VetLinkFooter(onBrandClick = onBack) }
+    }
+}
+
+@Composable
+private fun DirectoryVetStatusCard(
+    vet: VetProfileRecord,
+    distanceKm: Double,
+    withinRadius: Boolean,
+) {
+    val status = vet.presenceStatus
+    val dotColor = when (status) {
+        VetPresenceStatus.AVAILABLE -> VetOliveAccent
+        VetPresenceStatus.BUSY -> VetPeachAccent
+        VetPresenceStatus.OFFLINE -> VetTextMuted
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = VetSurface,
+        border = BorderStroke(1.dp, VetCardBorder),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .background(dotColor),
+                    )
+                    Text(
+                        text = vet.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = VetNavy,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Text(
+                    text = "${vet.specialty} · ${vet.region} · ${VetLinkLocationHelper.formatDistanceKm(distanceKm)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VetTextSecondary,
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (status == VetPresenceStatus.AVAILABLE && withinRadius) VetMintSoft else VetCanvas,
+                border = BorderStroke(1.dp, VetCardBorder),
+            ) {
+                Text(
+                    text = status.arabicLabel,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = VetNavy,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
     }
 }
 
@@ -338,12 +538,15 @@ private fun DirectoryChip(
 fun VetLinkRequestScreen(
     initialCategoryId: String?,
     initialRegion: String,
+    scheduleFeedback: String? = null,
+    isScheduling: Boolean = false,
+    onScheduleLater: (categoryId: String, region: String, description: String) -> Unit = { _, _, _ -> },
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onBack)
     var categoryId by remember { mutableStateOf(initialCategoryId ?: "doctors") }
-    var region by remember { mutableStateOf(if (initialRegion == "كل المناطق") "الخرطوم" else initialRegion) }
+    var region by remember { mutableStateOf(if (VetLinkLocationHelper.isAllRegions(initialRegion)) "الخرطوم" else initialRegion) }
     var description by remember { mutableStateOf("") }
     var previewSaved by remember { mutableStateOf(false) }
     var categoryOpen by remember { mutableStateOf(false) }
@@ -357,12 +560,13 @@ fun VetLinkRequestScreen(
             .background(VetCanvas),
     ) {
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+            VetResponsiveContainer(
+                modifier = Modifier.padding(vertical = 22.dp),
             ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                 Text(
                     text = "الرئيسية / طلب خدمة",
                     style = MaterialTheme.typography.labelMedium,
@@ -503,7 +707,7 @@ fun VetLinkRequestScreen(
                                 onDismissRequest = { regionOpen = false },
                                 containerColor = VetSurface,
                             ) {
-                                listOf("الخرطوم", "أم درمان", "بحري", "منطقة أخرى").forEach { item ->
+                                khartoumStateLocalities.forEach { item ->
                                     DropdownMenuItem(
                                         text = { Text(item) },
                                         onClick = {
@@ -584,6 +788,39 @@ fun VetLinkRequestScreen(
                             )
                         }
 
+                        OutlinedButton(
+                            onClick = {
+                                val note = description.trim().ifBlank { "طلب موعد بيطري مجدول لغدٍ الساعة 9:00 صباحًا" }
+                                onScheduleLater(categoryId, region, note)
+                            },
+                            enabled = !isScheduling,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("request_schedule_later_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.55f)),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Schedule,
+                                contentDescription = null,
+                                tint = VetTealDeep,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.avail_schedule_button), color = VetNavy)
+                        }
+
+                        if (scheduleFeedback != null) {
+                            Text(
+                                text = scheduleFeedback,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VetTealDeep,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
                         Text(
                             text = "لا توجد رسوم أو مدفوعات داخل VetLink. أدخل 5 أحرف على الأقل لمعاينة النموذج.",
                             style = MaterialTheme.typography.labelSmall,
@@ -592,6 +829,7 @@ fun VetLinkRequestScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                }
                 }
             }
         }
@@ -602,6 +840,7 @@ fun VetLinkRequestScreen(
 @Composable
 fun VetLinkAccessScreen(
     initialRole: AccountRoleType,
+    onOpenProviderVerification: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -614,12 +853,13 @@ fun VetLinkAccessScreen(
             .background(VetCanvas),
     ) {
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            VetResponsiveContainer(
+                modifier = Modifier.padding(vertical = 22.dp),
             ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                 Text(
                     text = "الرئيسية / الحساب",
                     style = MaterialTheme.typography.labelMedium,
@@ -712,6 +952,27 @@ fun VetLinkAccessScreen(
                             }
                         }
 
+                        Button(
+                            onClick = onOpenProviderVerification,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("access_verify_provider_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = VetTeal,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.VerifiedUser,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.access_verify_cta))
+                        }
+
                         OutlinedButton(
                             onClick = onBack,
                             modifier = Modifier
@@ -723,6 +984,7 @@ fun VetLinkAccessScreen(
                             Text("العودة إلى الرئيسية", color = VetNavy)
                         }
                     }
+                }
                 }
             }
         }

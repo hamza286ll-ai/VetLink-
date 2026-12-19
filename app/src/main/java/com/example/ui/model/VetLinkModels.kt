@@ -25,6 +25,9 @@ enum class VetLinkScreen {
     DIRECTORY,
     REQUEST,
     ACCESS,
+    PROVIDER_VERIFICATION,
+    ROUTE_TRACKING,
+    VET_AVAILABILITY,
 }
 
 enum class AnimalScopeFilter {
@@ -105,9 +108,14 @@ val vetServiceCategories: List<VetServiceCategory> = listOf(
     ),
 )
 
-val vetRegions: List<String> = listOf(
+val khartoumStateLocalities: List<String> = listOf(
     "الخرطوم",
     "أم درمان",
     "بحري",
-    "كل المناطق",
+    "شرق النيل",
+    "كرري",
+    "أمبدة",
+    "جبل أولياء",
 )
+
+val vetRegions: List<String> = khartoumStateLocalities + "كل محليات ولاية الخرطوم"

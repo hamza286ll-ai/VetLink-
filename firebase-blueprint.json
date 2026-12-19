@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "VetProfile": {
+      "title": "VetProfile",
+      "description": "Veterinarian profile and real-time availability state stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this veterinarian profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public veterinarian display name."
+        },
+        "region": {
+          "type": "string",
+          "description": "Primary service region in Greater Khartoum."
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Veterinary specialty label."
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "True when the veterinarian is online and accepting new requests."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "busy", "offline"],
+          "description": "Current live status indicator (green=available, yellow=busy, grey=offline)."
+        },
+        "previousStatus": {
+          "type": "string",
+          "enum": ["available", "offline"],
+          "description": "Status to restore automatically when an active consultation completes."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Admin-controlled manual verification flag. Clients cannot set this to true."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Approximate service latitude for 15km matching."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Approximate service longitude for 15km matching."
+        },
+        "availableSince": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when availability was last toggled ON (FieldValue.serverTimestamp())."
+        },
+        "lastOnlineAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest online heartbeat (FieldValue.serverTimestamp())."
+        },
+        "autoOffAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional scheduled timestamp when the vet auto-switches offline (1h / 3h timer)."
+        },
+        "autoOffMode": {
+          "type": "string",
+          "enum": ["manual", "one_hour", "three_hours"],
+          "description": "Selected auto-offline timer mode."
+        },
+        "onlineSecondsToday": {
+          "type": "integer",
+          "description": "Cumulative seconds online today."
+        },
+        "requestsReceivedToday": {
+          "type": "integer",
+          "description": "Requests received while online today."
+        },
+        "requestsMissedToday": {
+          "type": "integer",
+          "description": "Requests missed while offline or busy today."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "displayName",
+        "region",
+        "specialty",
+        "isAvailable",
+        "status",
+        "previousStatus",
+        "isVerified",
+        "latitude",
+        "longitude",
+        "autoOffMode",
+        "onlineSecondsToday",
+        "requestsReceivedToday",
+        "requestsMissedToday",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceRequest": {
+      "title": "ServiceRequest",
+      "description": "Owner veterinary request or scheduled-for-later booking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated owner UID creating the request."
+        },
+        "assignedVetId": {
+          "type": "string",
+          "description": "Optional UID of the verified, available vet assigned to this request."
+        },
+        "region": {
+          "type": "string",
+          "description": "Requested service region."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Service category identifier."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of care needed."
+        },
+        "ownerLatitude": {
+          "type": "number",
+          "description": "Owner foreground latitude for 15km matching."
+        },
+        "ownerLongitude": {
+          "type": "number",
+          "description": "Owner foreground longitude for 15km matching."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "scheduled", "accepted", "completed", "cancelled"],
+          "description": "Request lifecycle status."
+        },
+        "scheduledFor": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional future timestamp when owner schedules for later (e.g., tomorrow 9 AM)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "ownerId",
+        "region",
+        "categoryId",
+        "description",
+        "ownerLatitude",
+        "ownerLongitude",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/vets/{vetId}": {
+      "schema": { "$ref": "#/entities/VetProfile" },
+      "description": "Veterinarian profiles with self-managed availability toggle, heartbeat timestamps, and admin-locked verification flag."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ServiceRequest" },
+      "description": "Veterinary service requests and scheduled-for-later bookings scoped to owner and assigned veterinarian."
+    }
+  }
+}

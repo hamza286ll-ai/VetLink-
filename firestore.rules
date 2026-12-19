@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCoord(lat, lon) {
+      return lat is number && lat >= -90 && lat <= 90 &&
+             lon is number && lon >= -180 && lon <= 180;
+    }
+
+    function isValidVetProfile(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+             data.region is string && data.region.size() >= 2 && data.region.size() <= 40 &&
+             data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 60 &&
+             data.isAvailable is bool &&
+             data.status in ['available', 'busy', 'offline'] &&
+             data.previousStatus in ['available', 'offline'] &&
+             data.isVerified is bool &&
+             isValidCoord(data.latitude, data.longitude) &&
+             data.autoOffMode in ['manual', 'one_hour', 'three_hours'] &&
+             data.onlineSecondsToday is int && data.onlineSecondsToday >= 0 && data.onlineSecondsToday <= 86400 &&
+             data.requestsReceivedToday is int && data.requestsReceivedToday >= 0 && data.requestsReceivedToday <= 10000 &&
+             data.requestsMissedToday is int && data.requestsMissedToday >= 0 && data.requestsMissedToday <= 10000 &&
+             (!('availableSince' in data) || data.availableSince == null || (data.availableSince is timestamp && data.availableSince <= request.time)) &&
+             (!('lastOnlineAt' in data) || data.lastOnlineAt == null || (data.lastOnlineAt is timestamp && data.lastOnlineAt <= request.time)) &&
+             (!('autoOffAt' in data) || data.autoOffAt == null || data.autoOffAt is timestamp) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidServiceRequest(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             (!('assignedVetId' in data) || data.assignedVetId == null || (data.assignedVetId is string && data.assignedVetId.size() >= 1 && data.assignedVetId.size() <= 128)) &&
+             data.region is string && data.region.size() >= 2 && data.region.size() <= 40 &&
+             data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 40 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
+             isValidCoord(data.ownerLatitude, data.ownerLongitude) &&
+             data.status in ['open', 'scheduled', 'accepted', 'completed', 'cancelled'] &&
+             (!('scheduledFor' in data) || data.scheduledFor == null || data.scheduledFor is timestamp) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Veterinarian profiles & availability status
+    match /vets/{vetId} {
+      allow get: if isSignedIn() && isValidId(vetId) && (
+        request.auth.uid == vetId ||
+        existing().isVerified == true
+      );
+
+      // Owners query only verified vets (.whereEqualTo("isVerified", true)); vets query their own document.
+      allow list: if isSignedIn() && (
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.isVerified == true
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(vetId) &&
+        request.auth.uid == vetId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().isVerified == false &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().keys().hasAll([
+          'ownerUid', 'displayName', 'region', 'specialty',
+          'isAvailable', 'status', 'previousStatus', 'isVerified',
+          'latitude', 'longitude', 'autoOffMode',
+          'onlineSecondsToday', 'requestsReceivedToday', 'requestsMissedToday',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'displayName', 'region', 'specialty',
+          'isAvailable', 'status', 'previousStatus', 'isVerified',
+          'latitude', 'longitude', 'availableSince', 'lastOnlineAt',
+          'autoOffAt', 'autoOffMode',
+          'onlineSecondsToday', 'requestsReceivedToday', 'requestsMissedToday',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidVetProfile(incoming());
+
+      // Action-based update: vet can update ONLY their own availability/heartbeat/profile fields (never isVerified).
+      allow update: if isSignedIn() &&
+        isValidId(vetId) &&
+        isValidVetProfile(incoming()) &&
+        request.auth.uid == vetId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().isVerified == existing().isVerified &&
+        incoming().createdAt == existing().createdAt && (
+          // Action 1: Toggle availability, busy/consultation transition, auto-off timer, or heartbeat
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'isAvailable', 'status', 'previousStatus',
+              'availableSince', 'lastOnlineAt', 'autoOffAt',
+              'autoOffMode', 'onlineSecondsToday', 'updatedAt'
+            ]) &&
+            // Consistency invariant: offline/busy cannot advertise isAvailable == true
+            (incoming().status == 'available' ? incoming().isAvailable == true : incoming().isAvailable == false)
+          ) ||
+          // Action 2: Vet updates their own basic display info / location
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'region', 'specialty', 'latitude', 'longitude', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Owner service requests & scheduled-for-later bookings
+    match /requests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (
+        existing().ownerId == request.auth.uid ||
+        existing().assignedVetId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.assignedVetId == request.auth.uid
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(requestId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status in ['open', 'scheduled'] &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().keys().hasAll([
+          'ownerId', 'region', 'categoryId', 'description',
+          'ownerLatitude', 'ownerLongitude', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'assignedVetId', 'region', 'categoryId', 'description',
+          'ownerLatitude', 'ownerLongitude', 'status', 'scheduledFor',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidServiceRequest(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(requestId) &&
+        isValidServiceRequest(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        // Terminal state lock
+        !(existing().status in ['completed', 'cancelled']) && (
+          // Owner may cancel their own request
+          (
+            request.auth.uid == existing().ownerId &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Assigned vet may accept or complete the request
+          (
+            request.auth.uid == existing().assignedVetId &&
+            incoming().status in ['accepted', 'completed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+  }
+}
