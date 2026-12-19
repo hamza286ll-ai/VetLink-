@@ -5,12 +5,18 @@ on:
     branches: ["main", "master"]
   workflow_dispatch:
 
+concurrency:
+  group: build-vetlink-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,43 +26,64 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       - name: Prepare Android SDK 37
+        shell: bash
         run: |
+          set -euo pipefail
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "Using Android SDK at: $SDK_DIR"
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
           SDKMGR="$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1 || true)"
-          if [ -n "$SDKMGR" ]; then
-            echo "Found sdkmanager: $SDKMGR"
-            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
-            if [ ! -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -d "$SDK_DIR/platforms/android-37" ]; then
-              "$SDKMGR" "platforms;android-37.0" || "$SDKMGR" "platforms;android-37" || true
-            fi
-            if [ ! -d "$SDK_DIR/build-tools/37.0.0" ]; then
-              "$SDKMGR" "build-tools;37.0.0" || true
-            fi
-          else
-            echo "sdkmanager not found; continuing with preinstalled SDK"
+          if [ -z "$SDKMGR" ]; then
+            echo "::error::sdkmanager was not found under $SDK_DIR"
+            exit 1
+          fi
+          echo "Found sdkmanager: $SDKMGR"
+
+          set +o pipefail
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          set -o pipefail
+
+          if [ ! -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -d "$SDK_DIR/platforms/android-37" ]; then
+            "$SDKMGR" --install "platforms;android-37.0" || "$SDKMGR" --install "platforms;android-37"
+          fi
+          if [ ! -d "$SDK_DIR/build-tools/37.0.0" ]; then
+            "$SDKMGR" --install "build-tools;37.0.0"
           fi
 
-      - name: Ensure debug keystore exists for CI build
+          ls -la "$SDK_DIR/platforms" "$SDK_DIR/build-tools"
+
+      - name: Restore project debug keystore for consistent APK signing
+        shell: bash
         run: |
+          set -euo pipefail
           if [ ! -f debug.keystore ]; then
-            keytool -genkeypair \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+              echo "Restored debug.keystore from debug.keystore.base64"
+            else
+              echo "::warning::debug.keystore.base64 not found; generating a temporary debug keystore"
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "Alias name:|SHA1:|SHA256:"
 
       - name: Build Debug APK
+        shell: bash
         run: |
+          set -euo pipefail
           chmod +x gradlew
           ./gradlew :app:assembleDebug \
             --no-daemon \
@@ -64,8 +91,17 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
             --stacktrace
 
-      - name: Verify APK output
-        run: ls -lh app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK output and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_PATH"
+          ls -lh "$APK_PATH"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ -x "$SDK_DIR/build-tools/37.0.0/apksigner" ]; then
+            "$SDK_DIR/build-tools/37.0.0/apksigner" verify --print-certs "$APK_PATH"
+          fi
 
       - name: Upload APK as Artifact
         uses: actions/upload-artifact@v4
@@ -73,13 +109,14 @@ jobs:
           name: VetLink-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+          if-no-files-found: error
 
       - name: Publish downloadable APK Release
-        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
           name: VetLink Android APK (Preview)
-          body: "نسخة المعاينة التجريبية من تطبيق VetLink بصيغة APK. اضغط على app-debug.apk بالأسفل للتنزيل والتثبيت على Android."
+          body: "أحدث نسخة من تطبيق VetLink بصيغة APK (موقّعة بالمفتاح الموحد لتحديث التطبيق مباشرة ودعم تسجيل الدخول بحساب Google). التزام: ${{ github.sha }}"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: "true"
+          fail_on_unmatched_files: true
