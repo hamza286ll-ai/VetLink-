@@ -1,0 +1,35 @@
+# Secrets and local environment files (never send to Docker build context)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build outputs
+node_modules
+.pnpm-store
+dist
+build
+coverage
+
+# VCS and IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Logs, temporary artifacts, and archives
+.manus-logs
+*.log
+*.zip
+*.tar
+*.tar.gz
+
+# Certificates and private keys
+*.pem
+*.key
+*.crt
+*.jks
+*.keystore
+
+# Local OS files
+.DS_Store
+Thumbs.db

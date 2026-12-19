@@ -1,0 +1,129 @@
+# Isolated local development stack for VetLink (Docker Compose v2)
+# - All ports are bound strictly to 127.0.0.1 (never exposed to LAN/public network).
+# - No credentials are hardcoded here; create .env from .env.example before running.
+# - Do NOT point DATABASE_URL at any shared or production database (predev runs pnpm db:migrate).
+
+name: vetlink-local-dev
+
+networks:
+  vetlink_isolated:
+    driver: bridge
+
+volumes:
+  tidb_dev_data:
+
+services:
+  # Standalone local TiDB v8.5.3 (Unistore mode, MySQL protocol on 4000, status API on 10080)
+  tidb:
+    image: pingcap/tidb:v8.5.3
+    command:
+      - "--store=unistore"
+      - "--path=/tmp/tidb"
+    volumes:
+      - tidb_dev_data:/tmp/tidb
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:10080:10080"
+    networks:
+      - vetlink_isolated
+    restart: unless-stopped
+
+  # Lightweight healthcheck sidecar (avoids assuming wget/curl inside the minimal TiDB image)
+  tidb-health:
+    image: busybox:stable
+    network_mode: "service:tidb"
+    command: ["sh", "-c", "sleep infinity"]
+    depends_on:
+      - tidb
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:10080/status >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  # Disposable in-memory TiDB for `pnpm test` (`docker compose --profile test up -d tidb-test tidb-test-health`)
+  tidb-test:
+    image: pingcap/tidb:v8.5.3
+    profiles: ["test"]
+    command:
+      - "--store=unistore"
+      - "--path="
+    ports:
+      - "127.0.0.1:4001:4000"
+      - "127.0.0.1:10081:10080"
+    networks:
+      - vetlink_isolated
+
+  tidb-test-health:
+    image: busybox:stable
+    profiles: ["test"]
+    network_mode: "service:tidb-test"
+    command: ["sh", "-c", "sleep infinity"]
+    depends_on:
+      - tidb-test
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:10080/status >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  # Full-stack VetLink development server (Express + Vite + tRPC + Drizzle)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      tidb-health:
+        condition: service_healthy
+    command:
+      - "sh"
+      - "-c"
+      - |
+        node -e "
+          const max = 30;
+          (async () => {
+            for (let i = 1; i <= max; i++) {
+              try {
+                const r = await fetch('http://tidb:10080/status');
+                if (r.ok) process.exit(0);
+              } catch {}
+              await new Promise(res => setTimeout(res, 1000));
+            }
+            console.error('TiDB status endpoint did not become ready in time.');
+            process.exit(1);
+          })();
+        " && exec pnpm dev
+    networks:
+      - vetlink_isolated
+
+  # Production smoke-test container (`docker compose --profile prod up --build app-prod`)
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["prod"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      tidb-health:
+        condition: service_healthy
+    networks:
+      - vetlink_isolated

@@ -1,0 +1,474 @@
+package com.example.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.ListAlt
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.ui.model.VetLinkScreen
+import com.example.ui.theme.VetCardBorder
+import com.example.ui.theme.VetDivider
+import com.example.ui.theme.VetMintSoft
+import com.example.ui.theme.VetNavy
+import com.example.ui.theme.VetSurface
+import com.example.ui.theme.VetTeal
+import com.example.ui.theme.VetTealBright
+import com.example.ui.theme.VetTealIconBg
+import com.example.ui.theme.VetTextMuted
+import com.example.ui.theme.VetTextSecondary
+
+/**
+ * Custom V-shaped VetLink brand emblem with a crisp veterinary heartbeat pulse line.
+ */
+@Composable
+fun VetLinkVLogoMark(
+    size: Dp = 44.dp,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.cd_brand_logo)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.30f))
+            .background(VetTealIconBg)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(size * 0.68f)) {
+            val w = this.size.width
+            val h = this.size.height
+
+            // Bold stylized letter V
+            val vPath = Path().apply {
+                moveTo(w * 0.14f, h * 0.18f)
+                lineTo(w * 0.50f, h * 0.84f)
+                lineTo(w * 0.86f, h * 0.18f)
+            }
+            drawPath(
+                path = vPath,
+                color = Color.White,
+                style = Stroke(
+                    width = w * 0.14f,
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+
+            // Subtle veterinary heartbeat pulse accent cutting across the right arm
+            val pulsePath = Path().apply {
+                moveTo(w * 0.34f, h * 0.58f)
+                lineTo(w * 0.45f, h * 0.58f)
+                lineTo(w * 0.51f, h * 0.44f)
+                lineTo(w * 0.59f, h * 0.68f)
+                lineTo(w * 0.66f, h * 0.52f)
+                lineTo(w * 0.72f, h * 0.58f)
+                lineTo(w * 0.88f, h * 0.58f)
+            }
+            drawPath(
+                path = pulsePath,
+                color = VetTealIconBg,
+                style = Stroke(
+                    width = w * 0.115f,
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+            drawPath(
+                path = pulsePath,
+                color = Color.White,
+                style = Stroke(
+                    width = w * 0.065f,
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+fun VetLinkBrandLockup(
+    logoSize: Dp = 44.dp,
+    onClick: (() -> Unit)? = null,
+) {
+    // Keep Latin wordmark "VetLink" LTR beside the V emblem, matching the original header & footer
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = if (onClick != null) {
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 4.dp, horizontal = 2.dp)
+            } else {
+                Modifier
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            VetLinkVLogoMark(size = logoSize)
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = VetNavy, fontWeight = FontWeight.ExtraBold)) {
+                        append("Vet")
+                    }
+                    withStyle(SpanStyle(color = VetTeal, fontWeight = FontWeight.ExtraBold)) {
+                        append("Link")
+                    }
+                },
+                fontSize = if (logoSize >= 44.dp) 22.sp else 20.sp,
+                letterSpacing = (-0.5).sp,
+            )
+        }
+    }
+}
+
+@Composable
+fun VetLinkTopChrome(
+    showBack: Boolean = false,
+    onBackClick: () -> Unit = {},
+    onBrandClick: () -> Unit = {},
+    onMenuClick: () -> Unit = {},
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        // Dark navy Khartoum & Omdurman top strip (matching Screenshot 1)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(VetNavy)
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(VetTealBright),
+                )
+                Text(
+                    text = stringResource(R.string.topline_banner),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.92f),
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+        }
+
+        // White sticky app bar
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = VetSurface,
+            shadowElevation = 0.dp,
+        ) {
+            Column {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (showBack) {
+                            IconButton(
+                                onClick = onBackClick,
+                                modifier = Modifier.testTag("header_back_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = stringResource(R.string.cd_back),
+                                    tint = VetNavy,
+                                )
+                            }
+                        }
+                        VetLinkBrandLockup(logoSize = 42.dp, onClick = onBrandClick)
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        // "EN قريبًا" pill (matching Screenshot 1)
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = VetSurface,
+                            border = BorderStroke(1.dp, VetCardBorder),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.lang_soon),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = VetTextSecondary,
+                                )
+                                Text(
+                                    text = stringResource(R.string.lang_en),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = VetNavy,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = onMenuClick,
+                            modifier = Modifier.testTag("header_menu_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Menu,
+                                contentDescription = stringResource(R.string.cd_open_menu),
+                                tint = VetNavy,
+                                modifier = Modifier.size(25.dp),
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(color = VetDivider, thickness = 1.dp)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VetLinkNavigationSheet(
+    currentScreen: VetLinkScreen,
+    onNavigate: (VetLinkScreen) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = VetSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VetLinkBrandLockup(logoSize = 38.dp)
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.cd_close_menu),
+                        tint = VetTextSecondary,
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            HorizontalDivider(color = VetDivider)
+            Spacer(modifier = Modifier.height(6.dp))
+
+            NavSheetItem(
+                label = stringResource(R.string.menu_home),
+                icon = Icons.Outlined.Home,
+                selected = currentScreen == VetLinkScreen.HOME,
+                tag = "nav_home",
+                onClick = {
+                    onNavigate(VetLinkScreen.HOME)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_directory),
+                icon = Icons.Outlined.Search,
+                selected = currentScreen == VetLinkScreen.DIRECTORY,
+                tag = "nav_directory",
+                onClick = {
+                    onNavigate(VetLinkScreen.DIRECTORY)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_request),
+                icon = Icons.Outlined.ListAlt,
+                selected = currentScreen == VetLinkScreen.REQUEST,
+                tag = "nav_request",
+                onClick = {
+                    onNavigate(VetLinkScreen.REQUEST)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_account),
+                icon = Icons.Outlined.PersonOutline,
+                selected = currentScreen == VetLinkScreen.ACCESS,
+                tag = "nav_access",
+                onClick = {
+                    onNavigate(VetLinkScreen.ACCESS)
+                    onDismiss()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun NavSheetItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) VetMintSoft else Color.Transparent,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) VetTeal else VetTextSecondary,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (selected) VetNavy else VetTextSecondary,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+fun VetLinkFooter(
+    onBrandClick: () -> Unit = {},
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = VetSurface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 32.dp)
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            VetLinkBrandLockup(logoSize = 46.dp, onClick = onBrandClick)
+            Text(
+                text = stringResource(R.string.footer_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = VetTextSecondary,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.footer_locations),
+                style = MaterialTheme.typography.titleMedium,
+                color = VetNavy,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.footer_status),
+                style = MaterialTheme.typography.bodyMedium,
+                color = VetTextSecondary,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(color = VetDivider, thickness = 1.dp)
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.footer_copyright),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = VetTextMuted,
+                )
+                Text(
+                    text = stringResource(R.string.footer_closing),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = VetTextMuted,
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+    }
+}

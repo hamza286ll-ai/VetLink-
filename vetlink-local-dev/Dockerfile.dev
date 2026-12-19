@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.7
+# Isolated local development Dockerfile for VetLink
+# Matches package.json packageManager ("pnpm@10.34.5") and Node.js 22 LTS
+
+FROM node:22-bookworm-slim
+ENV COREPACK_ENABLE_STRICT=1 \
+    PNPM_HOME="/pnpm" \
+    PATH="/pnpm:$PATH" \
+    NODE_ENV=development \
+    PORT=3000
+
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
+
+# Install full dependencies using the original lockfile and patches
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
+RUN CI=1 pnpm install --frozen-lockfile
+
+EXPOSE 3000
+
+# Default command runs `pnpm dev` (note: package.json predev runs `pnpm db:migrate` automatically)
+CMD ["pnpm", "dev"]
