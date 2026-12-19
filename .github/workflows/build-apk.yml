@@ -88,8 +88,26 @@ jobs:
           ./gradlew :app:assembleDebug \
             --no-daemon \
             --no-configuration-cache \
-            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
-            --stacktrace
+            --no-parallel \
+            --max-workers=2 \
+            -Dorg.gradle.vfs.watch=false \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            --stacktrace 2>&1 | tee /tmp/gradle-build.log
+
+      - name: Show build failure summary
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f /tmp/gradle-build.log ]; then
+            {
+              echo "### VetLink Debug APK build failed"
+              echo '```text'
+              grep -nE "^e: |FAILURE:|What went wrong:|Execution failed for task|Caused by:|OutOfMemoryError" /tmp/gradle-build.log | tail -n 30 || true
+              echo "--- last 40 lines ---"
+              tail -n 40 /tmp/gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Verify APK output and signature
         shell: bash
