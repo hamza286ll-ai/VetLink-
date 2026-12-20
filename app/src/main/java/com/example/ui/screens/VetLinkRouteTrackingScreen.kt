@@ -31,7 +31,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Map
@@ -42,6 +44,8 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -131,6 +135,7 @@ fun VetLinkRouteTrackingScreen(
     var mapsError by remember { mutableStateOf(false) }
     var notifiedApproaching by remember { mutableStateOf(false) }
     var notifiedArrived by remember { mutableStateOf(false) }
+    var isFullScreenMap by remember { mutableStateOf(false) }
     var copiedAccountId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(copiedAccountId) {
@@ -354,11 +359,17 @@ fun VetLinkRouteTrackingScreen(
                     )
                 }
 
-                // Interactive Map Container
+                Text(
+                    text = stringResource(R.string.tracking_map_tip),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = VetTextSecondary,
+                )
+
+                // Interactive Map Container (enlarged to 470dp for comfortable viewing)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(340.dp)
+                        .height(470.dp)
                         .testTag("route_map_container"),
                     shape = RoundedCornerShape(24.dp),
                     color = VetSurface,
@@ -380,64 +391,105 @@ fun VetLinkRouteTrackingScreen(
                             VetLinkOfflineRouteMap(snapshot = snapshot)
                         }
 
-                        // Floating map controls (Google-Maps-style)
+                        // Expand to full-screen button (top-start)
+                        Surface(
+                            onClick = { isFullScreenMap = true },
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(12.dp)
+                                .heightIn(min = 48.dp)
+                                .testTag("map_expand_button"),
+                            shape = RoundedCornerShape(50),
+                            color = VetNavy.copy(alpha = 0.90f),
+                            shadowElevation = 3.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Fullscreen,
+                                    contentDescription = stringResource(R.string.cd_expand_map),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.tracking_expand_map),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+
+                        // Floating map controls (bigger 52dp touch targets for effortless tapping)
                         if (useOnlineMap) {
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
                                     .padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = VetSurface.copy(alpha = 0.96f),
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = VetSurface.copy(alpha = 0.98f),
                                     border = BorderStroke(1.dp, VetCardBorder),
-                                    shadowElevation = 2.dp,
+                                    shadowElevation = 4.dp,
                                 ) {
                                     Column {
                                         IconButton(
                                             onClick = { zoomInTick++ },
-                                            modifier = Modifier.testTag("map_zoom_in_button"),
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .testTag("map_zoom_in_button"),
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.Add,
                                                 contentDescription = stringResource(R.string.cd_zoom_in),
                                                 tint = VetNavy,
+                                                modifier = Modifier.size(26.dp),
                                             )
                                         }
                                         IconButton(
                                             onClick = { zoomOutTick++ },
-                                            modifier = Modifier.testTag("map_zoom_out_button"),
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .testTag("map_zoom_out_button"),
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.Remove,
                                                 contentDescription = stringResource(R.string.cd_zoom_out),
                                                 tint = VetNavy,
+                                                modifier = Modifier.size(26.dp),
                                             )
                                         }
                                     }
                                 }
                                 Surface(
                                     shape = CircleShape,
-                                    color = VetSurface.copy(alpha = 0.96f),
-                                    border = BorderStroke(1.dp, VetCardBorder),
-                                    shadowElevation = 2.dp,
+                                    color = VetSurface.copy(alpha = 0.98f),
+                                    border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.45f)),
+                                    shadowElevation = 4.dp,
                                 ) {
                                     IconButton(
                                         onClick = { recenterTick++ },
-                                        modifier = Modifier.testTag("map_recenter_button"),
+                                        modifier = Modifier
+                                            .size(52.dp)
+                                            .testTag("map_recenter_button"),
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.MyLocation,
                                             contentDescription = stringResource(R.string.cd_recenter_map),
                                             tint = VetTealDeep,
+                                            modifier = Modifier.size(24.dp),
                                         )
                                     }
                                 }
                             }
                         }
 
-                        // Legend pill top-start
+                        // Legend pill top-end
                         Surface(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
@@ -687,6 +739,185 @@ fun VetLinkRouteTrackingScreen(
             }
         }
         item { VetLinkFooter(onBrandClick = onBack) }
+    }
+
+    if (isFullScreenMap) {
+        Dialog(
+            onDismissRequest = { isFullScreenMap = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(VetNavy)
+                    .testTag("fullscreen_map_dialog"),
+            ) {
+                if (useOnlineMap) {
+                    VetLinkOsmRouteMap(
+                        snapshot = snapshot,
+                        mapStyle = mapStyle,
+                        zoomInTick = zoomInTick,
+                        zoomOutTick = zoomOutTick,
+                        recenterTick = recenterTick,
+                        customerTitle = stringResource(R.string.tracking_destination_label),
+                        vetTitle = stringResource(R.string.tracking_vet_label),
+                    )
+                } else {
+                    VetLinkOfflineRouteMap(snapshot = snapshot)
+                }
+
+                // Top floating bar: layer switcher + close button
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            onClick = { isFullScreenMap = false },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("map_collapse_button"),
+                            shape = RoundedCornerShape(50),
+                            color = VetNavy.copy(alpha = 0.92f),
+                            shadowElevation = 4.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Close,
+                                    contentDescription = stringResource(R.string.cd_collapse_map),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.tracking_collapse_map),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = VetSurface.copy(alpha = 0.96f),
+                            shadowElevation = 3.dp,
+                        ) {
+                            Text(
+                                text = if (snapshot.stage == ArrivalStage.ARRIVED) {
+                                    stringResource(R.string.tracking_eta_arrived)
+                                } else {
+                                    stringResource(R.string.tracking_eta_minutes, snapshot.etaMinutes) +
+                                        " · " + VetLinkLocationHelper.formatDistanceKm(snapshot.remainingDistanceKm)
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = VetNavy,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MapModePill(
+                            label = stringResource(R.string.tracking_mode_satellite),
+                            icon = Icons.Outlined.Public,
+                            selected = mapStyle == RouteMapStyle.SATELLITE,
+                            tag = "fs_mode_satellite_button",
+                            onClick = { mapStyle = RouteMapStyle.SATELLITE },
+                            modifier = Modifier.weight(1.1f),
+                        )
+                        MapModePill(
+                            label = stringResource(R.string.tracking_mode_streets),
+                            icon = Icons.Outlined.Map,
+                            selected = mapStyle == RouteMapStyle.STREETS,
+                            tag = "fs_mode_streets_button",
+                            onClick = { mapStyle = RouteMapStyle.STREETS },
+                            modifier = Modifier.weight(0.95f),
+                        )
+                        MapModePill(
+                            label = stringResource(R.string.tracking_mode_offline),
+                            icon = Icons.Outlined.Layers,
+                            selected = mapStyle == RouteMapStyle.OFFLINE,
+                            tag = "fs_mode_offline_button",
+                            onClick = { mapStyle = RouteMapStyle.OFFLINE },
+                            modifier = Modifier.weight(0.9f),
+                        )
+                    }
+                }
+
+                // Bottom-start large zoom + recenter controls
+                if (useOnlineMap) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = VetSurface.copy(alpha = 0.98f),
+                            shadowElevation = 4.dp,
+                        ) {
+                            Column {
+                                IconButton(
+                                    onClick = { zoomInTick++ },
+                                    modifier = Modifier.size(54.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Add,
+                                        contentDescription = stringResource(R.string.cd_zoom_in),
+                                        tint = VetNavy,
+                                        modifier = Modifier.size(28.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { zoomOutTick++ },
+                                    modifier = Modifier.size(54.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Remove,
+                                        contentDescription = stringResource(R.string.cd_zoom_out),
+                                        tint = VetNavy,
+                                        modifier = Modifier.size(28.dp),
+                                    )
+                                }
+                            }
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = VetSurface.copy(alpha = 0.98f),
+                            shadowElevation = 4.dp,
+                        ) {
+                            IconButton(
+                                onClick = { recenterTick++ },
+                                modifier = Modifier.size(54.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.MyLocation,
+                                    contentDescription = stringResource(R.string.cd_recenter_map),
+                                    tint = VetTealDeep,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

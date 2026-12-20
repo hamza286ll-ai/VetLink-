@@ -931,6 +931,7 @@ fun VetLinkAccessScreen(
     onOpenProviderVerification: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenMyAnimals: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     var role by remember { mutableStateOf(initialRole) }
@@ -1037,6 +1038,29 @@ fun VetLinkAccessScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = VetTextSecondary,
                                 )
+                            }
+                        }
+
+                        if (role == AccountRoleType.OWNER) {
+                            Button(
+                                onClick = onOpenMyAnimals,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("access_my_animals_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = VetNavy,
+                                    contentColor = Color.White,
+                                ),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Pets,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.access_my_animals_cta), fontWeight = FontWeight.Bold)
                             }
                         }
 

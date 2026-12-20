@@ -49,7 +49,11 @@ class ExampleRobolectricTest {
   @Test
   fun `menu exposes provider verification screen`() {
     composeTestRule.onNodeWithTag("header_menu_button").performClick()
-    composeTestRule.onNodeWithTag("nav_provider_verification").assertExists().performClick()
+    composeTestRule.onNodeWithTag("nav_provider_verification")
+      .performScrollTo()
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("verify_type_pharmacy_card").assertExists().performClick()
     composeTestRule.onNodeWithTag("verification_submit_button").assertExists()
   }
@@ -159,5 +163,38 @@ class ExampleRobolectricTest {
     composeTestRule.onNodeWithTag("service_tier_emergency").performScrollTo().assertExists().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("emergency_dispatch_button").performScrollTo().assertExists()
+  }
+
+  @Test
+  fun `online consultation note appears when consultation tier is selected`() {
+    composeTestRule.onNodeWithTag("bottom_nav_directory").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("service_tier_consultation").performScrollTo().assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("online_consultation_note").performScrollTo().assertExists()
+  }
+
+  @Test
+  fun `route tracking map expands to fullscreen and closes cleanly`() {
+    composeTestRule.onNodeWithTag("bottom_nav_tracking").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("map_expand_button").performScrollTo().assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("fullscreen_map_dialog").assertExists()
+    composeTestRule.onNodeWithTag("map_collapse_button").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("fullscreen_map_dialog").assertDoesNotExist()
+  }
+
+  @Test
+  fun `menu exposes owner animal profile and checkups screen`() {
+    composeTestRule.onNodeWithTag("header_menu_button").performClick()
+    composeTestRule.onNodeWithTag("nav_my_animals")
+      .performScrollTo()
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("animal_profile_screen").assertExists()
+    composeTestRule.onNodeWithTag("animals_google_sign_in_button").assertExists()
   }
 }

@@ -7,6 +7,7 @@ import android.graphics.Color as AndroidColor
 import android.graphics.Paint as AndroidPaint
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.view.MotionEvent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -151,6 +152,17 @@ fun VetLinkOsmRouteMap(
             minZoomLevel = 10.0
             maxZoomLevel = if (mapStyle == RouteMapStyle.SATELLITE) 18.0 else 19.0
             controller.setZoom(14.5)
+            // Prevent outer scrollable lists from intercepting drag/pinch gestures on the map
+            setOnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN,
+                    MotionEvent.ACTION_MOVE,
+                    MotionEvent.ACTION_POINTER_DOWN -> v.parent?.requestDisallowInterceptTouchEvent(true)
+                    MotionEvent.ACTION_UP,
+                    MotionEvent.ACTION_CANCEL -> v.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                false
+            }
             controller.setCenter(
                 GeoPoint(
                     (snapshot.waypoints.first().latitude + snapshot.customerPosition.latitude) / 2.0,

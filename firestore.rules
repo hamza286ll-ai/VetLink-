@@ -203,5 +203,78 @@ service cloud.firestore {
 
       allow delete: if false;
     }
+
+    function isValidAnimalProfile(data, ownerUid) {
+      return data.ownerUid == ownerUid &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 60 &&
+             data.species is string && data.species.size() >= 2 && data.species.size() <= 40 &&
+             (!('breed' in data) || (data.breed is string && data.breed.size() <= 60)) &&
+             (!('ageText' in data) || (data.ageText is string && data.ageText.size() <= 30)) &&
+             (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 0 && data.weightKg <= 5000)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnimalCheckup(data, ownerUid, animalId) {
+      return data.ownerUid == ownerUid &&
+             data.animalId == animalId &&
+             data.serviceTier in ['consultation', 'routine', 'emergency'] &&
+             data.examTypeLabel is string && data.examTypeLabel.size() >= 2 && data.examTypeLabel.size() <= 60 &&
+             (!('vetName' in data) || (data.vetName is string && data.vetName.size() <= 80)) &&
+             data.findings is string && data.findings.size() >= 5 && data.findings.size() <= 500 &&
+             (!('treatment' in data) || (data.treatment is string && data.treatment.size() <= 300)) &&
+             data.costSdg is int && data.costSdg >= 0 && data.costSdg <= 100000 &&
+             (!('checkupDateLabel' in data) || (data.checkupDateLabel is string && data.checkupDateLabel.size() <= 40)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Owner personal animal profiles & checkup history (strictly private per user)
+    match /owners/{ownerUid}/animals/{animalId} {
+      allow get, list: if isSignedIn() && request.auth.uid == ownerUid;
+
+      allow create: if isSignedIn() &&
+        request.auth.uid == ownerUid &&
+        isValidId(animalId) &&
+        incoming().keys().hasAll(['ownerUid', 'name', 'species', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'name', 'species', 'breed', 'ageText', 'weightKg', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidAnimalProfile(incoming(), ownerUid);
+
+      allow update: if isSignedIn() &&
+        request.auth.uid == ownerUid &&
+        isValidId(animalId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        isValidAnimalProfile(incoming(), ownerUid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'species', 'breed', 'ageText', 'weightKg', 'notes', 'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == ownerUid && isValidId(animalId);
+
+      match /checkups/{checkupId} {
+        allow get, list: if isSignedIn() && request.auth.uid == ownerUid;
+
+        allow create: if isSignedIn() &&
+          request.auth.uid == ownerUid &&
+          isValidId(animalId) &&
+          isValidId(checkupId) &&
+          incoming().keys().hasAll([
+            'ownerUid', 'animalId', 'serviceTier', 'examTypeLabel',
+            'findings', 'costSdg', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'ownerUid', 'animalId', 'serviceTier', 'examTypeLabel',
+            'vetName', 'findings', 'treatment', 'costSdg', 'checkupDateLabel', 'createdAt'
+          ]) &&
+          isValidAnimalCheckup(incoming(), ownerUid, animalId);
+
+        allow update: if false;
+        allow delete: if isSignedIn() && request.auth.uid == ownerUid && isValidId(checkupId);
+      }
+    }
   }
 }

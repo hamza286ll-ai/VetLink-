@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -510,6 +511,16 @@ fun VetLinkNavigationSheet(
                 tag = "nav_access",
                 onClick = {
                     onNavigate(VetLinkScreen.ACCESS)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_my_animals),
+                icon = Icons.Outlined.Pets,
+                selected = currentScreen == VetLinkScreen.MY_ANIMALS,
+                tag = "nav_my_animals",
+                onClick = {
+                    onNavigate(VetLinkScreen.MY_ANIMALS)
                     onDismiss()
                 },
             )

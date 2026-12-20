@@ -38,6 +38,7 @@ import com.example.ui.model.AnimalScopeFilter
 import com.example.ui.model.VetLinkScreen
 import com.example.ui.screens.VetAvailabilityScreen
 import com.example.ui.screens.VetLinkAccessScreen
+import com.example.ui.screens.VetLinkAnimalProfileScreen
 import com.example.ui.screens.VetLinkDirectoryScreen
 import com.example.ui.screens.VetLinkHomeScreen
 import com.example.ui.screens.VetLinkPaymentsScreen
@@ -442,6 +443,13 @@ fun VetLinkApp() {
             VetLinkScreen.ACCESS -> VetLinkAccessScreen(
                 initialRole = accessRole,
                 onOpenProviderVerification = { currentScreen = VetLinkScreen.PROVIDER_VERIFICATION },
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+                onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
+            )
+
+            VetLinkScreen.MY_ANIMALS -> VetLinkAnimalProfileScreen(
+                suggestedVetName = selectedVetName,
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
             )

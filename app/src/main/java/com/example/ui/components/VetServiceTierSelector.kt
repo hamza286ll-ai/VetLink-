@@ -236,6 +236,40 @@ fun VetServiceTierSelector(
             }
 
             AnimatedVisibility(
+                visible = selectedTier == VetServiceTier.CONSULTATION,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("online_consultation_note"),
+                    shape = RoundedCornerShape(12.dp),
+                    color = VetMintSoft,
+                    border = BorderStroke(1.dp, VetMintBorder),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Forum,
+                            contentDescription = null,
+                            tint = VetTealDeep,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.tier_online_same_price_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VetNavy,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(
                 visible = selectedTier.isEmergency && onEmergencyDispatch != null,
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically(),

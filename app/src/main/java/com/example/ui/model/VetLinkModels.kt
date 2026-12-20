@@ -29,6 +29,7 @@ enum class VetLinkScreen {
     ROUTE_TRACKING,
     VET_AVAILABILITY,
     PAYMENTS,
+    MY_ANIMALS,
 }
 
 enum class AnimalScopeFilter {
