@@ -9,7 +9,6 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -28,6 +27,18 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+private fun resolveDefaultWebClientId(context: Context): String? {
+    val resId = context.resources.getIdentifier(
+        "default_web_client_id",
+        "string",
+        context.packageName,
+    )
+    if (resId == 0) return null
+    return runCatching { context.getString(resId).trim() }
+        .getOrNull()
+        ?.takeIf { it.isNotEmpty() }
 }
 
 /**
@@ -52,9 +63,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = resolveDefaultWebClientId(context) ?: run {
         onUnauthenticated()
         return
     }
@@ -99,10 +108,8 @@ fun onGoogleSignInClicked(
         onAuthError("تعذر تشغيل تسجيل الدخول بحساب Google بدون نافذة نشطة.")
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onAuthError("إعداد Google Sign-In غير مكتمل: لم يُعثر على default_web_client_id.")
+    val clientId = resolveDefaultWebClientId(context) ?: run {
+        onAuthError("إعداد Google Sign-In غير مكتمل في هذه النسخة: أضف ملف app/google-services.json في المستودع أو كـ Secret باسم GOOGLE_SERVICES_JSON ثم أعد البناء.")
         return
     }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
