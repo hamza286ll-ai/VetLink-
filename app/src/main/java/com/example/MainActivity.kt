@@ -29,8 +29,10 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.ui.components.VetLinkBottomNavBar
 import com.example.ui.components.VetLinkNavigationSheet
 import com.example.ui.components.VetLinkTopChrome
+import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetAvailabilityRepository
 import com.example.ui.data.VetProfileRecord
+import com.example.ui.data.VetServiceTier
 import com.example.ui.model.AccountRoleType
 import com.example.ui.model.AnimalScopeFilter
 import com.example.ui.model.VetLinkScreen
@@ -38,6 +40,7 @@ import com.example.ui.screens.VetAvailabilityScreen
 import com.example.ui.screens.VetLinkAccessScreen
 import com.example.ui.screens.VetLinkDirectoryScreen
 import com.example.ui.screens.VetLinkHomeScreen
+import com.example.ui.screens.VetLinkPaymentsScreen
 import com.example.ui.screens.VetLinkProviderVerificationScreen
 import com.example.ui.screens.VetLinkRequestScreen
 import com.example.ui.screens.VetLinkRouteTrackingScreen
@@ -91,6 +94,12 @@ fun VetLinkApp() {
     var verifiedVets by remember { mutableStateOf<List<VetProfileRecord>>(emptyList()) }
     var scheduleFeedback by remember { mutableStateOf<String?>(null) }
     var isScheduling by remember { mutableStateOf(false) }
+    var selectedVetName by remember { mutableStateOf<String?>(null) }
+    var selectedVetRecord by remember { mutableStateOf<VetProfileRecord?>(null) }
+    var selectedServiceTier by remember { mutableStateOf(VetServiceTier.CONSULTATION) }
+    var emergencyDistanceKm by remember { mutableStateOf<Double?>(null) }
+    var emergencyFeedback by remember { mutableStateOf<String?>(null) }
+    var isVetEnRouteConfirmed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         VetLinkNotificationHelper.ensureNotificationChannel(context)
@@ -142,12 +151,57 @@ fun VetLinkApp() {
                     ownerLatitude = lat,
                     ownerLongitude = lon,
                     scheduledForTomorrow9Am = true,
+                    serviceTier = selectedServiceTier,
+                    quotedPriceSdg = selectedVetRecord?.priceForTier(selectedServiceTier)
+                        ?: selectedServiceTier.defaultPriceSdg,
                 )
                 isScheduling = false
                 scheduleFeedback = if (result.isSuccess) {
                     context.getString(R.string.avail_schedule_saved)
                 } else {
                     context.getString(R.string.avail_sync_error)
+                }
+            }
+        }
+    }
+
+    val emergencyDispatchFlow: () -> Unit = {
+        emergencyFeedback = null
+        val detected = (locationState as? LocationUiState.Detected)?.result
+        val center = VetLinkLocationHelper.supportedRegionCenters.firstOrNull { it.name == selectedRegion }
+            ?: VetLinkLocationHelper.supportedRegionCenters.first()
+        val lat = detected?.latitude ?: center.latitude
+        val lon = detected?.longitude ?: center.longitude
+        if (currentUser == null) {
+            emergencyFeedback = context.getString(R.string.emergency_sign_in_required)
+        } else {
+            val nearest = VetAvailabilityLogic.matchNearestEmergencyVet(lat, lon, verifiedVets)
+            if (nearest == null) {
+                emergencyFeedback = context.getString(R.string.emergency_no_vet_online)
+            } else {
+                val vet = nearest.vet
+                val vetPrice = vet.priceForTier(VetServiceTier.EMERGENCY)
+                selectedServiceTier = VetServiceTier.EMERGENCY
+                selectedVetRecord = vet
+                selectedVetName = vet.displayName
+                emergencyDistanceKm = nearest.distanceKm
+                isVetEnRouteConfirmed = false
+                currentScreen = VetLinkScreen.ROUTE_TRACKING
+                val repoRegion = if (VetLinkLocationHelper.isAllRegions(vet.region)) "الخرطوم" else vet.region
+                coroutineScope.launch {
+                    runCatching {
+                        VetAvailabilityRepository(context).createServiceRequest(
+                            region = repoRegion,
+                            categoryId = selectedCategoryId ?: "doctors",
+                            description = "حالة طارئة عاجلة — استدعاء أقرب بيطري متصل (${vet.displayName})",
+                            ownerLatitude = lat,
+                            ownerLongitude = lon,
+                            scheduledForTomorrow9Am = false,
+                            assignedVetId = vet.id.ifBlank { vet.ownerUid },
+                            serviceTier = VetServiceTier.EMERGENCY,
+                            quotedPriceSdg = vetPrice,
+                        )
+                    }
                 }
             }
         }
@@ -336,6 +390,13 @@ fun VetLinkApp() {
                     currentScreen = VetLinkScreen.PROVIDER_VERIFICATION
                 },
                 onOpenVetAvailability = { currentScreen = VetLinkScreen.VET_AVAILABILITY },
+                onSelectVet = { vet ->
+                    selectedVetRecord = vet
+                    selectedVetName = vet.displayName
+                    emergencyDistanceKm = null
+                    isVetEnRouteConfirmed = false
+                    currentScreen = VetLinkScreen.ROUTE_TRACKING
+                },
                 onScheduleLater = {
                     scheduleForLaterFlow(
                         selectedCategoryId ?: "doctors",
@@ -345,6 +406,13 @@ fun VetLinkApp() {
                 },
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
+                selectedServiceTier = selectedServiceTier,
+                emergencyFeedback = emergencyFeedback,
+                onSelectServiceTier = { tier ->
+                    selectedServiceTier = tier
+                    emergencyFeedback = null
+                },
+                onEmergencyDispatch = emergencyDispatchFlow,
             )
 
             VetLinkScreen.REQUEST -> VetLinkRequestScreen(
@@ -355,6 +423,13 @@ fun VetLinkApp() {
                 onScheduleLater = scheduleForLaterFlow,
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
+                selectedServiceTier = selectedServiceTier,
+                emergencyFeedback = emergencyFeedback,
+                onSelectServiceTier = { tier ->
+                    selectedServiceTier = tier
+                    emergencyFeedback = null
+                },
+                onEmergencyDispatch = emergencyDispatchFlow,
             )
 
             VetLinkScreen.VET_AVAILABILITY -> VetAvailabilityScreen(
@@ -390,6 +465,11 @@ fun VetLinkApp() {
             VetLinkScreen.ROUTE_TRACKING -> VetLinkRouteTrackingScreen(
                 selectedRegion = selectedRegion,
                 locationState = locationState,
+                selectedVetName = selectedVetName,
+                isVetEnRouteConfirmed = isVetEnRouteConfirmed,
+                onConfirmVetEnRoute = { isVetEnRouteConfirmed = true },
+                onResetVetConfirmation = { isVetEnRouteConfirmed = false },
+                onOpenPayments = { currentScreen = VetLinkScreen.PAYMENTS },
                 onStageAlert = { stage, regionLabel, remainingDistText ->
                     if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
                         val (title, body, id) = when (stage) {
@@ -415,6 +495,20 @@ fun VetLinkApp() {
                 },
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
+                selectedServiceTier = selectedServiceTier,
+                selectedVetRecord = selectedVetRecord,
+                emergencyDistanceKm = emergencyDistanceKm,
+            )
+
+            VetLinkScreen.PAYMENTS -> VetLinkPaymentsScreen(
+                isVetEnRouteConfirmed = isVetEnRouteConfirmed,
+                selectedVetName = selectedVetName,
+                onOpenDirectory = { currentScreen = VetLinkScreen.DIRECTORY },
+                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+                selectedServiceTier = selectedServiceTier,
+                selectedVetRecord = selectedVetRecord,
             )
             }
         }
@@ -423,6 +517,7 @@ fun VetLinkApp() {
     if (menuSheetOpen) {
         VetLinkNavigationSheet(
             currentScreen = currentScreen,
+            isVetEnRouteConfirmed = isVetEnRouteConfirmed,
             onNavigate = { target -> currentScreen = target },
             onDismiss = { menuSheetOpen = false },
         )

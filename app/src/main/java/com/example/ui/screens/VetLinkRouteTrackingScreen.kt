@@ -1,6 +1,15 @@
 package com.example.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +28,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
@@ -27,6 +38,7 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Schedule
@@ -57,15 +69,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.RouteMapStyle
 import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetLinkOfflineRouteMap
 import com.example.ui.components.VetLinkOsmRouteMap
 import com.example.ui.components.VetResponsiveContainer
+import com.example.ui.data.VetAvailabilityLogic
+import com.example.ui.data.VetProfileRecord
+import com.example.ui.data.VetServiceTier
+import com.example.ui.model.PaymentAccount
+import com.example.ui.model.comingSoonPaymentMethods
+import com.example.ui.model.vetPaymentAccounts
 import com.example.ui.theme.VetCanvas
 import com.example.ui.theme.VetCardBorder
+import com.example.ui.theme.VetError
+import com.example.ui.theme.VetErrorBg
 import com.example.ui.theme.VetMintBorder
 import com.example.ui.theme.VetMintSoft
 import com.example.ui.theme.VetNavy
+import com.example.ui.theme.VetOliveAccent
+import com.example.ui.theme.VetOliveTint
 import com.example.ui.theme.VetPeachAccent
 import com.example.ui.theme.VetPeachTint
 import com.example.ui.theme.VetSurface
@@ -83,20 +106,52 @@ import kotlinx.coroutines.delay
 fun VetLinkRouteTrackingScreen(
     selectedRegion: String,
     locationState: LocationUiState,
+    selectedVetName: String?,
+    isVetEnRouteConfirmed: Boolean,
+    onConfirmVetEnRoute: () -> Unit,
+    onResetVetConfirmation: () -> Unit,
+    onOpenPayments: () -> Unit,
     onStageAlert: (stage: ArrivalStage, regionLabel: String, remainingDistanceText: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    selectedVetRecord: VetProfileRecord? = null,
+    emergencyDistanceKm: Double? = null,
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
 
     val isOnline = remember(context) { VetLinkRouteHelper.isNetworkConnected(context) }
-    var useOsmMap by remember(isOnline) { mutableStateOf(isOnline) }
+    var mapStyle by remember(isOnline) {
+        mutableStateOf(if (isOnline) RouteMapStyle.SATELLITE else RouteMapStyle.OFFLINE)
+    }
+    val useOnlineMap = mapStyle != RouteMapStyle.OFFLINE
     var isPlaying by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0.18f) }
     var mapsError by remember { mutableStateOf(false) }
     var notifiedApproaching by remember { mutableStateOf(false) }
     var notifiedArrived by remember { mutableStateOf(false) }
+    var copiedAccountId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(copiedAccountId) {
+        if (copiedAccountId != null) {
+            delay(2500L)
+            copiedAccountId = null
+        }
+    }
+
+    val copyAccountNumber: (PaymentAccount) -> Unit = { account ->
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(
+            ClipData.newPlainText(account.providerName, account.accountNumber),
+        )
+        copiedAccountId = account.id
+        Toast.makeText(
+            context,
+            "تم نسخ رقم حساب ${account.providerName}",
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
 
     var zoomInTick by remember { mutableIntStateOf(0) }
     var zoomOutTick by remember { mutableIntStateOf(0) }
@@ -193,6 +248,40 @@ fun VetLinkRouteTrackingScreen(
                     color = VetTextSecondary,
                 )
 
+                if (selectedServiceTier.isEmergency && selectedVetRecord != null) {
+                    val distText = VetLinkLocationHelper.formatDistanceKm(emergencyDistanceKm ?: 0.0)
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("emergency_tracking_banner"),
+                        shape = RoundedCornerShape(16.dp),
+                        color = VetErrorBg,
+                        border = BorderStroke(1.5.dp, VetError.copy(alpha = 0.55f)),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.emergency_tracking_banner_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = VetError,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.emergency_tracking_banner_body,
+                                    selectedVetRecord.displayName,
+                                    distText,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VetNavy,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+
                 // Prominent Safety / Preview Mode banner
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -226,30 +315,38 @@ fun VetLinkRouteTrackingScreen(
                     }
                 }
 
-                // Map mode switcher pill (Live OpenStreetMap vs Offline Schematic)
+                // Map mode switcher pills (Real Satellite Hybrid vs OSM Streets vs Offline Schematic)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MapModePill(
-                        label = stringResource(R.string.tracking_mode_osm),
+                        label = stringResource(R.string.tracking_mode_satellite),
+                        icon = Icons.Outlined.Public,
+                        selected = mapStyle == RouteMapStyle.SATELLITE,
+                        tag = "tracking_mode_satellite_button",
+                        onClick = { mapStyle = RouteMapStyle.SATELLITE },
+                        modifier = Modifier.weight(1.15f),
+                    )
+                    MapModePill(
+                        label = stringResource(R.string.tracking_mode_streets),
                         icon = Icons.Outlined.Map,
-                        selected = useOsmMap,
+                        selected = mapStyle == RouteMapStyle.STREETS,
                         tag = "tracking_mode_osm_button",
-                        onClick = { useOsmMap = true },
-                        modifier = Modifier.weight(1f),
+                        onClick = { mapStyle = RouteMapStyle.STREETS },
+                        modifier = Modifier.weight(0.95f),
                     )
                     MapModePill(
                         label = stringResource(R.string.tracking_mode_offline),
                         icon = Icons.Outlined.Layers,
-                        selected = !useOsmMap,
+                        selected = mapStyle == RouteMapStyle.OFFLINE,
                         tag = "tracking_mode_offline_button",
-                        onClick = { useOsmMap = false },
-                        modifier = Modifier.weight(1f),
+                        onClick = { mapStyle = RouteMapStyle.OFFLINE },
+                        modifier = Modifier.weight(0.9f),
                     )
                 }
 
-                if (!isOnline && !useOsmMap) {
+                if (!isOnline && mapStyle == RouteMapStyle.OFFLINE) {
                     Text(
                         text = stringResource(R.string.tracking_offline_hint),
                         style = MaterialTheme.typography.labelSmall,
@@ -269,9 +366,10 @@ fun VetLinkRouteTrackingScreen(
                     shadowElevation = 2.dp,
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        if (useOsmMap) {
+                        if (useOnlineMap) {
                             VetLinkOsmRouteMap(
                                 snapshot = snapshot,
+                                mapStyle = mapStyle,
                                 zoomInTick = zoomInTick,
                                 zoomOutTick = zoomOutTick,
                                 recenterTick = recenterTick,
@@ -283,7 +381,7 @@ fun VetLinkRouteTrackingScreen(
                         }
 
                         // Floating map controls (Google-Maps-style)
-                        if (useOsmMap) {
+                        if (useOnlineMap) {
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
@@ -358,7 +456,7 @@ fun VetLinkRouteTrackingScreen(
                             }
                         }
 
-                        if (useOsmMap) {
+                        if (useOnlineMap) {
                             Surface(
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
@@ -367,7 +465,13 @@ fun VetLinkRouteTrackingScreen(
                                 color = VetSurface.copy(alpha = 0.85f),
                             ) {
                                 Text(
-                                    text = stringResource(R.string.tracking_osm_attribution),
+                                    text = stringResource(
+                                        if (mapStyle == RouteMapStyle.SATELLITE) {
+                                            R.string.tracking_satellite_attribution
+                                        } else {
+                                            R.string.tracking_osm_attribution
+                                        },
+                                    ),
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VetTextSecondary,
@@ -548,10 +652,256 @@ fun VetLinkRouteTrackingScreen(
                         }
                     }
                 }
+
+                // Vet En-Route Confirmation + Gated Payment Methods reveal
+                VetEnRouteConfirmationCard(
+                    selectedVetName = selectedVetName,
+                    selectedServiceTier = selectedServiceTier,
+                    selectedVetRecord = selectedVetRecord,
+                    isConfirmed = isVetEnRouteConfirmed,
+                    copiedAccountId = copiedAccountId,
+                    onConfirm = {
+                        onConfirmVetEnRoute()
+                        if (progress < 1f) {
+                            isPlaying = true
+                        }
+                    },
+                    onReset = onResetVetConfirmation,
+                    onOpenPayments = onOpenPayments,
+                    onCopyAccount = copyAccountNumber,
+                    onCopyDirectVetAccount = {
+                        val vet = selectedVetRecord ?: return@VetEnRouteConfirmationCard
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboard?.setPrimaryClip(
+                            ClipData.newPlainText(vet.payoutBankOrWallet, vet.payoutAccountNumber),
+                        )
+                        copiedAccountId = "direct_vet_${vet.id}"
+                        Toast.makeText(
+                            context,
+                            "تم نسخ رقم حساب ${vet.displayName}",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                )
                 }
             }
         }
         item { VetLinkFooter(onBrandClick = onBack) }
+    }
+}
+
+@Composable
+private fun VetEnRouteConfirmationCard(
+    selectedVetName: String?,
+    selectedServiceTier: VetServiceTier,
+    selectedVetRecord: VetProfileRecord?,
+    isConfirmed: Boolean,
+    copiedAccountId: String?,
+    onConfirm: () -> Unit,
+    onReset: () -> Unit,
+    onOpenPayments: () -> Unit,
+    onCopyAccount: (PaymentAccount) -> Unit,
+    onCopyDirectVetAccount: () -> Unit,
+) {
+    val vetDisplayName = selectedVetName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.confirm_vet_default_name)
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            color = if (isConfirmed) VetOliveTint else VetSurface,
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (isConfirmed) VetOliveAccent.copy(alpha = 0.5f) else VetCardBorder,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = if (isConfirmed) Icons.Outlined.CheckCircle else Icons.Outlined.AccountBalanceWallet,
+                        contentDescription = null,
+                        tint = if (isConfirmed) VetOliveAccent else VetTealDeep,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = stringResource(
+                                if (isConfirmed) R.string.confirm_vet_done_title else R.string.confirm_vet_section_title,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = VetNavy,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        Text(
+                            text = vetDisplayName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VetTextSecondary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (selectedServiceTier.isEmergency) VetErrorBg else VetMintSoft,
+                    border = BorderStroke(
+                        1.dp,
+                        if (selectedServiceTier.isEmergency) VetError.copy(alpha = 0.35f) else VetMintBorder,
+                    ),
+                ) {
+                    val tierSummary = if (selectedVetRecord != null) {
+                        stringResource(
+                            R.string.selected_tier_summary,
+                            selectedServiceTier.arabicTitle,
+                            VetAvailabilityLogic.formatSdg(selectedVetRecord.priceForTier(selectedServiceTier)),
+                        )
+                    } else {
+                        stringResource(
+                            R.string.selected_tier_cap_summary,
+                            selectedServiceTier.arabicTitle,
+                            VetAvailabilityLogic.formatSdg(selectedServiceTier.minPriceSdg),
+                            VetAvailabilityLogic.formatSdg(selectedServiceTier.maxPriceSdg),
+                        )
+                    }
+                    Text(
+                        text = tierSummary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = VetNavy,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+
+                if (!isConfirmed) {
+                    Text(
+                        text = stringResource(R.string.confirm_vet_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VetTextSecondary,
+                    )
+                    Button(
+                        onClick = onConfirm,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 50.dp)
+                            .testTag("confirm_vet_en_route_button"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = VetTeal,
+                            contentColor = Color.White,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.confirm_vet_button),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Button(
+                            onClick = onOpenPayments,
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .heightIn(min = 48.dp)
+                                .testTag("open_payments_after_confirm_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = VetNavy,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AccountBalanceWallet,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.confirm_vet_open_payments),
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onReset,
+                            modifier = Modifier
+                                .weight(0.8f)
+                                .heightIn(min = 48.dp)
+                                .testTag("reset_vet_confirmation_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, VetCardBorder),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.confirm_vet_reset),
+                                color = VetNavy,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isConfirmed,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("payments_unlocked_section"),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (selectedVetRecord != null && selectedVetRecord.hasPayoutInfo) {
+                    DirectVetPayoutCard(
+                        vet = selectedVetRecord,
+                        serviceTier = selectedServiceTier,
+                        quotedPriceSdg = selectedVetRecord.priceForTier(selectedServiceTier),
+                        isCopied = copiedAccountId == "direct_vet_${selectedVetRecord.id}",
+                        onCopy = onCopyDirectVetAccount,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.vet_official_transfer_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = VetNavy,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                vetPaymentAccounts.forEach { account ->
+                    PaymentAccountCard(
+                        account = account,
+                        isCopied = copiedAccountId == account.id,
+                        onCopy = { onCopyAccount(account) },
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.payments_coming_soon_section),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = VetNavy,
+                    fontWeight = FontWeight.Bold,
+                )
+                comingSoonPaymentMethods.forEach { method ->
+                    ComingSoonPaymentCard(method = method)
+                }
+            }
+        }
     }
 }
 
@@ -574,7 +924,7 @@ private fun MapModePill(
         border = BorderStroke(1.dp, if (selected) VetTeal else VetCardBorder),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -582,14 +932,15 @@ private fun MapModePill(
                 imageVector = icon,
                 contentDescription = null,
                 tint = if (selected) VetTealDeep else VetTextSecondary,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = VetNavy,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
             )
         }
     }

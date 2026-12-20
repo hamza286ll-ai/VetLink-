@@ -64,9 +64,11 @@ import com.example.ui.components.VetLinkEmptyDirectoryEmblem
 import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetLinkNearbyAlertsCard
 import com.example.ui.components.VetResponsiveContainer
+import com.example.ui.components.VetServiceTierSelector
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetPresenceStatus
 import com.example.ui.data.VetProfileRecord
+import com.example.ui.data.VetServiceTier
 import com.example.ui.model.AccountRoleType
 import com.example.ui.model.khartoumStateLocalities
 import com.example.ui.model.vetRegions
@@ -108,9 +110,14 @@ fun VetLinkDirectoryScreen(
     onOpenRequest: () -> Unit,
     onOpenAccessProvider: () -> Unit,
     onOpenVetAvailability: () -> Unit = {},
+    onSelectVet: (VetProfileRecord) -> Unit = {},
     onScheduleLater: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    emergencyFeedback: String? = null,
+    onSelectServiceTier: (VetServiceTier) -> Unit = {},
+    onEmergencyDispatch: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     var regionOpen by remember { mutableStateOf(false) }
@@ -122,7 +129,7 @@ fun VetLinkDirectoryScreen(
     val ownerLat = detectedLocation?.latitude ?: refCenter.latitude
     val ownerLon = detectedLocation?.longitude ?: refCenter.longitude
 
-    val filteredVets = remember(verifiedVets, selectedRegion, searchQuery) {
+    val filteredVets = remember(verifiedVets, selectedRegion, searchQuery, selectedServiceTier) {
         val query = searchQuery.trim()
         verifiedVets.filter { vet ->
             val regionOk = VetLinkLocationHelper.isAllRegions(selectedRegion) || vet.region == selectedRegion
@@ -130,7 +137,7 @@ fun VetLinkDirectoryScreen(
                 vet.displayName.contains(query, ignoreCase = true) ||
                 vet.specialty.contains(query, ignoreCase = true) ||
                 vet.region.contains(query, ignoreCase = true)
-            vet.isVerified && regionOk && queryOk
+            vet.isVerified && vet.offersTier(selectedServiceTier) && regionOk && queryOk
         }.sortedBy { vet ->
             VetLinkLocationHelper.haversineDistanceKm(ownerLat, ownerLon, vet.latitude, vet.longitude)
         }
@@ -250,6 +257,13 @@ fun VetLinkDirectoryScreen(
                     }
                 }
 
+                VetServiceTierSelector(
+                    selectedTier = selectedServiceTier,
+                    onSelectTier = onSelectServiceTier,
+                    onEmergencyDispatch = onEmergencyDispatch,
+                    emergencyFeedback = emergencyFeedback,
+                )
+
                 VetLinkNearbyAlertsCard(
                     locationState = locationState,
                     nearbyAlertsEnabled = nearbyAlertsEnabled,
@@ -313,8 +327,10 @@ fun VetLinkDirectoryScreen(
                             )
                             DirectoryVetStatusCard(
                                 vet = vet,
+                                selectedTier = selectedServiceTier,
                                 distanceKm = distanceKm,
                                 withinRadius = distanceKm <= VetAvailabilityLogic.MAX_MATCH_RADIUS_KM,
+                                onSelect = { onSelectVet(vet) },
                             )
                         }
                     }
@@ -446,8 +462,10 @@ fun VetLinkDirectoryScreen(
 @Composable
 private fun DirectoryVetStatusCard(
     vet: VetProfileRecord,
+    selectedTier: VetServiceTier,
     distanceKm: Double,
     withinRadius: Boolean,
+    onSelect: () -> Unit,
 ) {
     val status = vet.presenceStatus
     val dotColor = when (status) {
@@ -455,58 +473,117 @@ private fun DirectoryVetStatusCard(
         VetPresenceStatus.BUSY -> VetPeachAccent
         VetPresenceStatus.OFFLINE -> VetTextMuted
     }
+    val canSelect = status == VetPresenceStatus.AVAILABLE
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = VetSurface,
         border = BorderStroke(1.dp, VetCardBorder),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(dotColor),
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(dotColor),
+                        )
+                        Text(
+                            text = vet.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = VetNavy,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                     Text(
-                        text = vet.displayName,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "${vet.specialty} · ${vet.region} · ${VetLinkLocationHelper.formatDistanceKm(distanceKm)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VetTextSecondary,
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (canSelect && withinRadius) VetMintSoft else VetCanvas,
+                    border = BorderStroke(1.dp, VetCardBorder),
+                ) {
+                    Text(
+                        text = status.arabicLabel,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
                         color = VetNavy,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = VetMintSoft,
+                    border = BorderStroke(1.dp, VetMintBorder),
+                ) {
+                    Text(
+                        text = "${selectedTier.arabicTitle}: ${VetAvailabilityLogic.formatSdg(vet.priceForTier(selectedTier))}",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VetTealDeep,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                Text(
-                    text = "${vet.specialty} · ${vet.region} · ${VetLinkLocationHelper.formatDistanceKm(distanceKm)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VetTextSecondary,
-                )
+                if (vet.hasPayoutInfo) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = VetCanvas,
+                        border = BorderStroke(1.dp, VetCardBorder),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.vet_directory_payout_badge, vet.payoutBankOrWallet),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = VetTextSecondary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
             }
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (status == VetPresenceStatus.AVAILABLE && withinRadius) VetMintSoft else VetCanvas,
-                border = BorderStroke(1.dp, VetCardBorder),
-            ) {
-                Text(
-                    text = status.arabicLabel,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VetNavy,
-                    fontWeight = FontWeight.SemiBold,
-                )
+            if (canSelect) {
+                Button(
+                    onClick = onSelect,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("select_vet_${vet.id.ifBlank { vet.ownerUid }}_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VetTeal,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.select_vet_button),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }
@@ -543,6 +620,10 @@ fun VetLinkRequestScreen(
     onScheduleLater: (categoryId: String, region: String, description: String) -> Unit = { _, _, _ -> },
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    emergencyFeedback: String? = null,
+    onSelectServiceTier: (VetServiceTier) -> Unit = {},
+    onEmergencyDispatch: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     var categoryId by remember { mutableStateOf(initialCategoryId ?: "doctors") }
@@ -616,6 +697,13 @@ fun VetLinkRequestScreen(
                         }
                     }
                 }
+
+                VetServiceTierSelector(
+                    selectedTier = selectedServiceTier,
+                    onSelectTier = onSelectServiceTier,
+                    onEmergencyDispatch = onEmergencyDispatch,
+                    emergencyFeedback = emergencyFeedback,
+                )
 
                 // Request preview form card
                 Surface(

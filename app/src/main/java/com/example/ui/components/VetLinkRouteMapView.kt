@@ -46,23 +46,76 @@ import com.example.ui.theme.VetTealDeep
 import com.example.ui.util.MapPoint
 import com.example.ui.util.RouteSnapshot
 import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.MapTileProviderBasic
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.TilesOverlay
 import java.io.File
 import kotlin.math.max
 
+enum class RouteMapStyle {
+    SATELLITE,
+    STREETS,
+    OFFLINE,
+}
+
 /**
- * Interactive OpenStreetMap street map powered by osmdroid (no API key required).
+ * High-resolution real satellite imagery from Esri World Imagery (no API key required).
+ * ArcGIS REST tile URLs use {z}/{y}/{x} order.
+ */
+private val EsriWorldImagerySource = object : OnlineTileSourceBase(
+    "EsriWorldImagery",
+    0,
+    18,
+    256,
+    ".jpg",
+    arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"),
+) {
+    override fun getTileURLString(pMapTileIndex: Long): String {
+        val z = MapTileIndex.getZoom(pMapTileIndex)
+        val x = MapTileIndex.getX(pMapTileIndex)
+        val y = MapTileIndex.getY(pMapTileIndex)
+        return "$baseUrl$z/$y/$x"
+    }
+}
+
+/**
+ * Transparent boundaries and place-name labels overlay stacked over satellite imagery
+ * for a hybrid Google-Maps-style satellite view.
+ */
+private val EsriBoundariesAndPlacesSource = object : OnlineTileSourceBase(
+    "EsriBoundariesAndPlaces",
+    0,
+    18,
+    256,
+    ".png",
+    arrayOf("https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/"),
+) {
+    override fun getTileURLString(pMapTileIndex: Long): String {
+        val z = MapTileIndex.getZoom(pMapTileIndex)
+        val x = MapTileIndex.getX(pMapTileIndex)
+        val y = MapTileIndex.getY(pMapTileIndex)
+        return "$baseUrl$z/$y/$x"
+    }
+}
+
+/**
+ * Interactive map powered by osmdroid (no API key required).
+ * Defaults to real Esri World Imagery hybrid satellite view with city/street labels,
+ * and supports instant switching to OpenStreetMap street tiles.
  * Tiles are cached inside app-private cacheDir (no storage permissions).
  */
 @Composable
 fun VetLinkOsmRouteMap(
     snapshot: RouteSnapshot,
+    mapStyle: RouteMapStyle,
     zoomInTick: Int,
     zoomOutTick: Int,
     recenterTick: Int,
@@ -89,11 +142,14 @@ fun VetLinkOsmRouteMap(
 
     val mapView = remember(context) {
         MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
+            setTileSource(
+                if (mapStyle == RouteMapStyle.SATELLITE) EsriWorldImagerySource
+                else TileSourceFactory.MAPNIK,
+            )
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            minZoomLevel = 11.0
-            maxZoomLevel = 19.0
+            minZoomLevel = 10.0
+            maxZoomLevel = if (mapStyle == RouteMapStyle.SATELLITE) 18.0 else 19.0
             controller.setZoom(14.5)
             controller.setCenter(
                 GeoPoint(
@@ -104,9 +160,27 @@ fun VetLinkOsmRouteMap(
         }
     }
 
+    val labelsProvider = remember(context) {
+        MapTileProviderBasic(context, EsriBoundariesAndPlacesSource)
+    }
+    val labelsOverlay = remember(context, labelsProvider) {
+        TilesOverlay(labelsProvider, context).apply {
+            loadingBackgroundColor = AndroidColor.TRANSPARENT
+            loadingLineColor = AndroidColor.TRANSPARENT
+        }
+    }
+
+    val routeCasingLine = remember(mapView) {
+        Polyline(mapView).apply {
+            outlinePaint.color = AndroidColor.argb(215, 255, 255, 255)
+            outlinePaint.strokeWidth = 20f
+            outlinePaint.strokeCap = AndroidPaint.Cap.ROUND
+            outlinePaint.strokeJoin = AndroidPaint.Join.ROUND
+        }
+    }
     val completedLine = remember(mapView) {
         Polyline(mapView).apply {
-            outlinePaint.color = AndroidColor.parseColor("#8EA1A8")
+            outlinePaint.color = AndroidColor.parseColor("#B0BEC5")
             outlinePaint.strokeWidth = 10f
             outlinePaint.strokeCap = AndroidPaint.Cap.ROUND
             outlinePaint.strokeJoin = AndroidPaint.Join.ROUND
@@ -114,7 +188,7 @@ fun VetLinkOsmRouteMap(
     }
     val remainingLine = remember(mapView) {
         Polyline(mapView).apply {
-            outlinePaint.color = AndroidColor.parseColor("#159E9A")
+            outlinePaint.color = AndroidColor.parseColor("#18B8B3")
             outlinePaint.strokeWidth = 13f
             outlinePaint.strokeCap = AndroidPaint.Cap.ROUND
             outlinePaint.strokeJoin = AndroidPaint.Join.ROUND
@@ -135,12 +209,26 @@ fun VetLinkOsmRouteMap(
         }
     }
 
-    DisposableEffect(lifecycleOwner, mapView) {
+    LaunchedEffect(mapStyle, mapView) {
+        val isSat = mapStyle == RouteMapStyle.SATELLITE
+        mapView.setTileSource(if (isSat) EsriWorldImagerySource else TileSourceFactory.MAPNIK)
+        mapView.maxZoomLevel = if (isSat) 18.0 else 19.0
+        if (isSat && mapView.zoomLevelDouble > 18.0) {
+            mapView.controller.setZoom(18.0)
+        }
         mapView.overlays.clear()
+        if (isSat) {
+            mapView.overlays.add(labelsOverlay)
+            mapView.overlays.add(routeCasingLine)
+        }
         mapView.overlays.add(completedLine)
         mapView.overlays.add(remainingLine)
         mapView.overlays.add(customerMarker)
         mapView.overlays.add(vetMarker)
+        mapView.invalidate()
+    }
+
+    DisposableEffect(lifecycleOwner, mapView) {
         mapView.onResume()
 
         val observer = LifecycleEventObserver { _, event ->
@@ -155,6 +243,7 @@ fun VetLinkOsmRouteMap(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             mapView.onPause()
+            labelsProvider.detach()
             mapView.onDetach()
         }
     }
@@ -177,6 +266,8 @@ fun VetLinkOsmRouteMap(
     AndroidView(
         factory = { mapView },
         update = { view ->
+            val allPts = snapshot.waypoints.map { GeoPoint(it.latitude, it.longitude) }
+            routeCasingLine.setPoints(allPts)
             completedLine.setPoints(snapshot.completedPoints.map { GeoPoint(it.latitude, it.longitude) })
             remainingLine.setPoints(snapshot.remainingPoints.map { GeoPoint(it.latitude, it.longitude) })
             customerMarker.position = GeoPoint(snapshot.customerPosition.latitude, snapshot.customerPosition.longitude)

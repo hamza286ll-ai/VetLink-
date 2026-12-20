@@ -182,6 +182,47 @@ class VetAvailabilityViewModel(
         }
     }
 
+    fun savePayoutAndPricing(
+        payoutAccountNumber: String,
+        payoutBankOrWallet: String,
+        payoutAccountHolder: String,
+        offersConsultation: Boolean,
+        offersRoutine: Boolean,
+        offersEmergency: Boolean,
+        consultationPriceSdg: Int,
+        routinePriceSdg: Int,
+        emergencyPriceSdg: Int,
+    ) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            _actionMessage.value = null
+            repository.ensureOwnVetProfile(
+                displayName = defaultDisplayName,
+                region = defaultRegion,
+                specialty = "طب بيطري عام",
+                latitude = defaultLat,
+                longitude = defaultLon,
+            )
+            val result = repository.updatePayoutAndPricing(
+                payoutAccountNumber = payoutAccountNumber,
+                payoutBankOrWallet = payoutBankOrWallet,
+                payoutAccountHolder = payoutAccountHolder,
+                offersConsultation = offersConsultation,
+                offersRoutine = offersRoutine,
+                offersEmergency = offersEmergency,
+                consultationPriceSdg = consultationPriceSdg,
+                routinePriceSdg = routinePriceSdg,
+                emergencyPriceSdg = emergencyPriceSdg,
+            )
+            _isMutating.value = false
+            _actionMessage.value = if (result.isSuccess) {
+                "تم حفظ بيانات الحساب البنكي وأسعار الكشوفات بنجاح."
+            } else {
+                "تعذر حفظ البيانات حاليًا. تحقق من الاتصال وأعد المحاولة."
+            }
+        }
+    }
+
     fun clearActionMessage() {
         _actionMessage.value = null
     }

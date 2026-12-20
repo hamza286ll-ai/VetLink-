@@ -28,6 +28,7 @@ enum class VetLinkScreen {
     PROVIDER_VERIFICATION,
     ROUTE_TRACKING,
     VET_AVAILABILITY,
+    PAYMENTS,
 }
 
 enum class AnimalScopeFilter {
@@ -119,3 +120,88 @@ val khartoumStateLocalities: List<String> = listOf(
 )
 
 val vetRegions: List<String> = khartoumStateLocalities + "كل محليات ولاية الخرطوم"
+
+data class PaymentAccount(
+    val id: String,
+    val accountNumber: String,
+    val accountHolder: String,
+    val providerName: String,
+    val typeLabel: String,
+    val isWallet: Boolean,
+    val tintBg: Color,
+    val tintIcon: Color,
+)
+
+data class ComingSoonPaymentMethod(
+    val id: String,
+    val providerName: String,
+    val subtitle: String,
+)
+
+private const val DEFAULT_ACCOUNT_HOLDER = "حمزه صديق محمداحمد الطيب"
+
+val vetPaymentAccounts: List<PaymentAccount> = listOf(
+    PaymentAccount(
+        id = "cashi_lite",
+        accountNumber = "07030004638998",
+        accountHolder = DEFAULT_ACCOUNT_HOLDER,
+        providerName = "كاشي لايت",
+        typeLabel = "محفظة إلكترونية",
+        isWallet = true,
+        tintBg = VetMintSoft,
+        tintIcon = VetTeal,
+    ),
+    PaymentAccount(
+        id = "sib",
+        accountNumber = "14031532700001",
+        accountHolder = DEFAULT_ACCOUNT_HOLDER,
+        providerName = "البنك الاسلامي السوداني",
+        typeLabel = "حساب بنكي",
+        isWallet = false,
+        tintBg = VetBlueTint,
+        tintIcon = VetBlueAccent,
+    ),
+    PaymentAccount(
+        id = "bnm",
+        accountNumber = "15000061854018",
+        accountHolder = DEFAULT_ACCOUNT_HOLDER,
+        providerName = "بنك النيل الأزرق المشرق",
+        typeLabel = "حساب بنكي",
+        isWallet = false,
+        tintBg = VetOliveTint,
+        tintIcon = VetOliveAccent,
+    ),
+    PaymentAccount(
+        id = "bravo",
+        accountNumber = "15019072401128",
+        accountHolder = DEFAULT_ACCOUNT_HOLDER,
+        providerName = "برافو",
+        typeLabel = "محفظة إلكترونية",
+        isWallet = true,
+        tintBg = VetPeachTint,
+        tintIcon = VetPeachAccent,
+    ),
+    PaymentAccount(
+        id = "oocash",
+        accountNumber = "24165219900001",
+        accountHolder = DEFAULT_ACCOUNT_HOLDER,
+        providerName = "اووكاش",
+        typeLabel = "محفظة إلكترونية",
+        isWallet = true,
+        tintBg = VetLavenderTint,
+        tintIcon = VetLavenderAccent,
+    ),
+)
+
+val comingSoonPaymentMethods: List<ComingSoonPaymentMethod> = listOf(
+    ComingSoonPaymentMethod(
+        id = "bankak",
+        providerName = "بنكك",
+        subtitle = "بنك الخرطوم — سيُضاف قريبًا",
+    ),
+    ComingSoonPaymentMethod(
+        id = "fawry",
+        providerName = "فوري",
+        subtitle = "الدفع الإلكتروني — سيُضاف قريبًا",
+    ),
+)

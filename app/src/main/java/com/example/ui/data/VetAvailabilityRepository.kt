@@ -221,6 +221,61 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
         }
     }
 
+    suspend fun updatePayoutAndPricing(
+        payoutAccountNumber: String,
+        payoutBankOrWallet: String,
+        payoutAccountHolder: String,
+        offersConsultation: Boolean,
+        offersRoutine: Boolean,
+        offersEmergency: Boolean,
+        consultationPriceSdg: Int,
+        routinePriceSdg: Int,
+        emergencyPriceSdg: Int,
+    ): Result<Unit> {
+        var docPath = "vets/${auth.currentUser?.uid ?: "unauthenticated"}"
+        return try {
+            val uid = requireUserId()
+            val cleanNumber = payoutAccountNumber.trim().filter { it.isDigit() }
+            if (cleanNumber.isNotEmpty()) {
+                require(cleanNumber.length in 6..24) { "Invalid payout account number length." }
+            }
+            val safeConsult = consultationPriceSdg.coerceIn(
+                VetServiceTier.CONSULTATION.minPriceSdg,
+                VetServiceTier.CONSULTATION.maxPriceSdg,
+            )
+            val safeRoutine = routinePriceSdg.coerceIn(
+                VetServiceTier.ROUTINE.minPriceSdg,
+                VetServiceTier.ROUTINE.maxPriceSdg,
+            )
+            val safeEmergency = emergencyPriceSdg.coerceIn(
+                VetServiceTier.EMERGENCY.minPriceSdg,
+                VetServiceTier.EMERGENCY.maxPriceSdg,
+            )
+            val ref = db.collection("vets").document(uid)
+            docPath = ref.path
+            ref.update(
+                mapOf(
+                    "payoutAccountNumber" to cleanNumber,
+                    "payoutBankOrWallet" to payoutBankOrWallet.trim().take(60),
+                    "payoutAccountHolder" to payoutAccountHolder.trim().take(80),
+                    "offersConsultation" to offersConsultation,
+                    "offersRoutine" to offersRoutine,
+                    "offersEmergency" to offersEmergency,
+                    "consultationPriceSdg" to safeConsult.toLong(),
+                    "routinePriceSdg" to safeRoutine.toLong(),
+                    "emergencyPriceSdg" to safeEmergency.toLong(),
+                    "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docPath)
+            Result.failure(e)
+        }
+    }
+
     suspend fun createServiceRequest(
         region: String,
         categoryId: String,
@@ -229,6 +284,8 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
         ownerLongitude: Double,
         scheduledForTomorrow9Am: Boolean,
         assignedVetId: String? = null,
+        serviceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+        quotedPriceSdg: Int = serviceTier.defaultPriceSdg,
     ): Result<String> {
         var docPath = "requests"
         return try {
@@ -242,6 +299,9 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
                 "ownerId" to uid,
                 "region" to region.trim().ifBlank { "الخرطوم" }.take(40),
                 "categoryId" to categoryId.trim().ifBlank { "doctors" }.take(40),
+                "serviceTier" to serviceTier.wireValue,
+                "priority" to if (serviceTier.isEmergency) "urgent" else "normal",
+                "quotedPriceSdg" to quotedPriceSdg.coerceIn(0, VetServiceTier.EMERGENCY.maxPriceSdg).toLong(),
                 "description" to trimmedDesc,
                 "ownerLatitude" to ownerLatitude.coerceIn(-90.0, 90.0),
                 "ownerLongitude" to ownerLongitude.coerceIn(-180.0, 180.0),

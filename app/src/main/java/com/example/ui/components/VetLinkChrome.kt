@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.ListAlt
@@ -434,6 +435,7 @@ fun VetLinkTopChrome(
 @Composable
 fun VetLinkNavigationSheet(
     currentScreen: VetLinkScreen,
+    isVetEnRouteConfirmed: Boolean,
     onNavigate: (VetLinkScreen) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -541,6 +543,18 @@ fun VetLinkNavigationSheet(
                     onDismiss()
                 },
             )
+            if (isVetEnRouteConfirmed) {
+                NavSheetItem(
+                    label = stringResource(R.string.menu_payments),
+                    icon = Icons.Outlined.AccountBalanceWallet,
+                    selected = currentScreen == VetLinkScreen.PAYMENTS,
+                    tag = "nav_payments",
+                    onClick = {
+                        onNavigate(VetLinkScreen.PAYMENTS)
+                        onDismiss()
+                    },
+                )
+            }
         }
     }
 }

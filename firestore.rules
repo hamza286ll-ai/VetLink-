@@ -27,6 +27,22 @@ service cloud.firestore {
              lon is number && lon >= -180 && lon <= 180;
     }
 
+    function isValidOptionalPrice(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidPayoutFields(data) {
+      return (!('payoutAccountNumber' in data) || (data.payoutAccountNumber is string && (data.payoutAccountNumber == '' || data.payoutAccountNumber.matches('^[0-9]{6,24}$')))) &&
+             (!('payoutBankOrWallet' in data) || (data.payoutBankOrWallet is string && data.payoutBankOrWallet.size() <= 60)) &&
+             (!('payoutAccountHolder' in data) || (data.payoutAccountHolder is string && data.payoutAccountHolder.size() <= 80)) &&
+             (!('offersConsultation' in data) || data.offersConsultation is bool) &&
+             (!('offersRoutine' in data) || data.offersRoutine is bool) &&
+             (!('offersEmergency' in data) || data.offersEmergency is bool) &&
+             isValidOptionalPrice(data, 'consultationPriceSdg', 2000, 8000) &&
+             isValidOptionalPrice(data, 'routinePriceSdg', 6000, 20000) &&
+             isValidOptionalPrice(data, 'emergencyPriceSdg', 15000, 45000);
+    }
+
     function isValidVetProfile(data) {
       return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
              data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
@@ -44,6 +60,7 @@ service cloud.firestore {
              (!('availableSince' in data) || data.availableSince == null || (data.availableSince is timestamp && data.availableSince <= request.time)) &&
              (!('lastOnlineAt' in data) || data.lastOnlineAt == null || (data.lastOnlineAt is timestamp && data.lastOnlineAt <= request.time)) &&
              (!('autoOffAt' in data) || data.autoOffAt == null || data.autoOffAt is timestamp) &&
+             isValidPayoutFields(data) &&
              data.createdAt is timestamp &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -53,6 +70,9 @@ service cloud.firestore {
              (!('assignedVetId' in data) || data.assignedVetId == null || (data.assignedVetId is string && data.assignedVetId.size() >= 1 && data.assignedVetId.size() <= 128)) &&
              data.region is string && data.region.size() >= 2 && data.region.size() <= 40 &&
              data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 40 &&
+             (!('serviceTier' in data) || data.serviceTier in ['consultation', 'routine', 'emergency']) &&
+             (!('priority' in data) || data.priority in ['normal', 'urgent']) &&
+             (!('quotedPriceSdg' in data) || (data.quotedPriceSdg is int && data.quotedPriceSdg >= 0 && data.quotedPriceSdg <= 45000)) &&
              data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
              isValidCoord(data.ownerLatitude, data.ownerLongitude) &&
              data.status in ['open', 'scheduled', 'accepted', 'completed', 'cancelled'] &&
@@ -118,6 +138,13 @@ service cloud.firestore {
           // Action 2: Vet updates their own basic display info / location
           incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'region', 'specialty', 'latitude', 'longitude', 'updatedAt'
+          ]) ||
+          // Action 3: Vet updates their own payout account & capped exam tier prices
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'payoutAccountNumber', 'payoutBankOrWallet', 'payoutAccountHolder',
+            'offersConsultation', 'offersRoutine', 'offersEmergency',
+            'consultationPriceSdg', 'routinePriceSdg', 'emergencyPriceSdg',
+            'updatedAt'
           ])
         );
 
@@ -146,9 +173,10 @@ service cloud.firestore {
           'ownerLatitude', 'ownerLongitude', 'status', 'createdAt', 'updatedAt'
         ]) &&
         incoming().keys().hasOnly([
-          'ownerId', 'assignedVetId', 'region', 'categoryId', 'description',
-          'ownerLatitude', 'ownerLongitude', 'status', 'scheduledFor',
-          'createdAt', 'updatedAt'
+          'ownerId', 'assignedVetId', 'region', 'categoryId',
+          'serviceTier', 'priority', 'quotedPriceSdg',
+          'description', 'ownerLatitude', 'ownerLongitude',
+          'status', 'scheduledFor', 'createdAt', 'updatedAt'
         ]) &&
         isValidServiceRequest(incoming());
 

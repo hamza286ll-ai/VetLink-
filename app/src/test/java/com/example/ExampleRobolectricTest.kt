@@ -62,6 +62,8 @@ class ExampleRobolectricTest {
       .assertExists()
       .performClick()
     composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("tracking_mode_satellite_button").assertExists()
+    composeTestRule.onNodeWithTag("tracking_mode_osm_button").assertExists()
     composeTestRule.onNodeWithTag("tracking_mode_offline_button").assertExists().performClick()
     composeTestRule.onNodeWithTag("route_map_container").assertExists()
     composeTestRule.onNodeWithTag("tracking_play_pause_button").assertExists()
@@ -111,5 +113,51 @@ class ExampleRobolectricTest {
     composeTestRule.onNodeWithTag("bottom_nav_tracking").performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("tracking_play_pause_button").assertExists()
+  }
+
+  @Test
+  fun `payments appear only after confirming vet is en route`() {
+    composeTestRule.onNodeWithTag("bottom_nav_payments").assertDoesNotExist()
+    composeTestRule.onNodeWithTag("bottom_nav_tracking").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("payments_unlocked_section").assertDoesNotExist()
+    composeTestRule.onNodeWithTag("confirm_vet_en_route_button")
+      .performScrollTo()
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("payments_unlocked_section").assertExists()
+    composeTestRule.onNodeWithTag("open_payments_after_confirm_button")
+      .performScrollTo()
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("payments_screen").assertExists()
+    val expectedNumbers = listOf(
+      "07030004638998",
+      "14031532700001",
+      "15000061854018",
+      "15019072401128",
+      "24165219900001",
+    )
+    val actualNumbers = com.example.ui.model.vetPaymentAccounts.map { it.accountNumber }
+    assertTrue("Expected exact 5 payment account numbers", actualNumbers == expectedNumbers)
+    val soonNames = com.example.ui.model.comingSoonPaymentMethods.map { it.providerName }
+    assertTrue("Expected Bankak and Fawry coming soon", soonNames == listOf("بنكك", "فوري"))
+  }
+
+  @Test
+  fun `service tier selector reveals emergency dispatch button when emergency is chosen`() {
+    composeTestRule.onNodeWithTag("bottom_nav_directory").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("service_tier_consultation").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("emergency_dispatch_button").assertDoesNotExist()
+    composeTestRule.onNodeWithTag("service_tier_routine").performScrollTo().assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("emergency_dispatch_button").assertDoesNotExist()
+    composeTestRule.onNodeWithTag("service_tier_emergency").performScrollTo().assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("emergency_dispatch_button").performScrollTo().assertExists()
   }
 }

@@ -1,9 +1,11 @@
 package com.example
 
 import com.example.ui.data.AutoOffTimerMode
+import com.example.ui.data.PriceValidationResult
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetPresenceStatus
 import com.example.ui.data.VetProfileRecord
+import com.example.ui.data.VetServiceTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -122,5 +124,119 @@ class VetAvailabilityLogicTest {
         assertEquals("15 د", VetAvailabilityLogic.formatOnlineDurationArabic(900L))
         assertEquals("2 س", VetAvailabilityLogic.formatOnlineDurationArabic(7200L))
         assertEquals("1 س 30 د", VetAvailabilityLogic.formatOnlineDurationArabic(5400L))
+    }
+
+    @Test
+    fun `validateServicePrice enforces fair min and max caps for every tier`() {
+        // Consultation: 2,000 - 8,000
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "1500") is PriceValidationResult.Invalid)
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "9000") is PriceValidationResult.Invalid)
+        assertEquals(
+            PriceValidationResult.Valid(5000),
+            VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "5000"),
+        )
+
+        // Routine: 6,000 - 20,000
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "5999") is PriceValidationResult.Invalid)
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "25000") is PriceValidationResult.Invalid)
+        assertEquals(
+            PriceValidationResult.Valid(12000),
+            VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "12,000"),
+        )
+
+        // Emergency: 15,000 - 45,000
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "14999") is PriceValidationResult.Invalid)
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "45001") is PriceValidationResult.Invalid)
+        assertEquals(
+            PriceValidationResult.Valid(30000),
+            VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "30000"),
+        )
+    }
+
+    @Test
+    fun `validatePayoutAccountNumber requires 6 to 24 digits`() {
+        assertNotNull(VetAvailabilityLogic.validatePayoutAccountNumber("12345"))
+        assertNotNull(VetAvailabilityLogic.validatePayoutAccountNumber("1".repeat(25)))
+        assertNull(VetAvailabilityLogic.validatePayoutAccountNumber("07030004638998"))
+        assertNull(VetAvailabilityLogic.validatePayoutAccountNumber("14031532700001"))
+    }
+
+    @Test
+    fun `matchNearestEmergencyVet picks strictly closest verified online vet offering emergency`() {
+        val ownerLat = 15.5007
+        val ownerLon = 32.5599
+
+        val vets = listOf(
+            VetProfileRecord(
+                id = "closest_offline",
+                displayName = "غير متصل",
+                isVerified = true,
+                isAvailable = false,
+                status = VetPresenceStatus.OFFLINE.wireValue,
+                offersEmergency = true,
+                latitude = 15.5010,
+                longitude = 32.5600,
+            ),
+            VetProfileRecord(
+                id = "closest_no_emergency",
+                displayName = "لا يقدم طوارئ",
+                isVerified = true,
+                isAvailable = true,
+                status = VetPresenceStatus.AVAILABLE.wireValue,
+                offersEmergency = false,
+                latitude = 15.5020,
+                longitude = 32.5610,
+            ),
+            VetProfileRecord(
+                id = "closest_busy",
+                displayName = "مشغول",
+                isVerified = true,
+                isAvailable = false,
+                status = VetPresenceStatus.BUSY.wireValue,
+                offersEmergency = true,
+                latitude = 15.5025,
+                longitude = 32.5615,
+            ),
+            VetProfileRecord(
+                id = "closest_unverified",
+                displayName = "غير موثق",
+                isVerified = false,
+                isAvailable = true,
+                status = VetPresenceStatus.AVAILABLE.wireValue,
+                offersEmergency = true,
+                latitude = 15.5030,
+                longitude = 32.5620,
+            ),
+            VetProfileRecord(
+                id = "eligible_far",
+                displayName = "بعيد متاح",
+                isVerified = true,
+                isAvailable = true,
+                status = VetPresenceStatus.AVAILABLE.wireValue,
+                offersEmergency = true,
+                latitude = 15.6500,
+                longitude = 32.5599,
+            ),
+            VetProfileRecord(
+                id = "eligible_nearest",
+                displayName = "أقرب طوارئ متاح",
+                isVerified = true,
+                isAvailable = true,
+                status = VetPresenceStatus.AVAILABLE.wireValue,
+                offersEmergency = true,
+                latitude = 15.5300,
+                longitude = 32.5700,
+            ),
+        )
+
+        val nearest = VetAvailabilityLogic.matchNearestEmergencyVet(ownerLat, ownerLon, vets)
+        assertNotNull(nearest)
+        assertEquals("eligible_nearest", nearest!!.vet.id)
+    }
+
+    @Test
+    fun `formatSdg inserts thousands separator and Arabic currency suffix`() {
+        assertEquals("2,000 ج.س", VetAvailabilityLogic.formatSdg(2000))
+        assertEquals("45,000 ج.س", VetAvailabilityLogic.formatSdg(45000))
     }
 }

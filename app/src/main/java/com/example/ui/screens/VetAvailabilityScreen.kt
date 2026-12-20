@@ -65,6 +65,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.ui.components.VetLinkFooter
+import com.example.ui.components.VetPayoutPricingCard
 import com.example.ui.components.VetResponsiveContainer
 import com.example.ui.data.AutoOffTimerMode
 import com.example.ui.data.FirestoreUiState
@@ -596,6 +597,25 @@ private fun VetAvailabilityDashboardBody(
                     }
                 }
             }
+
+            // Vet Direct Payout Account & Capped Exam Pricing Card
+            VetPayoutPricingCard(
+                vet = vet,
+                isSaving = isMutating,
+                onSave = { accountNo, bankOrWallet, holder, offersConsult, offersRoutine, offersEmergency, cPrice, rPrice, ePrice ->
+                    viewModel.savePayoutAndPricing(
+                        payoutAccountNumber = accountNo,
+                        payoutBankOrWallet = bankOrWallet,
+                        payoutAccountHolder = holder,
+                        offersConsultation = offersConsult,
+                        offersRoutine = offersRoutine,
+                        offersEmergency = offersEmergency,
+                        consultationPriceSdg = cPrice,
+                        routinePriceSdg = rPrice,
+                        emergencyPriceSdg = ePrice,
+                    )
+                },
+            )
 
             // Today's Stats Card
             Surface(
