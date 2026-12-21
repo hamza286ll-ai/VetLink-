@@ -48,6 +48,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -430,7 +431,7 @@ fun VetLinkRouteTrackingScreen(
                             }
                         }
 
-                        // Floating map controls (bigger 52dp touch targets for effortless tapping)
+                        // Floating map controls (large 58dp touch targets for effortless zooming)
                         if (useOnlineMap) {
                             Column(
                                 modifier = Modifier
@@ -439,36 +440,40 @@ fun VetLinkRouteTrackingScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(18.dp),
                                     color = VetSurface.copy(alpha = 0.98f),
-                                    border = BorderStroke(1.dp, VetCardBorder),
-                                    shadowElevation = 4.dp,
+                                    border = BorderStroke(1.5.dp, VetCardBorder),
+                                    shadowElevation = 6.dp,
                                 ) {
-                                    Column {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         IconButton(
                                             onClick = { zoomInTick++ },
                                             modifier = Modifier
-                                                .size(52.dp)
+                                                .size(58.dp)
                                                 .testTag("map_zoom_in_button"),
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.Add,
                                                 contentDescription = stringResource(R.string.cd_zoom_in),
                                                 tint = VetNavy,
-                                                modifier = Modifier.size(26.dp),
+                                                modifier = Modifier.size(30.dp),
                                             )
                                         }
+                                        HorizontalDivider(
+                                            modifier = Modifier.width(34.dp),
+                                            color = VetCardBorder,
+                                        )
                                         IconButton(
                                             onClick = { zoomOutTick++ },
                                             modifier = Modifier
-                                                .size(52.dp)
+                                                .size(58.dp)
                                                 .testTag("map_zoom_out_button"),
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Outlined.Remove,
                                                 contentDescription = stringResource(R.string.cd_zoom_out),
                                                 tint = VetNavy,
-                                                modifier = Modifier.size(26.dp),
+                                                modifier = Modifier.size(30.dp),
                                             )
                                         }
                                     }
@@ -476,20 +481,20 @@ fun VetLinkRouteTrackingScreen(
                                 Surface(
                                     shape = CircleShape,
                                     color = VetSurface.copy(alpha = 0.98f),
-                                    border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.45f)),
-                                    shadowElevation = 4.dp,
+                                    border = BorderStroke(1.5.dp, VetTeal.copy(alpha = 0.55f)),
+                                    shadowElevation = 6.dp,
                                 ) {
                                     IconButton(
                                         onClick = { recenterTick++ },
                                         modifier = Modifier
-                                            .size(52.dp)
+                                            .size(58.dp)
                                             .testTag("map_recenter_button"),
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.MyLocation,
                                             contentDescription = stringResource(R.string.cd_recenter_map),
                                             tint = VetTealDeep,
-                                            modifier = Modifier.size(24.dp),
+                                            modifier = Modifier.size(26.dp),
                                         )
                                     }
                                 }
@@ -873,34 +878,39 @@ fun VetLinkRouteTrackingScreen(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(18.dp),
                             color = VetSurface.copy(alpha = 0.98f),
-                            shadowElevation = 4.dp,
+                            border = BorderStroke(1.5.dp, VetCardBorder),
+                            shadowElevation = 6.dp,
                         ) {
-                            Column {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 IconButton(
                                     onClick = { zoomInTick++ },
-                                    modifier = Modifier.size(54.dp),
+                                    modifier = Modifier.size(62.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Add,
                                         contentDescription = stringResource(R.string.cd_zoom_in),
                                         tint = VetNavy,
-                                        modifier = Modifier.size(28.dp),
+                                        modifier = Modifier.size(32.dp),
                                     )
                                 }
+                                HorizontalDivider(
+                                    modifier = Modifier.width(38.dp),
+                                    color = VetCardBorder,
+                                )
                                 IconButton(
                                     onClick = { zoomOutTick++ },
-                                    modifier = Modifier.size(54.dp),
+                                    modifier = Modifier.size(62.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Remove,
                                         contentDescription = stringResource(R.string.cd_zoom_out),
                                         tint = VetNavy,
-                                        modifier = Modifier.size(28.dp),
+                                        modifier = Modifier.size(32.dp),
                                     )
                                 }
                             }
@@ -908,17 +918,18 @@ fun VetLinkRouteTrackingScreen(
                         Surface(
                             shape = CircleShape,
                             color = VetSurface.copy(alpha = 0.98f),
-                            shadowElevation = 4.dp,
+                            border = BorderStroke(1.5.dp, VetTeal.copy(alpha = 0.55f)),
+                            shadowElevation = 6.dp,
                         ) {
                             IconButton(
                                 onClick = { recenterTick++ },
-                                modifier = Modifier.size(54.dp),
+                                modifier = Modifier.size(62.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.MyLocation,
                                     contentDescription = stringResource(R.string.cd_recenter_map),
                                     tint = VetTealDeep,
-                                    modifier = Modifier.size(26.dp),
+                                    modifier = Modifier.size(28.dp),
                                 )
                             }
                         }

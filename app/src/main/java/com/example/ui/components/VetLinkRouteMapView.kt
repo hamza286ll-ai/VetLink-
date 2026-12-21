@@ -149,9 +149,12 @@ fun VetLinkOsmRouteMap(
             )
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            minZoomLevel = 10.0
-            maxZoomLevel = if (mapStyle == RouteMapStyle.SATELLITE) 18.0 else 19.0
-            controller.setZoom(14.5)
+            isTilesScaledToDpi = true
+            minZoomLevel = 9.0
+            maxZoomLevel = 21.0
+            // Boost tile scale slightly so streets, buildings, and labels look larger and easier to read on phones
+            setTilesScaleFactor((tilesScaleFactor * 1.2f).coerceAtLeast(1.2f))
+            controller.setZoom(16.0)
             // Prevent outer scrollable lists from intercepting drag/pinch gestures on the map
             setOnTouchListener { v, event ->
                 when (event.actionMasked) {
@@ -224,10 +227,7 @@ fun VetLinkOsmRouteMap(
     LaunchedEffect(mapStyle, mapView) {
         val isSat = mapStyle == RouteMapStyle.SATELLITE
         mapView.setTileSource(if (isSat) EsriWorldImagerySource else TileSourceFactory.MAPNIK)
-        mapView.maxZoomLevel = if (isSat) 18.0 else 19.0
-        if (isSat && mapView.zoomLevelDouble > 18.0) {
-            mapView.controller.setZoom(18.0)
-        }
+        mapView.maxZoomLevel = 21.0
         mapView.overlays.clear()
         if (isSat) {
             mapView.overlays.add(labelsOverlay)
@@ -261,16 +261,22 @@ fun VetLinkOsmRouteMap(
     }
 
     LaunchedEffect(zoomInTick) {
-        if (zoomInTick > 0) mapView.controller.zoomIn()
+        if (zoomInTick > 0) {
+            val targetZoom = (mapView.zoomLevelDouble + 1.5).coerceAtMost(mapView.maxZoomLevel)
+            mapView.controller.zoomTo(targetZoom)
+        }
     }
     LaunchedEffect(zoomOutTick) {
-        if (zoomOutTick > 0) mapView.controller.zoomOut()
+        if (zoomOutTick > 0) {
+            val targetZoom = (mapView.zoomLevelDouble - 1.5).coerceAtLeast(mapView.minZoomLevel)
+            mapView.controller.zoomTo(targetZoom)
+        }
     }
     LaunchedEffect(recenterTick, snapshot.waypoints) {
         val bounds = computeBoundingBox(snapshot.waypoints)
         mapView.post {
             runCatching {
-                mapView.zoomToBoundingBox(bounds, true, 100)
+                mapView.zoomToBoundingBox(bounds, true, 64)
             }
         }
     }
@@ -523,10 +529,10 @@ fun VetLinkOfflineRouteMap(
 }
 
 private fun computeBoundingBox(points: List<MapPoint>): BoundingBox {
-    val maxLat = points.maxOf { it.latitude } + 0.004
-    val minLat = points.minOf { it.latitude } - 0.004
-    val maxLon = points.maxOf { it.longitude } + 0.004
-    val minLon = points.minOf { it.longitude } - 0.004
+    val maxLat = points.maxOf { it.latitude } + 0.0018
+    val minLat = points.minOf { it.latitude } - 0.0018
+    val maxLon = points.maxOf { it.longitude } + 0.0018
+    val minLon = points.minOf { it.longitude } - 0.0018
     return BoundingBox(maxLat, maxLon, minLat, minLon)
 }
 

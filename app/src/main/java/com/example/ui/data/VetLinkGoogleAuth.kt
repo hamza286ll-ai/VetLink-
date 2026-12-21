@@ -1,5 +1,6 @@
 package com.example.ui.data
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -9,7 +10,6 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
 import com.example.ui.util.VetLinkLanguagePrefs
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -31,10 +31,17 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+@SuppressLint("DiscouragedApi")
 private fun resolveDefaultWebClientId(context: Context): String? {
-    return runCatching {
-        context.getString(R.string.default_web_client_id).trim()
-    }.getOrNull()?.takeIf { it.isNotEmpty() }
+    val resId = context.resources.getIdentifier(
+        "default_web_client_id",
+        "string",
+        context.packageName,
+    )
+    if (resId == 0) return null
+    return runCatching { context.getString(resId).trim() }
+        .getOrNull()
+        ?.takeIf { it.isNotEmpty() }
 }
 
 /**
@@ -110,8 +117,8 @@ fun onGoogleSignInClicked(
     }
     val clientId = resolveDefaultWebClientId(context) ?: run {
         onAuthError(
-            if (isEnglish) "Google Sign-In configuration missing: default_web_client_id not found."
-            else "إعداد تسجيل الدخول بحساب Google غير مكتمل في هذه النسخة (default_web_client_id غير متوفر).",
+            if (isEnglish) "Google Sign-In configuration is missing in this build: add app/google-services.json or set the GOOGLE_SERVICES_JSON GitHub secret, then rebuild."
+            else "إعداد Google Sign-In غير مكتمل في هذه النسخة: أضف ملف app/google-services.json في المستودع أو كـ Secret باسم GOOGLE_SERVICES_JSON في GitHub ثم أعد البناء.",
         )
         return
     }
