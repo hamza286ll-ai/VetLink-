@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  // Optional fallback when hosting outside *.github.io (e.g., "username/repo").
-  const DEFAULT_REPO = "";
+  // Default GitHub repository used for resolving the latest APK release.
+  const DEFAULT_REPO = "hamza286ll-ai/VetLink-";
   const RELEASE_TAG = "latest-apk";
   const DEFAULT_APK_NAME = "app-debug.apk";
 
