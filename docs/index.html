@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تحميل تطبيق VetLink — الرعاية البيطرية في ولاية الخرطوم</title>
+  <meta name="description" content="حمّل أحدث نسخة رسمية من تطبيق VetLink بصيغة APK مجانًا وبرابط مباشر وآمن. استشارات بيطرية أونلاين، تتبع مسار، ملف حيواناتك، وتحديثات تلقائية." />
+  <meta name="theme-color" content="#013B47" />
+  <meta property="og:title" content="تحميل تطبيق VetLink للأندرويد" />
+  <meta property="og:description" content="النسخة الرسمية المحدّثة تلقائيًا من VetLink لولاية الخرطوم بجميع محلياتها السبع — رابط مباشر بدون إعلانات." />
+  <meta property="og:image" content="assets/hero-animals.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/vetlink-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Oceanic Navy-Teal Top Announcement Strip -->
+  <div class="top-strip">
+    <svg class="paw-bg paw-bg--left" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <ellipse cx="32" cy="40" rx="14" ry="11" />
+      <ellipse cx="16" cy="24" rx="5.5" ry="7" />
+      <ellipse cx="26" cy="15" rx="6" ry="7.5" />
+      <ellipse cx="38" cy="15" rx="6" ry="7.5" />
+      <ellipse cx="48" cy="24" rx="5.5" ry="7" />
+    </svg>
+    <svg class="paw-bg paw-bg--right" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <ellipse cx="32" cy="40" rx="14" ry="11" />
+      <ellipse cx="16" cy="24" rx="5.5" ry="7" />
+      <ellipse cx="26" cy="15" rx="6" ry="7.5" />
+      <ellipse cx="38" cy="15" rx="6" ry="7.5" />
+      <ellipse cx="48" cy="24" rx="5.5" ry="7" />
+    </svg>
+    <div class="top-strip-inner">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span data-i18n="topStrip">تغطي ولاية الخرطوم كاملة · المحليات السبع · رابط تحميل رسمي مباشر</span>
+    </div>
+  </div>
+
+  <!-- Floating Rounded-Pill Navigation Bar -->
+  <header class="header-wrap">
+    <div class="container">
+      <nav class="navbar" aria-label="Main navigation">
+        <a href="#top" class="brand" aria-label="VetLink Home">
+          <img src="assets/vetlink-icon.png" alt="VetLink" class="brand-mark" />
+          <span class="brand-name"><span class="vet">Vet</span><span class="link">Link</span></span>
+        </a>
+
+        <div class="nav-links">
+          <a class="nav-link" href="#download" data-i18n="navDownload">التحميل</a>
+          <a class="nav-link" href="#install" data-i18n="navInstall">طريقة التثبيت</a>
+          <a class="nav-link" href="#features" data-i18n="navFeatures">المميزات</a>
+          <a class="nav-link" href="#faq" data-i18n="navFaq">الأسئلة الشائعة</a>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="langLabel">EN</span>
+          </button>
+          <a href="#download" class="nav-cta">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="navCta">تحميل APK</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero & MediaFire-Style Download Card -->
+    <section class="hero" id="download">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span data-i18n="eyebrow">رعاية بيطرية، بروح أقرب</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span data-i18n="heroLine1">لأن العناية بهم</span>
+              <span class="accent" data-i18n="heroLine2">تستحق أن تكون أسهل.</span>
+            </h1>
+
+            <p class="hero-desc" data-i18n="heroDesc">
+              ثبّت أحدث نسخة رسمية من تطبيق VetLink مباشرة على هاتفك الأندرويد بدون إعلانات أو روابط وسيطة. يتم رفع التحديثات هنا تلقائيًا فور صدور كل نسخة جديدة.
+            </p>
+
+            <!-- Download Card -->
+            <div class="download-card" role="region" aria-label="APK Download Card">
+              <div class="file-header">
+                <div class="file-icon-wrap">
+                  <img src="assets/vetlink-icon.png" alt="VetLink APK" />
+                  <span class="apk-tag">APK</span>
+                </div>
+                <div class="file-meta">
+                  <h2 class="file-name" id="fileName">VetLink-latest.apk</h2>
+                  <div class="file-badges">
+                    <span class="mini-badge mini-badge--safe">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <polyline points="9 12 11 14 15 10"></polyline>
+                      </svg>
+                      <span data-i18n="badgeVerified">رسمي وآمن</span>
+                    </span>
+                    <span class="mini-badge" id="minAndroidBadge">Android 7.0+</span>
+                    <span class="mini-badge" id="gsiBadge" hidden>Google Sign-In</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="statVersion">الإصدار</div>
+                  <div class="stat-value" id="statVersion">v1.0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="statSize">الحجم</div>
+                  <div class="stat-value" id="statSize">—</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label" data-i18n="statUpdated">آخر تحديث</div>
+                  <div class="stat-value" id="statUpdated">—</div>
+                </div>
+              </div>
+
+              <a id="downloadBtn" class="btn-download is-disabled" href="#download" rel="noopener">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>
+                  <span id="downloadBtnTitle" data-i18n="downloadCta">تحميل التطبيق مجانًا (APK)</span>
+                  <span class="download-sub" id="downloadBtnSub" data-i18n="downloadChecking">جارٍ التحقق من أحدث نسخة...</span>
+                </span>
+              </a>
+
+              <div class="secondary-actions">
+                <button type="button" class="btn-pill-soft" id="copyLinkBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span data-i18n="copyLink">نسخ الرابط</span>
+                </button>
+                <a class="btn-pill-soft btn-pill-wa" id="whatsappBtn" href="#" target="_blank" rel="noopener">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                  </svg>
+                  <span data-i18n="shareWhatsapp">مشاركة واتساب</span>
+                </a>
+                <button type="button" class="btn-pill-soft" id="shareBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                  <span data-i18n="shareNative">مشاركة</span>
+                </button>
+              </div>
+
+              <div class="status-note" id="statusNote" hidden>
+                <span id="statusNoteText"></span>
+              </div>
+
+              <div class="hash-row" id="hashRow" hidden>
+                <span>SHA-256:</span>
+                <span class="hash-code" id="shaValue"></span>
+                <button type="button" class="lang-btn" style="min-height:30px;padding:3px 10px;font-size:0.74rem;" id="copyHashBtn" data-i18n="copy">نسخ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Animals Artwork -->
+          <div class="hero-art-card reveal">
+            <img src="assets/hero-animals.jpg" alt="VetLink pets and livestock" />
+            <svg class="hero-art-wave" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,36 C160,82 360,4 600,48 L600,80 L0,80 Z" fill="rgba(0,150,150,0.22)"></path>
+              <path d="M0,56 C180,20 420,86 600,52 L600,80 L0,80 Z" fill="rgba(235,250,250,0.88)"></path>
+            </svg>
+            <div class="hero-art-caption">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span data-i18n="artCaption">للحيوانات الأليفة وللمزارع والماشية</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auto-Update Changelog & Localities -->
+    <section class="section">
+      <div class="container">
+        <div class="changelog-card reveal">
+          <div class="changelog-top">
+            <span class="changelog-tag">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span id="changelogTitle" data-i18n="changelogTag">تحديث تلقائي مباشر</span>
+            </span>
+            <span id="downloadsCount" style="font-size:0.86rem;font-weight:700;color:var(--vet-text-secondary);" hidden></span>
+          </div>
+          <p class="changelog-body" id="releaseNotesText" data-i18n="releaseNotesDefault">
+            تُبنى هذه الصفحة وتُحدّث تلقائيًا مع كل نسخة جديدة من تطبيق VetLink، لتجد دائمًا أحدث ملف APK جاهزًا للتثبيت بنفس الرابط الثابت.
+          </p>
+          <div>
+            <a id="githubReleaseLink" class="nav-link" style="display:inline-flex;align-items:center;gap:6px;background:var(--vet-mint-soft);color:var(--vet-teal-deep);" href="#download" target="_blank" rel="noopener" hidden>
+              <span data-i18n="viewOnGithub">عرض سجل الإصدارات على GitHub</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Installation Guide -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title" data-i18n="installTitle">طريقة التثبيت في 3 خطوات بسيطة</h2>
+            <p class="section-subtitle" data-i18n="installSubtitle">يعمل على هواتف أندرويد 7.0 والأحدث</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <div class="step-num">1</div>
+            <h3 data-i18n="step1Title">حمّل ملف التطبيق</h3>
+            <p data-i18n="step1Desc">اضغط على زر «تحميل التطبيق مجانًا (APK)» بالأعلى وانتظر اكتمال التنزيل على هاتفك.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">2</div>
+            <h3 data-i18n="step2Title">اسمح بالتثبيت وافتح الملف</h3>
+            <p data-i18n="step2Desc">اضغط على الملف الذي تم تنزيله. إذا طلب النظام السماح بالتثبيت من المتصفح أو مدير الملفات، فعّل الخيار ثم اضغط «تثبيت».</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-num">3</div>
+            <h3 data-i18n="step3Title">ابدأ استخدام VetLink</h3>
+            <p data-i18n="step3Desc">افتح التطبيق وسجّل الدخول بحساب Google لحفظ ملفات حيواناتك وسجل الفحوصات بأمان، وستصلك التحديثات الجديدة من نفس هذه الصفحة.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Khartoum Localities + Value Pillars -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title" data-i18n="localitiesTitle">محليات ولاية الخرطوم (7 محليات)</h2>
+            <p class="section-subtitle" data-i18n="localitiesSubtitle">تغطية واضحة ومباشرة في متناولك</p>
+          </div>
+        </div>
+
+        <div class="localities-row reveal" id="localitiesList">
+          <span class="locality-pill is-featured" data-ar="الخرطوم" data-en="Khartoum">الخرطوم</span>
+          <span class="locality-pill" data-ar="أم درمان" data-en="Omdurman">أم درمان</span>
+          <span class="locality-pill" data-ar="بحري" data-en="Bahri">بحري</span>
+          <span class="locality-pill" data-ar="شرق النيل" data-en="East Nile">شرق النيل</span>
+          <span class="locality-pill" data-ar="كرري" data-en="Karari">كرري</span>
+          <span class="locality-pill" data-ar="أمبدة" data-en="Ombada">أمبدة</span>
+          <span class="locality-pill" data-ar="جبل أولياء" data-en="Jabal Awliya">جبل أولياء</span>
+        </div>
+
+        <div class="pillars-grid reveal" style="margin-top:22px;">
+          <div class="pillar-pill">
+            <div class="pillar-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3 data-i18n="pillar1Title">وضوح وثقة</h3>
+              <p data-i18n="pillar1Desc">معلومات دقيقة وتوثيق رسمي بلا مبالغة</p>
+            </div>
+          </div>
+          <div class="pillar-pill">
+            <div class="pillar-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="4" r="2"></circle>
+                <circle cx="18" cy="8" r="2"></circle>
+                <circle cx="20" cy="16" r="2"></circle>
+                <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 data-i18n="pillar2Title">لكل حيوان</h3>
+              <p data-i18n="pillar2Desc">من الرفيق الأليف إلى القطيع والمزارع</p>
+            </div>
+          </div>
+          <div class="pillar-pill">
+            <div class="pillar-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 data-i18n="pillar3Title">تغطي ولاية الخرطوم</h3>
+              <p data-i18n="pillar3Desc">جميع المحليات السبع في متناولك</p>
+            </div>
+          </div>
+          <div class="pillar-pill">
+            <div class="pillar-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 data-i18n="pillar4Title">تحديث تلقائي مباشر</h3>
+              <p data-i18n="pillar4Desc">نفس الرابط الثابت يعرض دائمًا أحدث نسخة APK</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Khartoum Skyline Wave Banner -->
+    <div class="skyline-band" aria-hidden="true">
+      <img src="assets/khartoum-skyline.jpg" alt="" />
+      <div class="skyline-fade-top"></div>
+      <svg class="skyline-wave-bottom" viewBox="0 0 1200 80" preserveAspectRatio="none">
+        <path d="M0,34 C340,0 760,72 1200,28 L1200,80 L0,80 Z" fill="rgba(197,242,242,0.52)"></path>
+        <path d="M0,54 C420,24 840,84 1200,50 L1200,80 L0,80 Z" fill="#f7fefe"></path>
+      </svg>
+    </div>
+
+    <!-- Features Section -->
+    <section class="section features-section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title" data-i18n="featuresTitle">أبرز مميزات VetLink</h2>
+            <p class="section-subtitle" data-i18n="featuresSubtitle">كل ما تحتاجه لرعاية حيواناتك في مكان واحد</p>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="feat1Title">استشارة أونلاين برسالة</h3>
+            <p data-i18n="feat1Desc">تواصل مع طبيب بيطري موثق بالرسائل والصور عن بُعد دون الحاجة لقدوم الطبيب.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                <circle cx="12" cy="5" r="2"></circle>
+                <path d="M12 7v4"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="feat2Title">فحص ذكي للشهادات والإشعارات</h3>
+            <p data-i18n="feat2Desc">تحقق مبدئي بالذكاء الاصطناعي من شهادات الأطباء وإشعارات الدفع مع مراجعة الإدارة.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                <line x1="8" y1="2" x2="8" y2="18"></line>
+                <line x1="16" y1="6" x2="16" y2="22"></line>
+              </svg>
+            </div>
+            <h3 data-i18n="feat3Title">تتبع المسار بخريطة قمر صناعي</h3>
+            <p data-i18n="feat3Desc">تابع موقع الطبيب والمسافة المتبقية عبر خرائط الشوارع والقمر الصناعي بدقة.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <h3 data-i18n="feat4Title">ملف حيواناتي وسجل الفحوصات</h3>
+            <p data-i18n="feat4Desc">احفظ بيانات كل حيوان أو قطيع وتطعيماته وفحوصاته بأمان داخل حسابك الشخصي.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="feat5Title">طوارئ بيطرية عاجلة</h3>
+            <p data-i18n="feat5Desc">اعثر على أقرب طبيب بيطري موثق ومتصل فورًا داخل ولاية الخرطوم للحالات العاجلة.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <h3 data-i18n="feat6Title">تسعير عادل وحسابات رسمية</h3>
+            <p data-i18n="feat6Desc">حدود سعرية عادلة ومعلنة مسبقًا مع إمكانية إرفاق إشعار التحويل ومراجعته داخل التطبيق.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="section-title" data-i18n="faqTitle">الأسئلة الشائعة</h2>
+            <p class="section-subtitle" data-i18n="faqSubtitle">كل ما قد تحتاج معرفته قبل التثبيت أو التحديث</p>
+          </div>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item is-open">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq1Q">كيف أحصل على التحديثات الجديدة؟</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="faq1A">
+                في كل مرة يصدر فيها تحديث جديد لتطبيق VetLink، يتم بناؤه ورفعه تلقائيًا إلى هذه الصفحة بنفس الرابط. كل ما عليك هو زيارة الصفحة والضغط على زر التحميل وتثبيت الملف فوق النسخة السابقة.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq2Q">هل ستُحذف بياناتي أو حيواناتي عند التحديث؟</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="faq2A">
+                لا، لأن جميع نسخ التطبيق تُوقَّع بنفس المفتاح الرسمي وتُحفظ بياناتك وملفات حيواناتك وسجل الفحوصات بأمان داخل حسابك في Google وFirebase.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq3Q">لماذا يظهر تحذير «قد يكون هذا الملف ضارًا» عند تنزيل APK؟</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="faq3A">
+                هذه رسالة تلقائية من نظام Android ومتصفحات الويب لأي ملف APK يتم تنزيله خارج متجر Google Play. ملف VetLink الرسمي موقّع وآمن، ويمكنك مطابقة بصمة SHA-256 المعروضة أسفل زر التحميل.
+              </div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              <span data-i18n="faq4Q">ماذا أفعل إذا ظهرت رسالة «التطبيق غير مثبت»؟</span>
+              <span class="faq-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner" data-i18n="faq4A">
+                تأكد من وجود مساحة فارغة كافية على الهاتف، وأن نظامك Android 7.0 أو أحدث. إذا كنت قد ثبّتَّ نسخة تجريبية قديمة بمفتاح مختلف سابقًا، احذفها أولًا ثم ثبّت هذه النسخة الجديدة.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section" style="padding-top:12px;">
+      <div class="container">
+        <div class="cta-band reveal">
+          <h2 data-i18n="bottomCtaTitle">جاهز لتجربة VetLink على هاتفك؟</h2>
+          <p data-i18n="bottomCtaDesc">حمّل النسخة الرسمية المحدّثة الآن وشارك الرابط مع أصدقائك ومربي الحيوانات في ولاية الخرطوم.</p>
+          <a href="#download" class="btn-white-pill">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="bottomCtaBtn">الذهاب لزر التحميل</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="brand">
+          <img src="assets/vetlink-icon.png" alt="VetLink" class="brand-mark" />
+          <span class="brand-name"><span class="vet">Vet</span><span class="link">Link</span></span>
+        </div>
+        <div class="footer-links">
+          <button type="button" id="openPrivacyBtn" data-i18n="privacyLink">سياسة الخصوصية</button>
+          <a href="mailto:hamza286ll@gmail.com" data-i18n="contactLink">تواصل مع الإدارة</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span data-i18n="footerLocations">ولاية الخرطوم: الخرطوم · أم درمان · بحري · شرق النيل · كرري · أمبدة · جبل أولياء</span>
+        <span data-i18n="footerCopyright">© 2026 VetLink — جميع الحقوق محفوظة</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="privacyModalTitle" data-i18n="privacyTitle">سياسة الخصوصية</h2>
+        <button type="button" class="modal-close" id="closePrivacyBtn" aria-label="Close">×</button>
+      </div>
+      <p style="color:var(--vet-text-secondary);font-size:0.94rem;" data-i18n="privacyBody1">
+        يحترم تطبيق VetLink خصوصيتك بالكامل. تُحفظ بيانات حيواناتك وسجل الفحوصات وإشعارات الدفع بشكل خاص وآمن داخل Firebase Firestore عبر تسجيل الدخول بحساب Google، ولا يتم بيع بياناتك أو مشاركتها مع أي جهة إعلانية.
+      </p>
+      <p style="color:var(--vet-text-secondary);font-size:0.94rem;" data-i18n="privacyBody2">
+        يُستخدم الموقع الجغرافي فقط عند ضغطك صراحةً على تحديد موقعك للعثور على أقرب محلية أو طبيب، كما تعتمد التطبيق على منتقي الصور والمستندات الآمن دون طلب صلاحيات وصول شاملة لملفاتك. للاستفسارات أو طلب حذف البيانات: hamza286ll@gmail.com
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

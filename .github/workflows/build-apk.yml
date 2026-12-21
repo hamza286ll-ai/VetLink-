@@ -11,12 +11,16 @@ concurrency:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pages: write
+      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -243,3 +247,183 @@ jobs:
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: "true"
           fail_on_unmatched_files: true
+
+      - name: Generate website version.json with latest APK info
+        shell: bash
+        env:
+          REPO_NAME: ${{ github.repository }}
+          RUN_NUM: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+          GSI_STATUS: ${{ steps.verify_apk.outputs.gsi_status }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -d docs ] && [ -f "$APK_PATH" ]; then
+            export APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+            export APK_SIZE_BYTES="$(wc -c < "$APK_PATH" | tr -d ' ')"
+            python3 - <<'PY'
+          import datetime, json, os, pathlib, re
+
+          gradle = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          ver_name_m = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
+          ver_code_m = re.search(r'versionCode\s*=\s*(\d+)', gradle)
+          min_sdk_m = re.search(r'minSdk\s*=\s*(\d+)', gradle)
+          target_sdk_m = re.search(r'targetSdk\s*=\s*(\d+)', gradle)
+
+          version_name = ver_name_m.group(1) if ver_name_m else "1.0"
+          version_code = int(ver_code_m.group(1)) if ver_code_m else 1
+          target_sdk = int(target_sdk_m.group(1)) if target_sdk_m else 37
+          min_sdk = int(min_sdk_m.group(1)) if min_sdk_m else 24
+
+          repo = os.environ["REPO_NAME"]
+          run_num = int(os.environ.get("RUN_NUM", "0") or 0)
+          size_bytes = int(os.environ["APK_SIZE_BYTES"])
+          size_mb = f"{size_bytes / (1024 * 1024):.1f} MB"
+          short_sha = os.environ.get("COMMIT_SHA", "")[:7]
+          raw_msg = (os.environ.get("COMMIT_MSG") or "").strip().splitlines()
+          notes = raw_msg[0].strip() if raw_msg else ""
+          if not notes:
+              notes = f"تحديث تلقائي لتطبيق VetLink (بناء #{run_num})."
+
+          android_map = {24: "Android 7.0+", 26: "Android 8.0+", 28: "Android 9.0+"}
+          data = {
+              "appName": "VetLink",
+              "packageName": "com.aistudio.vetlink.kvrmpx",
+              "versionName": version_name,
+              "versionCode": version_code,
+              "buildNumber": run_num,
+              "displayVersion": f"{version_name} (#{run_num})",
+              "apkFileName": "app-debug.apk",
+              "apkDownloadUrl": f"https://github.com/{repo}/releases/download/latest-apk/app-debug.apk",
+              "releasesPageUrl": f"https://github.com/{repo}/releases/tag/latest-apk",
+              "repo": repo,
+              "sizeBytes": size_bytes,
+              "sizeLabel": size_mb,
+              "sha256": os.environ["APK_SHA256"],
+              "updatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "commitSha": short_sha,
+              "releaseNotes": notes,
+              "gsiStatus": os.environ.get("GSI_STATUS", "UNKNOWN"),
+              "minAndroid": android_map.get(min_sdk, f"Android API {min_sdk}+"),
+              "targetSdk": target_sdk,
+          }
+          pathlib.Path("docs/version.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print("Generated docs/version.json:", data["displayVersion"], size_mb)
+          PY
+          fi
+
+      - name: Upload download website artifact for GitHub Pages
+        if: hashFiles('docs/index.html') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-website:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy VetLink Download Portal to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+
+      - name: Generate website version.json with latest APK info
+        shell: bash
+        env:
+          REPO_NAME: ${{ github.repository }}
+          RUN_NUM: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+          GSI_STATUS: ${{ steps.verify_apk.outputs.gsi_status }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -d docs ] && [ -f "$APK_PATH" ]; then
+            export APK_SHA256="$(sha256sum "$APK_PATH" | awk '{print $1}')"
+            export APK_SIZE_BYTES="$(wc -c < "$APK_PATH" | tr -d ' ')"
+            python3 - <<'PY'
+          import datetime, json, os, pathlib, re
+
+          gradle = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          ver_name_m = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
+          ver_code_m = re.search(r'versionCode\s*=\s*(\d+)', gradle)
+          min_sdk_m = re.search(r'minSdk\s*=\s*(\d+)', gradle)
+          target_sdk_m = re.search(r'targetSdk\s*=\s*(\d+)', gradle)
+
+          version_name = ver_name_m.group(1) if ver_name_m else "1.0"
+          version_code = int(ver_code_m.group(1)) if ver_code_m else 1
+          target_sdk = int(target_sdk_m.group(1)) if target_sdk_m else 37
+          min_sdk = int(min_sdk_m.group(1)) if min_sdk_m else 24
+
+          repo = os.environ["REPO_NAME"]
+          run_num = int(os.environ.get("RUN_NUM", "0") or 0)
+          size_bytes = int(os.environ["APK_SIZE_BYTES"])
+          size_mb = f"{size_bytes / (1024 * 1024):.1f} MB"
+          short_sha = os.environ.get("COMMIT_SHA", "")[:7]
+          raw_msg = (os.environ.get("COMMIT_MSG") or "").strip().splitlines()
+          notes = raw_msg[0].strip() if raw_msg else ""
+          if not notes:
+              notes = f"تحديث تلقائي لتطبيق VetLink (بناء #{run_num})."
+
+          android_map = {24: "Android 7.0+", 26: "Android 8.0+", 28: "Android 9.0+"}
+          data = {
+              "appName": "VetLink",
+              "packageName": "com.aistudio.vetlink.kvrmpx",
+              "versionName": version_name,
+              "versionCode": version_code,
+              "buildNumber": run_num,
+              "displayVersion": f"{version_name} (#{run_num})",
+              "apkFileName": "app-debug.apk",
+              "apkDownloadUrl": f"https://github.com/{repo}/releases/download/latest-apk/app-debug.apk",
+              "releasesPageUrl": f"https://github.com/{repo}/releases/tag/latest-apk",
+              "repo": repo,
+              "sizeBytes": size_bytes,
+              "sizeLabel": size_mb,
+              "sha256": os.environ["APK_SHA256"],
+              "updatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "commitSha": short_sha,
+              "releaseNotes": notes,
+              "gsiStatus": os.environ.get("GSI_STATUS", "UNKNOWN"),
+              "minAndroid": android_map.get(min_sdk, f"Android API {min_sdk}+"),
+              "targetSdk": target_sdk,
+          }
+          pathlib.Path("docs/version.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print("Generated docs/version.json:", data["displayVersion"], size_mb)
+          PY
+          fi
+
+      - name: Upload download website artifact for GitHub Pages
+        if: hashFiles('docs/index.html') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy-website:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy VetLink Download Portal to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
