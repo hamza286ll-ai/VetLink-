@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">VetLink</string>
+    <string name="app_name">بيطري</string>
     <string name="topline_banner">نغطي ولاية الخرطوم كاملة  ·  المحليات السبع</string>
     <string name="lang_soon">قريبًا</string>
     <string name="lang_en">EN</string>
@@ -46,11 +46,11 @@
     <string name="footer_tagline">نقرّب الرعاية البيطرية إليك، ونوصل أصحاب الحيوانات بمقدمي الخدمات.</string>
     <string name="footer_locations">ولاية الخرطوم · الخرطوم · أم درمان · بحري · شرق النيل · كرري · أمبدة · جبل أولياء</string>
     <string name="footer_status">منصة في طور الإعداد — لا توجد إدراجات موثقة بعد.</string>
-    <string name="footer_copyright">© 2026 VetLink</string>
+    <string name="footer_copyright">© 2026 بيطري</string>
     <string name="footer_closing">الرعاية تبدأ بخطوة واضحة.</string>
     <string name="cd_open_menu">فتح القائمة</string>
     <string name="cd_close_menu">إغلاق القائمة</string>
-    <string name="cd_brand_logo">شعار VetLink</string>
+    <string name="cd_brand_logo">شعار بيطري</string>
     <string name="cd_back">رجوع</string>
     <string name="menu_home">الرئيسية</string>
     <string name="menu_directory">دليل الخدمات</string>
@@ -73,7 +73,7 @@
     <string name="location_detected_summary">أقرب محلية: %1$s (حوالي %2$s عن المركز).</string>
     <string name="location_accuracy_approx"> · دقة تقريبية %1$d م</string>
     <string name="location_open_app_settings">إعدادات التطبيق</string>
-    <string name="notifications_channel_name">تنبيهات VetLink القريبة</string>
+    <string name="notifications_channel_name">تنبيهات بيطري القريبة</string>
     <string name="notifications_channel_desc">إشعارات تحديد المنطقة وتنبيهات انضمام مقدمي الخدمات البيطرية الموثقين.</string>
     <string name="notifications_row_title">تنبيهات أقرب بيطري</string>
     <string name="notifications_row_off">احصل على إشعار فوري عند تحديث منطقتك أو توفر خدمات موثّقة قريبًا.</string>
@@ -83,11 +83,11 @@
     <string name="notifications_test_sent">تم إرسال إشعار تجريبي إلى شريط الإشعارات بنجاح.</string>
     <string name="notifications_test_button">إرسال إشعار تجريبي</string>
     <string name="notifications_open_settings">إعدادات الإشعارات</string>
-    <string name="notifications_enabled_title">تم تفعيل تنبيهات VetLink</string>
+    <string name="notifications_enabled_title">تم تفعيل تنبيهات بيطري</string>
     <string name="notifications_enabled_body">أصبحت جاهزًا لتنبيهات أقرب بيطري في منطقة %1$s عند انضمام مقدمي الخدمة الموثّقين.</string>
     <string name="notifications_region_title">تم تحديد أقرب منطقة لك</string>
     <string name="notifications_region_body">تم ضبط البحث على: %1$s. لا يوجد مقدمو خدمة موثّقون في الدليل بعد.</string>
-    <string name="notifications_test_title">إشعار تجريبي من VetLink</string>
+    <string name="notifications_test_title">إشعار تجريبي من بيطري</string>
     <string name="notifications_test_body">الإشعارات تعمل بنجاح! منطقتك الحالية: %1$s. ستصلك تنبيهات الأطباء الموثّقين فور ربط الخادم.</string>
     <string name="nearby_privacy_note">خصوصيتك أولًا: يُستخدم موقعك على جهازك فقط لاختيار أقرب منطقة ولا يُحفظ أو يُرسل لأي خادم. لا توجد تتبّعات في الخلفية.</string>
     <string name="cd_location_icon">أيقونة تحديد الموقع</string>
@@ -119,7 +119,7 @@
     <string name="verify_error_type">صيغة الملف غير مدعومة. اختر ملف PDF أو صورة (JPG/PNG/WebP).</string>
     <string name="verify_error_size">حجم الملف يتجاوز الحد المسموح (10 ميجابايت كحد أقصى).</string>
     <string name="verify_error_read">تعذر قراءة بيانات الملف المختار. جرّب ملفًا آخر.</string>
-    <string name="verify_pledge_text">أقرّ بصحة المستندات المرفقة وأتفهم أن الإدراج في VetLink لا يتم إلا بعد المراجعة والتحقق اليدوي من الإدارة.</string>
+    <string name="verify_pledge_text">أقرّ بصحة المستندات المرفقة وأتفهم أن الإدراج في بيطري لا يتم إلا بعد المراجعة والتحقق اليدوي من الإدارة.</string>
     <string name="verify_submit_button">إرسال للمراجعة اليدوية</string>
     <string name="verify_missing_summary">يرجى استكمال الحقول المطلوبة وإرفاق جميع المستندات الإلزامية والموافقة على الإقرار.</string>
     <string name="verify_privacy_note">تُختار الملفات عبر منتقي Android الآمن دون صلاحية الوصول لكامل ملفات هاتفك. في النسخة الحالية تُحفظ حالة المعاينة على جهازك فقط ولا تُرفع لأي خادم.</string>
@@ -182,16 +182,16 @@
     <string name="avail_sign_in_button">تسجيل الدخول بحساب Google</string>
     <string name="avail_sign_out_button">تسجيل الخروج</string>
     <string name="avail_status_available">متاح الآن</string>
-    <string name="avail_status_busy">مشغول في استشارة</string>
+    <string name="avail_status_busy">مشغول في حالة</string>
     <string name="avail_status_offline">غير متصل</string>
     <string name="avail_toggle_on_desc">أنت متصل الآن ويمكنك استقبال الطلبات الموثّقة ضمن نطاق 15 كم.</string>
     <string name="avail_toggle_off_desc">أنت غير متصل. لن تستقبل أي طلبات جديدة.</string>
     <string name="avail_offline_banner">أنت غير متصل حاليًا — فعّل زر التوفر لاستقبال الطلبات الجديدة.</string>
-    <string name="avail_busy_banner">أنت في استشارة نشطة الآن (مشغول). لن تصلك طلبات جديدة حتى إنهاء الاستشارة.</string>
+    <string name="avail_busy_banner">أنت مشغول في حالة نشطة الآن. لن تصلك طلبات جديدة حتى إنهاء الحالة.</string>
     <string name="avail_timer_title">مؤقت الإيقاف التلقائي</string>
     <string name="avail_timer_note">يُحوّلك النظام تلقائيًا إلى غير متصل إذا انقطع النشاط أكثر من 30 دقيقة أو انتهى المؤقت.</string>
-    <string name="avail_consultation_start">بدء استشارة نشطة (تحويل إلى مشغول)</string>
-    <string name="avail_consultation_finish">إنهاء الاستشارة (العودة للحالة السابقة)</string>
+    <string name="avail_consultation_start">بدء حالة نشطة (تحويل إلى مشغول)</string>
+    <string name="avail_consultation_finish">إنهاء الحالة (العودة للحالة السابقة)</string>
     <string name="avail_stats_title">إحصائيات اليوم</string>
     <string name="avail_stat_hours">ساعات الاتصال اليوم</string>
     <string name="avail_stat_received">طلبات مستلمة</string>
@@ -248,10 +248,8 @@
     <string name="payments_locked_go_tracking">الذهاب لتأكيد قدوم الطبيب</string>
     <string name="payments_confirmed_vet_badge">تم تأكيد قدوم: %1$s</string>
     <string name="tier_selector_title">اختر نوع الخدمة البيطرية</string>
-    <string name="tier_selector_subtitle">مرتبة من الأقل تكلفة إلى الحالات الطارئة العاجلة</string>
-    <string name="tier_cheapest_badge">أونلاين · الأرخص</string>
+    <string name="tier_selector_subtitle">اختر بين الفحوصات واللقاحات أو خدمة الطوارئ العاجلة</string>
     <string name="tier_urgent_badge">عاجل</string>
-    <string name="tier_online_same_price_note">الاستشارة تتم أونلاين عن بُعد (اتصال أو محادثة) بنفس المبلغ دون رسوم إضافية.</string>
     <string name="tier_price_range_label">الحد المسموح: %1$s – %2$s</string>
     <string name="emergency_dispatch_cta">استدعاء أقرب بيطري متصل الآن</string>
     <string name="emergency_dispatch_hint">يبحث تلقائيًا عن أقرب طبيب بيطري موثّق ومتصل يقدم خدمة الطوارئ في ولاية الخرطوم.</string>
@@ -279,13 +277,13 @@
     <string name="vet_save_payout_pricing_cta">حفظ الحساب والأسعار</string>
     <string name="direct_vet_payout_title">حساب الطبيب المباشر لاستلام المستحقات</string>
     <string name="direct_vet_payout_subtitle">يمكنك تحويل رسوم الخدمة (%1$s) مباشرة لحساب الطبيب أدناه.</string>
-    <string name="vet_official_transfer_section">حسابات VetLink الرسمية للتحويل</string>
+    <string name="vet_official_transfer_section">حسابات بيطري الرسمية للتحويل</string>
     <string name="vet_directory_payout_badge">يقبل التحويل: %1$s</string>
     <string name="menu_my_animals">ملف حيواناتي والفحوصات</string>
     <string name="access_my_animals_cta">فتح ملف حيواناتي وسجل الفحوصات</string>
     <string name="animals_breadcrumb">الرئيسية / ملف الحيوانات والفحوصات</string>
     <string name="animals_title">ملف الحيوانات وسجل الفحوصات</string>
-    <string name="animals_subtitle">احفظ بيانات كل حيوان وسجل فحوصاته وتطعيماته واستشاراته الأونلاين في ملفك الشخصي.</string>
+    <string name="animals_subtitle">احفظ بيانات كل حيوان وسجل فحوصاته ولقاحاته في ملفك الشخصي.</string>
     <string name="animals_sign_in_title">سجّل الدخول بحساب Google لحفظ ملف حيواناتك</string>
     <string name="animals_sign_in_body">تُحفظ بيانات الحيوانات وجميع الفحوصات بشكل خاص وآمن داخل حسابك الشخصي في Firestore.</string>
     <string name="animals_add_button">إضافة حيوان جديد</string>
@@ -301,7 +299,7 @@
     <string name="animals_delete_button">حذف الحيوان</string>
     <string name="animals_saved_msg">تم حفظ ملف الحيوان في حسابك الشخصي بنجاح.</string>
     <string name="animals_deleted_msg">تم حذف ملف الحيوان.</string>
-    <string name="checkups_title">سجل الفحوصات والاستشارات</string>
+    <string name="checkups_title">سجل الفحوصات واللقاحات</string>
     <string name="checkups_add_button">تسجيل فحص جديد</string>
     <string name="checkups_empty">لا توجد فحوصات مسجلة لهذا الحيوان بعد.</string>
     <string name="checkups_vet_label">اسم الطبيب (اختياري)</string>
@@ -322,28 +320,28 @@
     <string name="privacy_breadcrumb">الرئيسية / سياسة الخصوصية</string>
     <string name="privacy_title">سياسة الخصوصية</string>
     <string name="privacy_last_updated">آخر تحديث: ديسمبر 2026</string>
-    <string name="privacy_intro">تحترم منصة VetLink خصوصيتك وخصوصية بيانات حيواناتك ومزارعك. تشرح هذه الوثيقة بالتفصيل ما هي البيانات التي نتعامل معها، وكيف نستخدمها ونحميها، والصلاحيات التي يطلبها التطبيق، وخياراتك الكاملة في التحكم في بياناتك أو حذفها في أي وقت.</string>
+    <string name="privacy_intro">تحترم منصة بيطري خصوصيتك وخصوصية بيانات حيواناتك ومزارعك. تشرح هذه الوثيقة بالتفصيل ما هي البيانات التي نتعامل معها، وكيف نستخدمها ونحميها، والصلاحيات التي يطلبها التطبيق، وخياراتك الكاملة في التحكم في بياناتك أو حذفها في أي وقت.</string>
     <string name="privacy_summary_title">ملخص سريع لأهم التزاماتنا</string>
     <string name="privacy_summary_1">لا نطلب أبدًا صلاحيات الوصول الشامل لملفاتك أو صورك، ونستخدم منتقي النظام الآمن فقط.</string>
     <string name="privacy_summary_2">يُستخدم موقعك الجغرافي عند طلبك فقط لتحديد أقرب محلية أو طبيب، دون تتبّع في الخلفية.</string>
     <string name="privacy_summary_3">ملف حيواناتك وسجل الفحوصات والتطعيمات محفوظ بشكل خاص داخل حسابك الشخصي ولا يراه غيرك.</string>
     <string name="privacy_summary_4">لا يبيع التطبيق بياناتك ولا يشاركها مع أي جهة إعلانية، ولا يسحب أي أموال تلقائيًا.</string>
     <string name="privacy_s1_title">مقدمة ونطاق السياسة</string>
-    <string name="privacy_s1_body">تنطبق سياسة الخصوصية هذه على تطبيق VetLink لنظام Android وعلى جميع الخدمات المرتبطة به داخل ولاية الخرطوم بجميع محلياتها السبع (الخرطوم، أم درمان، بحري، شرق النيل، كرري، أمبدة، وجبل أولياء). استخدامك للتطبيق يعني اطلاعك وموافقتك على طريقة معالجة البيانات الموضّحة في هذه الصفحة بوضوح وشفافية تامة.</string>
+    <string name="privacy_s1_body">تنطبق سياسة الخصوصية هذه على تطبيق بيطري لنظام Android وعلى جميع الخدمات المرتبطة به داخل ولاية الخرطوم بجميع محلياتها السبع (الخرطوم، أم درمان، بحري، شرق النيل، كرري، أمبدة، وجبل أولياء). استخدامك للتطبيق يعني اطلاعك وموافقتك على طريقة معالجة البيانات الموضّحة في هذه الصفحة بوضوح وشفافية تامة.</string>
     <string name="privacy_s2_title">البيانات التي نجمعها وكيف نحصل عليها</string>
-    <string name="privacy_s2_body">عند تصفحك للدليل أو الشاشة الرئيسية لا تحتاج إلى إنشاء حساب ولا نجمع بياناتك الشخصية. أما عند اختيارك استخدام الميزات السحابية عبر تسجيل الدخول بحساب Google، فقد يتعامل التطبيق مع الحد الأدنى اللازم فقط لتشغيل الخدمة، وتشمل:\n• معلومات الحساب الأساسية من Google (الاسم الظاهر ومعرّف المستخدم UID) لتمييز حسابك وتأمينه.\n• بيانات الحيوانات التي تُدخلها طوعًا (الاسم أو رمز القطيع، النوع، السلالة، العمر، الوزن، والملاحظات الصحية).\n• سجل الفحوصات والاستشارات والعلاجات والتطعيمات التي تضيفها داخل ملف كل حيوان.\n• بيانات ملف الطبيب البيطري لمن يسجّل كمقدم خدمة (الاسم، المحلية، التخصص، حالة التوفر، الأسعار المحددة ضمن السقف العادل، وحساب الاستلام المباشر إن رغب الطبيب في إضافته).\n• طلبات الخدمة المجدولة أو العاجلة التي ينشئها المستخدم عند طلب رعاية.</string>
+    <string name="privacy_s2_body">عند تصفحك للدليل أو الشاشة الرئيسية لا تحتاج إلى إنشاء حساب ولا نجمع بياناتك الشخصية. أما عند اختيارك استخدام الميزات السحابية عبر تسجيل الدخول بحساب Google، فقد يتعامل التطبيق مع الحد الأدنى اللازم فقط لتشغيل الخدمة، وتشمل:\n• معلومات الحساب الأساسية من Google (الاسم الظاهر ومعرّف المستخدم UID) لتمييز حسابك وتأمينه.\n• بيانات الحيوانات التي تُدخلها طوعًا (الاسم أو رمز القطيع، النوع، السلالة، العمر، الوزن، والملاحظات الصحية).\n• سجل الفحوصات واللقاحات والعلاجات التي تضيفها داخل ملف كل حيوان.\n• بيانات ملف الطبيب البيطري لمن يسجّل كمقدم خدمة (الاسم، المحلية، التخصص، حالة التوفر، الأسعار المحددة ضمن السقف العادل، وحساب الاستلام المباشر إن رغب الطبيب في إضافته).\n• طلبات الخدمة المجدولة أو العاجلة التي ينشئها المستخدم عند طلب رعاية.</string>
     <string name="privacy_s3_title">الموقع الجغرافي والخرائط</string>
     <string name="privacy_s3_body">يطلب التطبيق إذن الموقع (ACCESS_FINE_LOCATION أو ACCESS_COARSE_LOCATION) فقط عند ضغطك صراحةً على زر «تحديد موقعي الآن» أو «استخدم موقعي الحالي». لا يعمل التطبيق أبدًا على تتبّع موقعك في الخلفية ولا يسجّل سجلًا لتحركاتك اليومية.\n\nيُستخدم الموقع لتحديد أقرب محلية في ولاية الخرطوم، ولترتيب الأطباء المتاحين والموثّقين ضمن نطاق 15 كم، أو لإيجاد أقرب طبيب متصل في حالات الطوارئ. تعرض شاشة تتبع المسار خرائط قمر صناعي وخرائط شوارع عبر مزوّدي خرائط موثوقين (Esri World Imagery وOpenStreetMap)، وتقتصر طلبات الشبكة على تحميل بلاطات الخريطة اللازمة للعرض دون إرسال هويتك الشخصية لتلك الخوادم.</string>
     <string name="privacy_s4_title">ملف الحيوانات وسجل الفحوصات الخاص</string>
-    <string name="privacy_s4_body">تُحفظ بيانات حيواناتك وجميع الفحوصات والاستشارات الأونلاين والتطعيمات داخل مسار خاص بحسابك فقط في قاعدة بيانات Firebase Firestore (تحت معرّف حسابك الشخصي). تطبق قاعدة البيانات قواعد أمان صارمة (Zero-Trust Security Rules) تمنع أي مستخدم آخر أو طبيب أو زائر غير مسجّل من قراءة ملفات حيواناتك أو تعديلها أو حذفها. لك كامل الصلاحية في إضافة أي حيوان أو فحص أو حذفه متى شئت.</string>
+    <string name="privacy_s4_body">تُحفظ بيانات حيواناتك وجميع الفحوصات واللقاحات داخل مسار خاص بحسابك فقط في قاعدة بيانات Firebase Firestore (تحت معرّف حسابك الشخصي). تطبق قاعدة البيانات قواعد أمان صارمة (Zero-Trust Security Rules) تمنع أي مستخدم آخر أو طبيب أو زائر غير مسجّل من قراءة ملفات حيواناتك أو تعديلها أو حذفها. لك كامل الصلاحية في إضافة أي حيوان أو فحص أو حذفه متى شئت.</string>
     <string name="privacy_s5_title">توثيق الأطباء والصيدليات البيطرية</string>
     <string name="privacy_s5_body">عند استخدام شاشة توثيق الطبيب البيطري أو الصيدلية البيطرية لإرفاق مستندات مثل الهوية أو ترخيص مزاولة المهنة أو السجل التجاري، يعتمد التطبيق على منتقي المستندات والصور الآمن المدمج في نظام Android (Photo Picker وOpenDocument). هذه الآلية تمنح التطبيق صلاحية قراءة الملف الذي اخترته فقط دون أي صلاحية للوصول إلى بقية صورك أو ملفاتك. كما يتم التوثيق يدويًا من قبل الإدارة لضمان مصداقية الدليل ولا يُعتمد أي مقدم خدمة تلقائيًا.</string>
     <string name="privacy_s6_title">المدفوعات وحسابات استلام المستحقات</string>
-    <string name="privacy_s6_body">لا يقوم تطبيق VetLink بخصم أي مبالغ مالية تلقائيًا، ولا يطلب أو يخزّن أرقام البطاقات البنكية أو كلمات المرور أو رموز التحقق السرية (OTP). تظهر بيانات الحسابات الرسمية للتحويل وحساب الطبيب المباشر فقط بعد اختيارك للطبيب وتأكيدك أنه قادم في الطريق.\n\nأي بيانات حساب بنكي أو محفظة إلكترونية يضيفها الطبيب البيطري في لوحة التوفر تُستخدم حصريًا لتمكين أصحاب الحيوانات من تنفيذ التحويل المباشر بعد تأكيد الخدمة. كما يفرض الخادم سقفًا أعلى وأدنى للأسعار لكل نوع خدمة (استشارة أونلاين، فحوصات دورية وتطعيم، حالة طارئة) لضمان العدالة السعرية وحماية المستخدمين.</string>
+    <string name="privacy_s6_body">لا يقوم تطبيق بيطري بخصم أي مبالغ مالية تلقائيًا، ولا يطلب أو يخزّن أرقام البطاقات البنكية أو كلمات المرور أو رموز التحقق السرية (OTP). تظهر بيانات الحسابات الرسمية للتحويل وحساب الطبيب المباشر فقط بعد اختيارك للطبيب وتأكيدك أنه قادم في الطريق.\n\nأي بيانات حساب بنكي أو محفظة إلكترونية يضيفها الطبيب البيطري في لوحة التوفر تُستخدم حصريًا لتمكين أصحاب الحيوانات من تنفيذ التحويل المباشر بعد تأكيد الخدمة. كما يفرض الخادم سقفًا أعلى وأدنى للأسعار لكل نوع خدمة (فحوصات ولقاحات، وخدمة الطوارئ) لضمان العدالة السعرية وحماية المستخدمين.</string>
     <string name="privacy_s7_title">الإشعارات والتنبيهات المحلية</string>
     <string name="privacy_s7_body">إذن الإشعارات (POST_NOTIFICATIONS على Android 13 فأحدث) اختياري بالكامل. عند تفعيله، تُستخدم الإشعارات فقط لإعلامك بتحديث منطقتك، أو تنبيهات مراحل مسار الوصول، أو التحديثات المهمة المتعلقة بطلباتك. يمكنك إيقاف الإشعارات في أي وقت من داخل التطبيق أو من إعدادات نظام Android على جهازك.</string>
-    <string name="privacy_s8_title">الاستشارات الأونلاين وحفظ البيانات محليًا</string>
-    <string name="privacy_s8_body">تتم الاستشارات الأونلاين عن بُعد بالاتفاق المباشر بين صاحب الحيوان والطبيب الموثّق بنفس رسوم الاستشارة المعلنة دون أي رسوم مخفية. نحتفظ على جهازك محليًا فقط بتفضيلات بسيطة مثل لغة التطبيق المختارة (العربية أو الإنجليزية) باستخدام تخزين Android الآمن داخل مساحة التطبيق الخاصة، ولا نسمح بالنسخ الاحتياطي التلقائي المفتوح لبيانات التطبيق الحساسة (allowBackup=false).</string>
+    <string name="privacy_s8_title">حفظ التفضيلات محليًا</string>
+    <string name="privacy_s8_body">نحتفظ على جهازك محليًا فقط بتفضيلات بسيطة مثل لغة التطبيق المختارة (العربية أو الإنجليزية) باستخدام تخزين Android الآمن داخل مساحة التطبيق الخاصة، ولا نسمح بالنسخ الاحتياطي التلقائي المفتوح لبيانات التطبيق الحساسة (allowBackup=false).</string>
     <string name="privacy_s9_title">أمان البيانات ومشاركتها مع أطراف أخرى</string>
     <string name="privacy_s9_body">نعتمد على خدمات Google Firebase الموثوقة للمصادقة وتخزين البيانات المشفّرة أثناء النقل (HTTPS/TLS) وأثناء التخزين السحابي، مع التحقق الصارم من الصلاحيات في قواعد أمان Firestore لكل عملية قراءة أو كتابة. لا نبيع بياناتك الشخصية ولا نؤجرها لأي طرف ثالث، ولا نستخدم شبكات إعلانية أو أدوات تتبّع تسويقية داخل التطبيق. لا تتم مشاركة أي بيانات إلا بالقدر الضروري لتقديم الخدمة التي تطلبها (مثل عرض اسم الطبيب ومنطقته وحساب التحويل عند تأكيدك للطلب، أو عرض خدمات Google/Esri/OpenStreetMap اللازمة للمصادقة والخرائط).</string>
     <string name="privacy_s10_title">الاحتفاظ بالبيانات وحقوقك في الحذف</string>
@@ -351,7 +349,7 @@
     <string name="privacy_s11_title">تحديثات سياسة الخصوصية</string>
     <string name="privacy_s11_body">قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر لتعكس أي ميزات جديدة (مثل إضافة وسائل دفع مثل بنكك وفوري، أو تحسين خدمات التواصل والخرائط) أو للالتزام بالمتطلبات القانونية وسياسات متجر Google Play. سيتم تحديث تاريخ «آخر تحديث» في أعلى هذه الصفحة عند إجراء أي تعديل جوهري.</string>
     <string name="privacy_contact_title">التواصل والاستفسارات حول الخصوصية</string>
-    <string name="privacy_contact_body">إذا كان لديك أي سؤال أو ملاحظة حول سياسة الخصوصية أو طريقة حماية بياناتك، أو كنت ترغب في طلب حذف بيانات حسابك بالكامل، يمكنك التواصل مع فريق إدارة VetLink في أي وقت عبر البريد الإلكتروني الرسمي للإدارة:\nhamza286ll@gmail.com</string>
+    <string name="privacy_contact_body">إذا كان لديك أي سؤال أو ملاحظة حول سياسة الخصوصية أو طريقة حماية بياناتك، أو كنت ترغب في طلب حذف بيانات حسابك بالكامل، يمكنك التواصل مع فريق إدارة بيطري في أي وقت عبر البريد الإلكتروني الرسمي للإدارة:\nhamza286ll@gmail.com</string>
     <string name="google_sign_in_cta">تسجيل الدخول بحساب Google</string>
     <string name="google_signed_in_badge">متصل بحساب Google</string>
     <string name="google_sign_in_banner_title">سجّل الدخول بحساب Google</string>
@@ -359,30 +357,13 @@
     <string name="google_sign_out_cta">تسجيل الخروج</string>
     <string name="cd_account_button">الحساب وتسجيل الدخول بحساب Google</string>
     <string name="google_auth_active_note">تسجيل الدخول بحساب Google مفعّل وآمن عبر Firebase، ويثبت هوية حسابك فقط ولا يمثل توثيقًا مهنيًا للطبيب.</string>
-    <string name="google_auth_default_user">مستخدم VetLink</string>
+    <string name="google_auth_default_user">مستخدم بيطري</string>
     <string name="google_signed_in_welcome">مرحبًا، %1$s</string>
     <string name="google_manage_account">إدارة الحساب</string>
 
-    <!-- Online Consultation Chat -->
-    <string name="menu_consultation_chat">استشارة أونلاين (رسائل)</string>
     <string name="menu_receipts_inbox">صندوق الإشعارات والمراجعة</string>
-    <string name="chat_title">استشارة أونلاين برسالة</string>
-    <string name="chat_remote_badge">محادثة عن بُعد بدون قدوم الطبيب · الرسوم المعلنة: %1$s</string>
-    <string name="chat_pay_and_attach_cta">الدفع وإرفاق إشعار التحويل</string>
-    <string name="chat_sign_in_title">سجّل الدخول لبدء المحادثة</string>
-    <string name="chat_sign_in_body">تتم حفظ رسائل وصور الاستشارة الأونلاين بشكل خاص وآمن داخل حسابك في Google.</string>
-    <string name="chat_load_error">تعذّر تحميل رسائل الاستشارة حاليًا.</string>
-    <string name="chat_send_error">تعذّر إرسال الرسالة. تأكد من الاتصال وحاول مجددًا.</string>
-    <string name="chat_empty_title">ابدأ الاستشارة برسالة</string>
-    <string name="chat_empty_body">اكتب حالة الحيوان أو أرفق صورة واضحة، ولا حاجة لقدوم الطبيب. يمكنك أيضًا إرفاق إشعار الدفع من الزر بالأعلى.</string>
-    <string name="chat_photo_ready">صورة جاهزة للإرسال</string>
-    <string name="chat_attach_photo_cd">إرفاق صورة</string>
-    <string name="chat_input_hint">اكتب رسالتك هنا...</string>
-    <string name="chat_send_cd">إرسال الرسالة</string>
 
     <!-- Payment Receipt Upload & AI Check -->
-    <string name="payments_online_chat_banner">استشارة أونلاين برسالة مع %1$s — لا حاجة لقدوم الطبيب</string>
-    <string name="payments_open_chat_cta">العودة إلى محادثة الاستشارة</string>
     <string name="receipt_section_title">إرفاق إشعار الدفع</string>
     <string name="receipt_section_subtitle">المبلغ المتوقع: %1$s — أرفق صورة الإشعار بعد التحويل لمراجعتها</string>
     <string name="receipt_attach_button">اختيار صورة إشعار التحويل</string>
@@ -433,7 +414,7 @@
     <string name="status_pending">قيد المراجعة</string>
     <string name="status_approved">معتمد</string>
     <string name="status_rejected">مرفوض</string>
-    <string name="cd_hero_animals">رسم توضيحي للحيوانات الأليفة وحيوانات المزرعة مع VetLink</string>
+    <string name="cd_hero_animals">رسم توضيحي للحيوانات الأليفة وحيوانات المزرعة مع بيطري</string>
     <string name="cd_khartoum_skyline">مشهد لأفق ولاية الخرطوم وجسر النيل بالألوان المائية الفيروزية</string>
 </resources>
 

@@ -258,8 +258,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: VetLink Android APK (Preview)
-          body: "أحدث نسخة من تطبيق VetLink بصيغة APK. حالة Google Sign-In داخل الحزمة: ${{ steps.verify_apk.outputs.gsi_status }} (المصدر: ${{ steps.firebase_cfg.outputs.cfg_source }}). مفتاح التوقيع: ${{ steps.keystore_cfg.outputs.key_source }} (SHA-1: ${{ steps.keystore_cfg.outputs.cert_sha1 }}). التزام: ${{ github.sha }}"
+          name: Baitari (بيطري) Android APK
+          body: "أحدث نسخة من تطبيق بيطري (Baitari) بصيغة APK. حالة Google Sign-In داخل الحزمة: ${{ steps.verify_apk.outputs.gsi_status }} (المصدر: ${{ steps.firebase_cfg.outputs.cfg_source }}). مفتاح التوقيع: ${{ steps.keystore_cfg.outputs.key_source }} (SHA-1: ${{ steps.keystore_cfg.outputs.cert_sha1 }}). التزام: ${{ github.sha }}"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: "true"
           fail_on_unmatched_files: true
@@ -300,11 +300,11 @@ jobs:
           raw_msg = (os.environ.get("COMMIT_MSG") or "").strip().splitlines()
           notes = raw_msg[0].strip() if raw_msg else ""
           if not notes:
-              notes = f"تحديث تلقائي لتطبيق VetLink (بناء #{run_num})."
+              notes = f"تحديث تلقائي لتطبيق بيطري Baitari (بناء #{run_num})."
 
           android_map = {24: "Android 7.0+", 26: "Android 8.0+", 28: "Android 9.0+"}
           data = {
-              "appName": "VetLink",
+              "appName": "بيطري - Baitari",
               "packageName": "com.aistudio.vetlink.kvrmpx",
               "versionName": version_name,
               "versionCode": version_code,

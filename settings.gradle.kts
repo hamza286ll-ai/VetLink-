@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "VetLink"
+rootProject.name = "Baitari"
 
 include(":app")

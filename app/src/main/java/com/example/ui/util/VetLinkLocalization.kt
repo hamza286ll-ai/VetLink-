@@ -215,7 +215,7 @@ object VetLinkTextLocalizer {
     fun categorySubtitle(cat: VetServiceCategory, isEnglish: Boolean): String {
         if (!isEnglish) return cat.subtitle
         return when (cat.id) {
-            "doctors" -> "Consultations & specialist care"
+            "doctors" -> "Checkups & specialist care"
             "clinics" -> "In-clinic exams & treatment"
             "pharmacies" -> "Medicines & animal supplies"
             "labs" -> "Diagnostics & lab tests"
@@ -277,16 +277,14 @@ object VetLinkTextLocalizer {
 fun VetServiceTier.displayTitle(isEnglish: Boolean): String {
     if (!isEnglish) return arabicTitle
     return when (this) {
-        VetServiceTier.CONSULTATION -> "Online Consultation"
-        VetServiceTier.ROUTINE -> "Routine Checkup & Vaccines"
-        VetServiceTier.EMERGENCY -> "Emergency Case"
+        VetServiceTier.ROUTINE -> "Checkups & Vaccines"
+        VetServiceTier.EMERGENCY -> "Emergency Service"
     }
 }
 
 fun VetServiceTier.displaySubtitle(isEnglish: Boolean): String {
     if (!isEnglish) return arabicSubtitle
     return when (this) {
-        VetServiceTier.CONSULTATION -> "Most affordable · Text consultation, no vet visit needed"
         VetServiceTier.ROUTINE -> "General exams, vaccinations & herd prevention"
         VetServiceTier.EMERGENCY -> "Urgent · Dispatch nearest online verified vet"
     }
@@ -296,7 +294,7 @@ fun VetPresenceStatus.displayLabel(isEnglish: Boolean): String {
     if (!isEnglish) return arabicLabel
     return when (this) {
         VetPresenceStatus.AVAILABLE -> "Available Now"
-        VetPresenceStatus.BUSY -> "Busy in Consultation"
+        VetPresenceStatus.BUSY -> "Busy on a Case"
         VetPresenceStatus.OFFLINE -> "Offline"
     }
 }

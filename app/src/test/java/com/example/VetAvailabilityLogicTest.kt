@@ -128,14 +128,6 @@ class VetAvailabilityLogicTest {
 
     @Test
     fun `validateServicePrice enforces fair min and max caps for every tier`() {
-        // Consultation: 2,000 - 8,000
-        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "1500") is PriceValidationResult.Invalid)
-        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "9000") is PriceValidationResult.Invalid)
-        assertEquals(
-            PriceValidationResult.Valid(5000),
-            VetAvailabilityLogic.validateServicePrice(VetServiceTier.CONSULTATION, "5000"),
-        )
-
         // Routine: 6,000 - 20,000
         assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "5999") is PriceValidationResult.Invalid)
         assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "25000") is PriceValidationResult.Invalid)

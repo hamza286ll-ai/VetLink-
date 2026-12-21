@@ -159,24 +159,12 @@ class ExampleRobolectricTest {
   fun `service tier selector reveals emergency dispatch button when emergency is chosen`() {
     composeTestRule.onNodeWithTag("bottom_nav_directory").assertExists().performClick()
     composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("service_tier_consultation").assertExists().performClick()
-    composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("emergency_dispatch_button").assertDoesNotExist()
     composeTestRule.onNodeWithTag("service_tier_routine").performScrollTo().assertExists().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("emergency_dispatch_button").assertDoesNotExist()
     composeTestRule.onNodeWithTag("service_tier_emergency").performScrollTo().assertExists().performClick()
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("emergency_dispatch_button").performScrollTo().assertExists()
-  }
-
-  @Test
-  fun `online consultation note appears when consultation tier is selected`() {
-    composeTestRule.onNodeWithTag("bottom_nav_directory").assertExists().performClick()
-    composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("service_tier_consultation").performScrollTo().assertExists().performClick()
-    composeTestRule.waitForIdle()
-    composeTestRule.onNodeWithTag("online_consultation_note").performScrollTo().assertExists()
   }
 
   @Test

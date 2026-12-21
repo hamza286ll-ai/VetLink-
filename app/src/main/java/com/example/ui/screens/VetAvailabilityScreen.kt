@@ -606,15 +606,13 @@ private fun VetAvailabilityDashboardBody(
             VetPayoutPricingCard(
                 vet = vet,
                 isSaving = isMutating,
-                onSave = { accountNo, bankOrWallet, holder, offersConsult, offersRoutine, offersEmergency, cPrice, rPrice, ePrice ->
+                onSave = { accountNo, bankOrWallet, holder, offersRoutine, offersEmergency, rPrice, ePrice ->
                     viewModel.savePayoutAndPricing(
                         payoutAccountNumber = accountNo,
                         payoutBankOrWallet = bankOrWallet,
                         payoutAccountHolder = holder,
-                        offersConsultation = offersConsult,
                         offersRoutine = offersRoutine,
                         offersEmergency = offersEmergency,
-                        consultationPriceSdg = cPrice,
                         routinePriceSdg = rPrice,
                         emergencyPriceSdg = ePrice,
                     )

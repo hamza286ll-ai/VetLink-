@@ -120,7 +120,7 @@ fun VetLinkDirectoryScreen(
     onScheduleLater: () -> Unit = {},
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     emergencyFeedback: String? = null,
     onSelectServiceTier: (VetServiceTier) -> Unit = {},
     onEmergencyDispatch: () -> Unit = {},
@@ -648,7 +648,7 @@ fun VetLinkRequestScreen(
     onScheduleLater: (categoryId: String, region: String, description: String) -> Unit = { _, _, _ -> },
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     emergencyFeedback: String? = null,
     onSelectServiceTier: (VetServiceTier) -> Unit = {},
     onEmergencyDispatch: () -> Unit = {},
@@ -720,8 +720,8 @@ fun VetLinkRequestScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = if (isEnglish) "This form is not a diagnosis or emergency consultation. Urgent cases require direct contact with a qualified vet."
-                                else "الطلب لا يمثل تشخيصًا أو استشارة طارئة. الحالات العاجلة تتطلب التواصل المباشر مع طبيب بيطري مؤهل.",
+                                text = if (isEnglish) "This form is not a medical diagnosis or emergency response. Urgent cases require direct contact with a qualified vet."
+                                else "الطلب لا يمثل تشخيصًا طبيًا فوريًا. الحالات العاجلة تتطلب استخدام خدمة الطوارئ أو التواصل المباشر مع طبيب بيطري مؤهل.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = VetTextSecondary,
                             )
@@ -966,8 +966,8 @@ fun VetLinkRequestScreen(
                         }
 
                         Text(
-                            text = if (isEnglish) "No fees or charges inside VetLink. Enter at least 5 characters to preview."
-                            else "لا توجد رسوم أو مدفوعات داخل VetLink. أدخل 5 أحرف على الأقل لمعاينة النموذج.",
+                            text = if (isEnglish) "No fees or charges inside Baitari. Enter at least 5 characters to preview."
+                            else "لا توجد رسوم أو مدفوعات داخل بيطري. أدخل 5 أحرف على الأقل لمعاينة النموذج.",
                             style = MaterialTheme.typography.labelSmall,
                             color = VetTextMuted,
                             textAlign = TextAlign.Center,
@@ -1044,7 +1044,7 @@ fun VetLinkAccessScreen(
                         }
 
                         Text(
-                            text = if (isEnglish) "VetLink Account" else "حساب VetLink",
+                            text = if (isEnglish) "Baitari Account" else "حساب بيطري",
                             style = MaterialTheme.typography.labelLarge,
                             color = VetTeal,
                             fontWeight = FontWeight.SemiBold,

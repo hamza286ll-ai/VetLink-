@@ -12,7 +12,7 @@ import java.util.Date
 
 enum class VetPresenceStatus(val wireValue: String, val arabicLabel: String) {
     AVAILABLE("available", "متاح الآن"),
-    BUSY("busy", "مشغول في استشارة"),
+    BUSY("busy", "مشغول في حالة"),
     OFFLINE("offline", "غير متصل");
 
     companion object {
@@ -47,19 +47,10 @@ enum class VetServiceTier(
     val defaultPriceSdg: Int,
     val isEmergency: Boolean = false,
 ) {
-    CONSULTATION(
-        wireValue = "consultation",
-        arabicTitle = "استشارة أونلاين",
-        arabicSubtitle = "الأرخص · محادثة برسالة مع الطبيب بدون قدوم",
-        minPriceSdg = 2_000,
-        maxPriceSdg = 8_000,
-        defaultPriceSdg = 5_000,
-        isEmergency = false,
-    ),
     ROUTINE(
         wireValue = "routine",
-        arabicTitle = "فحوصات دورية وتطعيم",
-        arabicSubtitle = "فحص عام، تطعيمات ووقاية للحيوان أو القطيع",
+        arabicTitle = "فحوصات ولقاحات",
+        arabicSubtitle = "فحص عام، تطعيمات ولقاحات ووقاية للحيوان أو القطيع",
         minPriceSdg = 6_000,
         maxPriceSdg = 20_000,
         defaultPriceSdg = 12_000,
@@ -67,7 +58,7 @@ enum class VetServiceTier(
     ),
     EMERGENCY(
         wireValue = "emergency",
-        arabicTitle = "حالة طارئة",
+        arabicTitle = "خدمة الطوارئ",
         arabicSubtitle = "عاجل · استدعاء أقرب بيطري متصل بسرعة",
         minPriceSdg = 15_000,
         maxPriceSdg = 45_000,
@@ -77,7 +68,7 @@ enum class VetServiceTier(
 
     companion object {
         fun fromWire(raw: String?): VetServiceTier {
-            return entries.firstOrNull { it.wireValue == raw } ?: CONSULTATION
+            return entries.firstOrNull { it.wireValue == raw } ?: ROUTINE
         }
     }
 }
@@ -122,10 +113,8 @@ data class VetProfileRecord(
     val payoutBankOrWallet: String = "",
     val payoutAccountHolder: String = "",
     // Offered service tiers & capped pricing (SDG)
-    val offersConsultation: Boolean = true,
     val offersRoutine: Boolean = true,
     val offersEmergency: Boolean = true,
-    val consultationPriceSdg: Long = VetServiceTier.CONSULTATION.defaultPriceSdg.toLong(),
     val routinePriceSdg: Long = VetServiceTier.ROUTINE.defaultPriceSdg.toLong(),
     val emergencyPriceSdg: Long = VetServiceTier.EMERGENCY.defaultPriceSdg.toLong(),
     @ServerTimestamp val createdAt: Timestamp? = null,
@@ -141,14 +130,11 @@ data class VetProfileRecord(
         get() = payoutAccountNumber.isNotBlank() && payoutBankOrWallet.isNotBlank()
 
     fun offersTier(tier: VetServiceTier): Boolean = when (tier) {
-        VetServiceTier.CONSULTATION -> offersConsultation
         VetServiceTier.ROUTINE -> offersRoutine
         VetServiceTier.EMERGENCY -> offersEmergency
     }
 
     fun priceForTier(tier: VetServiceTier): Int = when (tier) {
-        VetServiceTier.CONSULTATION -> consultationPriceSdg.toInt()
-            .coerceIn(tier.minPriceSdg, tier.maxPriceSdg)
         VetServiceTier.ROUTINE -> routinePriceSdg.toInt()
             .coerceIn(tier.minPriceSdg, tier.maxPriceSdg)
         VetServiceTier.EMERGENCY -> emergencyPriceSdg.toInt()
@@ -164,7 +150,7 @@ data class ServiceRequestRecord(
     val assignedVetId: String? = null,
     val region: String = "الخرطوم",
     val categoryId: String = "doctors",
-    val serviceTier: String = VetServiceTier.CONSULTATION.wireValue,
+    val serviceTier: String = VetServiceTier.ROUTINE.wireValue,
     val priority: String = "normal",
     val quotedPriceSdg: Long = 0L,
     val description: String = "",

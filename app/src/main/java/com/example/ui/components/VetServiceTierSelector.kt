@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -64,8 +63,8 @@ import com.example.ui.util.displaySubtitle
 import com.example.ui.util.displayTitle
 
 /**
- * Service tier picker ordered from cheapest (Consultation) to mid (Routine & Vaccination)
- * to urgent (Emergency — dispatches the nearest online verified vet immediately).
+ * Service tier picker offering Routine Checkup & Vaccines and Emergency dispatch
+ * (nearest online verified vet immediately).
  */
 @Composable
 fun VetServiceTierSelector(
@@ -126,23 +125,19 @@ fun VetServiceTierSelector(
             VetServiceTier.entries.forEach { tier ->
                 val isSelected = selectedTier == tier
                 val icon = when (tier) {
-                    VetServiceTier.CONSULTATION -> Icons.Outlined.Forum
                     VetServiceTier.ROUTINE -> Icons.Outlined.Vaccines
                     VetServiceTier.EMERGENCY -> Icons.Outlined.Bolt
                 }
                 val accentColor = when (tier) {
-                    VetServiceTier.CONSULTATION -> VetTealDeep
-                    VetServiceTier.ROUTINE -> VetPeachAccent
+                    VetServiceTier.ROUTINE -> VetTealDeep
                     VetServiceTier.EMERGENCY -> VetError
                 }
                 val selectedBg = when (tier) {
-                    VetServiceTier.CONSULTATION -> VetMintSoft
-                    VetServiceTier.ROUTINE -> VetPeachTint
+                    VetServiceTier.ROUTINE -> VetMintSoft
                     VetServiceTier.EMERGENCY -> VetErrorBg
                 }
                 val selectedBorder = when (tier) {
-                    VetServiceTier.CONSULTATION -> VetTeal
-                    VetServiceTier.ROUTINE -> VetPeachAccent
+                    VetServiceTier.ROUTINE -> VetTeal
                     VetServiceTier.EMERGENCY -> VetError
                 }
 
@@ -197,14 +192,7 @@ fun VetServiceTierSelector(
                                     color = VetNavy,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
-                                if (tier == VetServiceTier.CONSULTATION) {
-                                    TierMiniBadge(
-                                        text = stringResource(R.string.tier_cheapest_badge),
-                                        bg = VetMintSoft,
-                                        border = VetMintBorder,
-                                        fg = VetTealDeep,
-                                    )
-                                } else if (tier.isEmergency) {
+                                if (tier.isEmergency) {
                                     TierMiniBadge(
                                         text = stringResource(R.string.tier_urgent_badge),
                                         bg = VetErrorBg,
@@ -235,40 +223,6 @@ fun VetServiceTierSelector(
                             contentDescription = null,
                             tint = if (isSelected) selectedBorder else VetTextMuted,
                             modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(
-                visible = selectedTier == VetServiceTier.CONSULTATION,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("online_consultation_note"),
-                    shape = RoundedCornerShape(12.dp),
-                    color = VetMintSoft,
-                    border = BorderStroke(1.dp, VetMintBorder),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Forum,
-                            contentDescription = null,
-                            tint = VetTealDeep,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.tier_online_same_price_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VetNavy,
-                            fontWeight = FontWeight.Medium,
                         )
                     }
                 }

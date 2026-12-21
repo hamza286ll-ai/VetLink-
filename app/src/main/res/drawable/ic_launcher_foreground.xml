@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/vetlink_v_icon_1797701027200"
+        android:drawable="@drawable/baitari_b_glyph"
         android:gravity="center" />
 </layer-list>

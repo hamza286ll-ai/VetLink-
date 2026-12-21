@@ -2,26 +2,26 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// VetLink Oceanic Aqua & Teal Visual Identity
-val VetNavy = Color(0xFF013B47)       // Deep oceanic navy-teal (top strip, headings)
-val VetNavySoft = Color(0xFF07505E)   // Elevated oceanic teal gradient stop
-val VetTeal = Color(0xFF009696)       // Primary vibrant turquoise-teal
-val VetTealDeep = Color(0xFF006D71)   // Pressed/accent deep teal gradient stop
-val VetTealIconBg = Color(0xFF00A3A3) // Logo mark & primary emblem fill
+// Baitari (بيطري) Oceanic Aqua & Teal Visual Identity
+val VetNavy = Color(0xFF034253)       // Deep oceanic navy-teal (top strip, headings)
+val VetNavySoft = Color(0xFF013F54)   // Elevated oceanic teal gradient stop
+val VetTeal = Color(0xFF009D9E)       // Primary vibrant Baitari teal (exact logo match)
+val VetTealDeep = Color(0xFF007478)   // Pressed/accent deep teal gradient stop
+val VetTealIconBg = Color(0xFF009D9E) // Exact Baitari B-pulse squircle emblem fill
 val VetTealBright = Color(0xFF2ED3CE) // Live dot & glowing accent
 
-val VetAquaGlow = Color(0xFFC5F2F2)   // Active pill fill, soft icon circle bg
-val VetMintSoft = Color(0xFFD9F7F6)   // Soft frosted aqua tint
+val VetAquaGlow = Color(0xFFC9F4F4)   // Active pill fill, soft icon badge bg
+val VetMintSoft = Color(0xFFD9F7F7)   // Soft frosted aqua tint
 val VetMintBorder = Color(0xFFBCECEC) // Subtle aqua border
-val VetCanvas = Color(0xFFEBFAFA)     // Serene ice-aqua canvas background
-val VetCanvasDeep = Color(0xFFDDF6F6) // Wave gradient deeper aqua stop
+val VetCanvas = Color(0xFFECFBFB)     // Serene ice-aqua canvas background
+val VetCanvasDeep = Color(0xFFD5F2F6) // Wave gradient deeper aqua stop
 val VetSurface = Color(0xFFFFFFFF)    // Crisp floating card / pill surface
 val VetSurfaceFrosted = Color(0xFFF7FEFE) // Slightly tinted pill surface
 val VetCardBorder = Color(0xFFD2EFEF) // Clean translucent-feel cyan card border
 val VetDivider = Color(0xFFD9EFEF)    // Soft aqua hairline divider
 val VetShadowTint = Color(0xFF008F99) // Cyan ambient elevation shadow tint
 
-val VetTextPrimary = Color(0xFF032D36)
+val VetTextPrimary = Color(0xFF033542)
 val VetTextSecondary = Color(0xFF426770)
 val VetTextMuted = Color(0xFF72969E)
 

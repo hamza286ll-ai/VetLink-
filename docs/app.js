@@ -8,7 +8,7 @@
 
   const I18N = {
     ar: {
-      pageTitle: "تحميل تطبيق VetLink — الرعاية البيطرية في ولاية الخرطوم",
+      pageTitle: "تحميل تطبيق بيطري — الرعاية البيطرية في ولاية الخرطوم",
       langSwitch: "EN",
       topStrip: "تغطي ولاية الخرطوم كاملة · المحليات السبع · رابط تحميل رسمي مباشر",
       navDownload: "التحميل",
@@ -20,7 +20,7 @@
       heroLine1: "لأن العناية بهم",
       heroLine2: "تستحق أن تكون أسهل.",
       heroDesc:
-        "ثبّت أحدث نسخة رسمية من تطبيق VetLink مباشرة على هاتفك الأندرويد بدون إعلانات أو روابط وسيطة. يتم رفع التحديثات هنا تلقائيًا فور صدور كل نسخة جديدة.",
+        "ثبّت أحدث نسخة رسمية من تطبيق بيطري مباشرة على هاتفك الأندرويد بدون إعلانات أو روابط وسيطة. يتم رفع التحديثات هنا تلقائيًا فور صدور كل نسخة جديدة.",
       badgeVerified: "رسمي وآمن",
       statVersion: "الإصدار",
       statSize: "الحجم",
@@ -42,7 +42,7 @@
       artCaption: "للحيوانات الأليفة وللمزارع والماشية",
       changelogTag: "تحديث تلقائي مباشر",
       releaseNotesDefault:
-        "تُبنى هذه الصفحة وتُحدّث تلقائيًا مع كل نسخة جديدة من تطبيق VetLink، لتجد دائمًا أحدث ملف APK جاهزًا للتثبيت بنفس الرابط الثابت.",
+        "تُبنى هذه الصفحة وتُحدّث تلقائيًا مع كل نسخة جديدة من تطبيق بيطري، لتجد دائمًا أحدث ملف APK جاهزًا للتثبيت بنفس الرابط الثابت.",
       viewOnGithub: "عرض سجل الإصدارات على GitHub",
       downloadsLabel: (n) => `عدد التحميلات: ${n}`,
       installTitle: "طريقة التثبيت في 3 خطوات بسيطة",
@@ -52,7 +52,7 @@
       step2Title: "اسمح بالتثبيت وافتح الملف",
       step2Desc:
         "اضغط على الملف الذي تم تنزيله. إذا طلب النظام السماح بالتثبيت من المتصفح أو مدير الملفات، فعّل الخيار ثم اضغط «تثبيت».",
-      step3Title: "ابدأ استخدام VetLink",
+      step3Title: "ابدأ استخدام بيطري",
       step3Desc:
         "افتح التطبيق وسجّل الدخول بحساب Google لحفظ ملفات حيواناتك وسجل الفحوصات بأمان، وستصلك التحديثات الجديدة من نفس هذه الصفحة.",
       localitiesTitle: "محليات ولاية الخرطوم (7 محليات)",
@@ -65,10 +65,10 @@
       pillar3Desc: "جميع المحليات السبع في متناولك",
       pillar4Title: "تحديث تلقائي مباشر",
       pillar4Desc: "نفس الرابط الثابت يعرض دائمًا أحدث نسخة APK",
-      featuresTitle: "أبرز مميزات VetLink",
+      featuresTitle: "أبرز مميزات بيطري",
       featuresSubtitle: "كل ما تحتاجه لرعاية حيواناتك في مكان واحد",
-      feat1Title: "استشارة أونلاين برسالة",
-      feat1Desc: "تواصل مع طبيب بيطري موثق بالرسائل والصور عن بُعد دون الحاجة لقدوم الطبيب.",
+      feat1Title: "فحوصات ولقاحات",
+      feat1Desc: "احجز فحصًا دوريًا أو لقاحًا مع طبيب بيطري موثق بسقف سعري عادل ومعلن مسبقًا.",
       feat2Title: "فحص ذكي للشهادات والإشعارات",
       feat2Desc: "تحقق مبدئي بالذكاء الاصطناعي من شهادات الأطباء وإشعارات الدفع مع مراجعة الإدارة.",
       feat3Title: "تتبع المسار بخريطة قمر صناعي",
@@ -83,39 +83,39 @@
       faqSubtitle: "كل ما قد تحتاج معرفته قبل التثبيت أو التحديث",
       faq1Q: "كيف أحصل على التحديثات الجديدة؟",
       faq1A:
-        "في كل مرة يصدر فيها تحديث جديد لتطبيق VetLink، يتم بناؤه ورفعه تلقائيًا إلى هذه الصفحة بنفس الرابط. كل ما عليك هو زيارة الصفحة والضغط على زر التحميل وتثبيت الملف فوق النسخة السابقة.",
+        "في كل مرة يصدر فيها تحديث جديد لتطبيق بيطري، يتم بناؤه ورفعه تلقائيًا إلى هذه الصفحة بنفس الرابط. كل ما عليك هو زيارة الصفحة والضغط على زر التحميل وتثبيت الملف فوق النسخة السابقة.",
       faq2Q: "هل ستُحذف بياناتي أو حيواناتي عند التحديث؟",
       faq2A:
         "لا، لأن جميع نسخ التطبيق تُوقَّع بنفس المفتاح الرسمي وتُحفظ بياناتك وملفات حيواناتك وسجل الفحوصات بأمان داخل حسابك في Google وFirebase.",
       faq3Q: "لماذا يظهر تحذير «قد يكون هذا الملف ضارًا» عند تنزيل APK؟",
       faq3A:
-        "هذه رسالة تلقائية من نظام Android ومتصفحات الويب لأي ملف APK يتم تنزيله خارج متجر Google Play. ملف VetLink الرسمي موقّع وآمن، ويمكنك مطابقة بصمة SHA-256 المعروضة أسفل زر التحميل.",
+        "هذه رسالة تلقائية من نظام Android ومتصفحات الويب لأي ملف APK يتم تنزيله خارج متجر Google Play. ملف بيطري الرسمي موقّع وآمن، ويمكنك مطابقة بصمة SHA-256 المعروضة أسفل زر التحميل.",
       faq4Q: "ماذا أفعل إذا ظهرت رسالة «التطبيق غير مثبت»؟",
       faq4A:
         "تأكد من وجود مساحة فارغة كافية على الهاتف، وأن نظامك Android 7.0 أو أحدث. إذا كنت قد ثبّتَّ نسخة تجريبية قديمة بمفتاح مختلف سابقًا، احذفها أولًا ثم ثبّت هذه النسخة الجديدة.",
-      bottomCtaTitle: "جاهز لتجربة VetLink على هاتفك؟",
+      bottomCtaTitle: "جاهز لتجربة بيطري على هاتفك؟",
       bottomCtaDesc: "حمّل النسخة الرسمية المحدّثة الآن وشارك الرابط مع أصدقائك ومربي الحيوانات في ولاية الخرطوم.",
       bottomCtaBtn: "الذهاب لزر التحميل",
       privacyLink: "سياسة الخصوصية",
       contactLink: "تواصل مع الإدارة",
       footerLocations: "ولاية الخرطوم: الخرطوم · أم درمان · بحري · شرق النيل · كرري · أمبدة · جبل أولياء",
-      footerCopyright: "© 2026 VetLink — جميع الحقوق محفوظة",
+      footerCopyright: "© 2026 بيطري — جميع الحقوق محفوظة",
       privacyTitle: "سياسة الخصوصية",
       privacyBody1:
-        "يحترم تطبيق VetLink خصوصيتك بالكامل. تُحفظ بيانات حيواناتك وسجل الفحوصات وإشعارات الدفع بشكل خاص وآمن داخل Firebase Firestore عبر تسجيل الدخول بحساب Google، ولا يتم بيع بياناتك أو مشاركتها مع أي جهة إعلانية.",
+        "يحترم تطبيق بيطري خصوصيتك بالكامل. تُحفظ بيانات حيواناتك وسجل الفحوصات وإشعارات الدفع بشكل خاص وآمن داخل Firebase Firestore عبر تسجيل الدخول بحساب Google، ولا يتم بيع بياناتك أو مشاركتها مع أي جهة إعلانية.",
       privacyBody2:
         "يُستخدم الموقع الجغرافي فقط عند ضغطك صراحةً على تحديد موقعك للعثور على أقرب محلية أو طبيب، كما يعتمد التطبيق على منتقي الصور والمستندات الآمن دون طلب صلاحيات وصول شاملة لملفاتك. للاستفسارات أو طلب حذف البيانات: hamza286ll@gmail.com",
       toastCopied: "تم نسخ رابط صفحة التحميل",
       toastHashCopied: "تم نسخ بصمة SHA-256",
-      toastStarted: "بدأ تحميل أحدث نسخة من VetLink...",
+      toastStarted: "بدأ تحميل أحدث نسخة من بيطري...",
       pendingSetupNote:
         "هذه الصفحة جاهزة للنشر التلقائي: عند رفع المشروع إلى GitHub وتفعيل GitHub Pages، سيُنشأ ملف APK ويُحدّث رابط التحميل وبيانات الإصدار تلقائيًا بعد كل تحديث.",
       gsiReady: "Google Sign-In جاهز",
       gsiMissing: "Google Sign-In يحتاج تهيئة",
-      shareText: (url) => `حمّل أحدث نسخة من تطبيق VetLink للرعاية البيطرية في ولاية الخرطوم:\n${url}`,
+      shareText: (url) => `حمّل أحدث نسخة من تطبيق بيطري للرعاية البيطرية في ولاية الخرطوم:\n${url}`,
     },
     en: {
-      pageTitle: "Download VetLink — Veterinary Care in Khartoum State",
+      pageTitle: "Download Baitari — Veterinary Care in Khartoum State",
       langSwitch: "عربي",
       topStrip: "Covering all 7 Khartoum State localities · Direct official APK link",
       navDownload: "Download",
@@ -127,7 +127,7 @@
       heroLine1: "Because caring for them",
       heroLine2: "deserves to be easier.",
       heroDesc:
-        "Install the latest official VetLink Android APK directly with no ads or middleman links. Updates are uploaded here automatically after every new build.",
+        "Install the latest official Baitari Android APK directly with no ads or middleman links. Updates are uploaded here automatically after every new build.",
       badgeVerified: "Official & Signed",
       statVersion: "Version",
       statSize: "Size",
@@ -149,7 +149,7 @@
       artCaption: "For pets, farms & livestock",
       changelogTag: "Auto-Updated Release",
       releaseNotesDefault:
-        "This page updates automatically with every new VetLink build, so you always find the latest APK ready to install at the same permanent link.",
+        "This page updates automatically with every new Baitari build, so you always find the latest APK ready to install at the same permanent link.",
       viewOnGithub: "View Releases on GitHub",
       downloadsLabel: (n) => `Downloads: ${n}`,
       installTitle: "Install in 3 Simple Steps",
@@ -159,9 +159,9 @@
       step2Title: "Allow Install & Open File",
       step2Desc:
         "Tap the downloaded file. If prompted, allow installing from your browser or file manager, then tap Install.",
-      step3Title: "Start Using VetLink",
+      step3Title: "Start Using Baitari",
       step3Desc:
-        "Open VetLink and sign in with Google to save your animal profiles safely. Return to this same link anytime for new updates.",
+        "Open Baitari and sign in with Google to save your animal profiles safely. Return to this same link anytime for new updates.",
       localitiesTitle: "Khartoum State Localities (7)",
       localitiesSubtitle: "Clear local coverage right in your pocket",
       pillar1Title: "Clarity & Trust",
@@ -172,10 +172,10 @@
       pillar3Desc: "All seven localities within reach",
       pillar4Title: "Automatic Updates",
       pillar4Desc: "The same permanent link always serves the newest APK",
-      featuresTitle: "Key VetLink Features",
+      featuresTitle: "Key Baitari Features",
       featuresSubtitle: "Everything you need for animal care in one app",
-      feat1Title: "Online Message Consultations",
-      feat1Desc: "Message verified vets with photos remotely — no clinic trip required.",
+      feat1Title: "Checkups & Vaccines",
+      feat1Desc: "Book routine checkups and vaccinations with verified vets at clear capped fees.",
       feat2Title: "AI Certificate & Receipt Checks",
       feat2Desc: "Preliminary AI verification for vet licenses and payment receipts with admin review.",
       feat3Title: "Satellite Route Tracking",
@@ -190,36 +190,36 @@
       faqSubtitle: "Helpful answers before installing or updating",
       faq1Q: "How do I get future updates?",
       faq1A:
-        "Every time a new VetLink version is pushed, it builds and publishes automatically to this exact page. Just tap Download again and install over the previous version.",
+        "Every time a new Baitari version is pushed, it builds and publishes automatically to this exact page. Just tap Download again and install over the previous version.",
       faq2Q: "Will updating delete my animals or account?",
       faq2A:
         "No. Every APK is signed with the same official keystore, and your animal profiles and checkup logs are stored safely in your Google/Firebase account.",
       faq3Q: "Why does Android warn “File might be harmful”?",
       faq3A:
-        "Android shows this standard warning for any APK downloaded outside Google Play. VetLink builds are signed automatically, and you can compare the SHA-256 fingerprint shown below the download button.",
+        "Android shows this standard warning for any APK downloaded outside Google Play. Baitari builds are signed automatically, and you can compare the SHA-256 fingerprint shown below the download button.",
       faq4Q: "What if I see “App not installed”?",
       faq4A:
         "Make sure you have enough free storage and Android 7.0+. If you previously installed an older test build signed with a different key, uninstall it first before installing this update.",
-      bottomCtaTitle: "Ready to install VetLink?",
+      bottomCtaTitle: "Ready to install Baitari?",
       bottomCtaDesc: "Download the latest official release now and share this permanent link with fellow animal owners.",
       bottomCtaBtn: "Go to Download",
       privacyLink: "Privacy Policy",
       contactLink: "Contact Admin",
       footerLocations: "Khartoum State: Khartoum · Omdurman · Bahri · East Nile · Karari · Ombada · Jabal Awliya",
-      footerCopyright: "© 2026 VetLink — All rights reserved",
+      footerCopyright: "© 2026 Baitari — All rights reserved",
       privacyTitle: "Privacy Policy",
       privacyBody1:
-        "VetLink respects your privacy. Animal profiles, checkup logs, and payment receipts are stored privately in Firebase Firestore under your Google account and are never sold or shared with ad networks.",
+        "Baitari respects your privacy. Animal profiles, checkup logs, and payment receipts are stored privately in Firebase Firestore under your Google account and are never sold or shared with ad networks.",
       privacyBody2:
         "Location is used only when you explicitly request detection to find nearby localities or vets. Document and image uploads use Android’s secure system picker without broad storage permissions. Contact: hamza286ll@gmail.com",
       toastCopied: "Download page link copied",
       toastHashCopied: "SHA-256 fingerprint copied",
-      toastStarted: "Downloading the latest VetLink APK...",
+      toastStarted: "Downloading the latest Baitari APK...",
       pendingSetupNote:
         "This portal is ready for automatic updates: once pushed to GitHub with GitHub Pages enabled, every build updates the APK link and version info automatically.",
       gsiReady: "Google Sign-In Ready",
       gsiMissing: "Google Sign-In Pending Config",
-      shareText: (url) => `Download the latest VetLink veterinary app for Khartoum State:\n${url}`,
+      shareText: (url) => `Download the latest Baitari veterinary app for Khartoum State:\n${url}`,
     },
   };
 
@@ -230,7 +230,7 @@
     sizeLabel: "",
     sizeBytes: 0,
     updatedAt: "",
-    apkFileName: "VetLink-latest.apk",
+    apkFileName: "Baitari-latest.apk",
     downloadUrl: "",
     releasesPageUrl: "",
     sha256: "",
@@ -300,7 +300,7 @@
       : `v${releaseState.versionName || "1.0"}`;
     const sizeText = releaseState.sizeLabel || formatBytes(releaseState.sizeBytes) || "—";
 
-    $("fileName").textContent = releaseState.apkFileName || "VetLink-latest.apk";
+    $("fileName").textContent = releaseState.apkFileName || "Baitari-latest.apk";
     $("statVersion").textContent = verText;
     $("statSize").textContent = sizeText;
     $("statUpdated").textContent = formatDate(releaseState.updatedAt);
@@ -514,7 +514,7 @@
       const text = I18N[currentLang].shareText(url);
       if (navigator.share) {
         try {
-          await navigator.share({ title: "VetLink APK", text, url });
+          await navigator.share({ title: "Baitari APK", text, url });
           return;
         } catch (_) {
           // user cancelled or unavailable — fall back to copy

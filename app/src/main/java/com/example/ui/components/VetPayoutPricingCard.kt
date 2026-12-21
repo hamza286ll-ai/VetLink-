@@ -89,10 +89,8 @@ fun VetPayoutPricingCard(
         payoutAccountNumber: String,
         payoutBankOrWallet: String,
         payoutAccountHolder: String,
-        offersConsultation: Boolean,
         offersRoutine: Boolean,
         offersEmergency: Boolean,
-        consultationPriceSdg: Int,
         routinePriceSdg: Int,
         emergencyPriceSdg: Int,
     ) -> Unit,
@@ -105,13 +103,9 @@ fun VetPayoutPricingCard(
     var bankOrWallet by remember { mutableStateOf("") }
     var accountHolder by remember { mutableStateOf("") }
 
-    var offersConsultation by remember { mutableStateOf(true) }
     var offersRoutine by remember { mutableStateOf(true) }
     var offersEmergency by remember { mutableStateOf(true) }
 
-    var consultationPriceText by remember {
-        mutableStateOf(VetServiceTier.CONSULTATION.defaultPriceSdg.toString())
-    }
     var routinePriceText by remember {
         mutableStateOf(VetServiceTier.ROUTINE.defaultPriceSdg.toString())
     }
@@ -126,10 +120,8 @@ fun VetPayoutPricingCard(
             accountNumber = vet.payoutAccountNumber
             bankOrWallet = vet.payoutBankOrWallet
             accountHolder = vet.payoutAccountHolder.ifBlank { vet.displayName }
-            offersConsultation = vet.offersConsultation
             offersRoutine = vet.offersRoutine
             offersEmergency = vet.offersEmergency
-            consultationPriceText = vet.priceForTier(VetServiceTier.CONSULTATION).toString()
             routinePriceText = vet.priceForTier(VetServiceTier.ROUTINE).toString()
             emergencyPriceText = vet.priceForTier(VetServiceTier.EMERGENCY).toString()
         }
@@ -146,10 +138,6 @@ fun VetPayoutPricingCard(
         null
     }
 
-    val consultationValidation = VetAvailabilityLogic.validateServicePrice(
-        VetServiceTier.CONSULTATION,
-        consultationPriceText,
-    )
     val routineValidation = VetAvailabilityLogic.validateServicePrice(
         VetServiceTier.ROUTINE,
         routinePriceText,
@@ -159,12 +147,11 @@ fun VetPayoutPricingCard(
         emergencyPriceText,
     )
 
-    val hasAtLeastOneTier = offersConsultation || offersRoutine || offersEmergency
+    val hasAtLeastOneTier = offersRoutine || offersEmergency
     val payoutReady = accountNumber.isBlank() ||
         (VetAvailabilityLogic.validatePayoutAccountNumber(accountNumber) == null && bankOrWallet.isNotBlank())
     val pricesValid =
-        (!offersConsultation || consultationValidation is PriceValidationResult.Valid) &&
-            (!offersRoutine || routineValidation is PriceValidationResult.Valid) &&
+        (!offersRoutine || routineValidation is PriceValidationResult.Valid) &&
             (!offersEmergency || emergencyValidation is PriceValidationResult.Valid)
     val canSave = !isSaving && hasAtLeastOneTier && payoutReady && pricesValid
 
@@ -377,15 +364,6 @@ fun VetPayoutPricingCard(
             }
 
             TierPriceEditorRow(
-                tier = VetServiceTier.CONSULTATION,
-                enabled = offersConsultation,
-                priceText = consultationPriceText,
-                validation = consultationValidation,
-                onToggle = { offersConsultation = it },
-                onPriceChange = { consultationPriceText = it.filter(Char::isDigit).take(6) },
-                onUseBound = { value -> consultationPriceText = value.toString() },
-            )
-            TierPriceEditorRow(
                 tier = VetServiceTier.ROUTINE,
                 enabled = offersRoutine,
                 priceText = routinePriceText,
@@ -415,9 +393,6 @@ fun VetPayoutPricingCard(
 
             Button(
                 onClick = {
-                    val cPrice = (consultationValidation as? PriceValidationResult.Valid)?.amountSdg
-                        ?: vet?.priceForTier(VetServiceTier.CONSULTATION)
-                        ?: VetServiceTier.CONSULTATION.defaultPriceSdg
                     val rPrice = (routineValidation as? PriceValidationResult.Valid)?.amountSdg
                         ?: vet?.priceForTier(VetServiceTier.ROUTINE)
                         ?: VetServiceTier.ROUTINE.defaultPriceSdg
@@ -428,10 +403,8 @@ fun VetPayoutPricingCard(
                         accountNumber.trim(),
                         bankOrWallet.trim(),
                         accountHolder.trim(),
-                        offersConsultation,
                         offersRoutine,
                         offersEmergency,
-                        cPrice,
                         rPrice,
                         ePrice,
                     )

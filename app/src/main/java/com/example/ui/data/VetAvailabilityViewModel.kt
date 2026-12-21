@@ -149,12 +149,12 @@ class VetAvailabilityViewModel(
             _isMutating.value = false
             _actionMessage.value = if (result.isSuccess) {
                 if (enteringBusy) {
-                    "تم تحويل حالتك إلى مشغول خلال الاستشارة."
+                    "تم تحويل حالتك إلى مشغول في حالة."
                 } else {
-                    "اكتملت الاستشارة وتمت استعادة حالتك السابقة."
+                    "اكتملت الحالة وتمت استعادة حالتك السابقة."
                 }
             } else {
-                "تعذر تحديث حالة الاستشارة الآن."
+                "تعذر تحديث حالة التوفر الآن."
             }
         }
     }
@@ -172,7 +172,7 @@ class VetAvailabilityViewModel(
             val result = repository.createServiceRequest(
                 region = region,
                 categoryId = categoryId,
-                description = description.ifBlank { "حجز استشارة بيطرية لغدٍ الساعة 9:00 صباحًا" },
+                description = description.ifBlank { "حجز فحص بيطري لغدٍ الساعة 9:00 صباحًا" },
                 ownerLatitude = ownerLat,
                 ownerLongitude = ownerLon,
                 scheduledForTomorrow9Am = true,
@@ -186,10 +186,8 @@ class VetAvailabilityViewModel(
         payoutAccountNumber: String,
         payoutBankOrWallet: String,
         payoutAccountHolder: String,
-        offersConsultation: Boolean,
         offersRoutine: Boolean,
         offersEmergency: Boolean,
-        consultationPriceSdg: Int,
         routinePriceSdg: Int,
         emergencyPriceSdg: Int,
     ) {
@@ -207,16 +205,14 @@ class VetAvailabilityViewModel(
                 payoutAccountNumber = payoutAccountNumber,
                 payoutBankOrWallet = payoutBankOrWallet,
                 payoutAccountHolder = payoutAccountHolder,
-                offersConsultation = offersConsultation,
                 offersRoutine = offersRoutine,
                 offersEmergency = offersEmergency,
-                consultationPriceSdg = consultationPriceSdg,
                 routinePriceSdg = routinePriceSdg,
                 emergencyPriceSdg = emergencyPriceSdg,
             )
             _isMutating.value = false
             _actionMessage.value = if (result.isSuccess) {
-                "تم حفظ بيانات الحساب البنكي وأسعار الكشوفات بنجاح."
+                "تم حفظ بيانات الحساب البنكي وأسعار الخدمات بنجاح."
             } else {
                 "تعذر حفظ البيانات حاليًا. تحقق من الاتصال وأعد المحاولة."
             }

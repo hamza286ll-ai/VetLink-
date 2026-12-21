@@ -31,7 +31,6 @@ enum class VetLinkScreen {
     PAYMENTS,
     MY_ANIMALS,
     PRIVACY_POLICY,
-    CONSULTATION_CHAT,
     RECEIPTS_INBOX,
 }
 
@@ -61,7 +60,7 @@ val vetServiceCategories: List<VetServiceCategory> = listOf(
         id = "doctors",
         number = "01",
         title = "أطباء بيطريون",
-        subtitle = "استشارات ورعاية متخصصة",
+        subtitle = "فحوصات ورعاية متخصصة",
         icon = Icons.Outlined.MedicalServices,
         tintBg = VetMintSoft,
         tintIcon = VetTeal,

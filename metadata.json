@@ -1,6 +1,6 @@
 {
-  "name": "VetLink",
-  "description": "منصة لاستكشاف الخدمات البيطرية للحيوانات الأليفة والثروة الحيوانية في الخرطوم وأم درمان.",
+  "name": "بيطري",
+  "description": "بيطري (Baitari) — منصة لاستكشاف الخدمات البيطرية للحيوانات الأليفة والثروة الحيوانية في ولاية الخرطوم بجميع محلياتها السبع.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

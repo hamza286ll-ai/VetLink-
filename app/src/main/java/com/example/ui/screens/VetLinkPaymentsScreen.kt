@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -134,11 +133,10 @@ fun VetLinkPaymentsScreen(
     onOpenRouteTracking: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     selectedVetRecord: VetProfileRecord? = null,
     currentUser: FirebaseUser? = null,
     onGoogleSignIn: () -> Unit = {},
-    onOpenConsultationChat: () -> Unit = {},
     onOpenReceiptsInbox: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
@@ -147,8 +145,7 @@ fun VetLinkPaymentsScreen(
     val isEnglish = LocalAppLanguage.current.isEnglish
     val scope = rememberCoroutineScope()
     val aiVerifier = remember { VetLinkAiVerifier() }
-    val isOnlineConsultation = selectedServiceTier == VetServiceTier.CONSULTATION
-    val isUnlocked = isVetEnRouteConfirmed || isOnlineConsultation
+    val isUnlocked = isVetEnRouteConfirmed
     var copiedAccountId by remember { mutableStateOf<String?>(null) }
 
     var receiptBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -382,12 +379,8 @@ fun VetLinkPaymentsScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isOnlineConsultation && !isVetEnRouteConfirmed) VetMintSoft else VetOliveTint,
-                    border = BorderStroke(
-                        1.dp,
-                        if (isOnlineConsultation && !isVetEnRouteConfirmed) VetMintBorder
-                        else VetOliveAccent.copy(alpha = 0.4f),
-                    ),
+                    color = VetOliveTint,
+                    border = BorderStroke(1.dp, VetOliveAccent.copy(alpha = 0.4f)),
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -398,49 +391,17 @@ fun VetLinkPaymentsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Icon(
-                                imageVector = if (isOnlineConsultation && !isVetEnRouteConfirmed) {
-                                    Icons.Outlined.ChatBubbleOutline
-                                } else {
-                                    Icons.Outlined.CheckCircle
-                                },
+                                imageVector = Icons.Outlined.CheckCircle,
                                 contentDescription = null,
-                                tint = if (isOnlineConsultation && !isVetEnRouteConfirmed) VetTealDeep else VetOliveAccent,
+                                tint = VetOliveAccent,
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
-                                text = if (isOnlineConsultation && !isVetEnRouteConfirmed) {
-                                    stringResource(R.string.payments_online_chat_banner, vetLabel)
-                                } else {
-                                    stringResource(R.string.payments_confirmed_vet_badge, vetLabel)
-                                },
+                                text = stringResource(R.string.payments_confirmed_vet_badge, vetLabel),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = VetNavy,
                                 fontWeight = FontWeight.Bold,
                             )
-                        }
-                        if (isOnlineConsultation) {
-                            OutlinedButton(
-                                onClick = onOpenConsultationChat,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
-                                    .testTag("payments_open_chat_button"),
-                                shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, VetTeal),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.ChatBubbleOutline,
-                                    contentDescription = null,
-                                    tint = VetTealDeep,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.payments_open_chat_cta),
-                                    color = VetTealDeep,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
                         }
                     }
                 }

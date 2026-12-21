@@ -225,10 +225,8 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
         payoutAccountNumber: String,
         payoutBankOrWallet: String,
         payoutAccountHolder: String,
-        offersConsultation: Boolean,
         offersRoutine: Boolean,
         offersEmergency: Boolean,
-        consultationPriceSdg: Int,
         routinePriceSdg: Int,
         emergencyPriceSdg: Int,
     ): Result<Unit> {
@@ -239,10 +237,6 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
             if (cleanNumber.isNotEmpty()) {
                 require(cleanNumber.length in 6..24) { "Invalid payout account number length." }
             }
-            val safeConsult = consultationPriceSdg.coerceIn(
-                VetServiceTier.CONSULTATION.minPriceSdg,
-                VetServiceTier.CONSULTATION.maxPriceSdg,
-            )
             val safeRoutine = routinePriceSdg.coerceIn(
                 VetServiceTier.ROUTINE.minPriceSdg,
                 VetServiceTier.ROUTINE.maxPriceSdg,
@@ -258,10 +252,8 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
                     "payoutAccountNumber" to cleanNumber,
                     "payoutBankOrWallet" to payoutBankOrWallet.trim().take(60),
                     "payoutAccountHolder" to payoutAccountHolder.trim().take(80),
-                    "offersConsultation" to offersConsultation,
                     "offersRoutine" to offersRoutine,
                     "offersEmergency" to offersEmergency,
-                    "consultationPriceSdg" to safeConsult.toLong(),
                     "routinePriceSdg" to safeRoutine.toLong(),
                     "emergencyPriceSdg" to safeEmergency.toLong(),
                     "updatedAt" to FieldValue.serverTimestamp(),
@@ -284,7 +276,7 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
         ownerLongitude: Double,
         scheduledForTomorrow9Am: Boolean,
         assignedVetId: String? = null,
-        serviceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+        serviceTier: VetServiceTier = VetServiceTier.ROUTINE,
         quotedPriceSdg: Int = serviceTier.defaultPriceSdg,
     ): Result<String> {
         var docPath = "requests"

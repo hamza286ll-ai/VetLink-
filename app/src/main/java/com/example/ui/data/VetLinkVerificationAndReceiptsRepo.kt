@@ -29,15 +29,6 @@ fun isAdminUser(user: FirebaseUser?): Boolean {
     return email == ADMIN_EMAIL && user.isEmailVerified
 }
 
-fun buildConsultationId(ownerUid: String, assignedVetId: String?): String {
-    val cleanOwner = ownerUid.replace(Regex("[^a-zA-Z0-9_]"), "").take(24).ifBlank { "owner" }
-    val cleanVet = (assignedVetId?.takeIf { it.isNotBlank() } ?: "general")
-        .replace(Regex("[^a-zA-Z0-9_]"), "")
-        .take(24)
-        .ifBlank { "general" }
-    return "c_${cleanOwner}_${cleanVet}"
-}
-
 @Keep
 @IgnoreExtraProperties
 data class PaymentReceiptRecord(
@@ -45,7 +36,7 @@ data class PaymentReceiptRecord(
     val ownerUid: String = "",
     val ownerEmail: String = "",
     val ownerName: String = "",
-    val serviceTier: String = VetServiceTier.CONSULTATION.wireValue,
+    val serviceTier: String = VetServiceTier.ROUTINE.wireValue,
     val vetName: String = "",
     val expectedAmountSdg: Long = 0L,
     val providerName: String = "",
@@ -96,21 +87,6 @@ data class VetVerificationSubmissionRecord(
     @ServerTimestamp val updatedAt: Timestamp? = null,
 )
 
-@Keep
-@IgnoreExtraProperties
-data class ConsultationMessageRecord(
-    val id: String = "",
-    val consultationId: String = "",
-    val ownerUid: String = "",
-    val assignedVetId: String = "",
-    val senderUid: String = "",
-    val senderName: String = "",
-    val senderRole: String = "owner", // "owner" | "vet" | "admin"
-    val text: String = "",
-    val imagePreviewBase64: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null,
-)
-
 class VetLinkReviewRepository(private val db: FirebaseFirestore) {
     // CRITICAL: Always pass R.string.firestore_database_id (never parameterless Firebase.firestore).
     constructor(context: Context) : this(
@@ -145,7 +121,7 @@ class VetLinkReviewRepository(private val db: FirebaseFirestore) {
             val payload = hashMapOf<String, Any?>(
                 "ownerUid" to user.uid,
                 "ownerEmail" to (user.email.orEmpty()).take(120),
-                "ownerName" to (user.displayName.orEmpty().ifBlank { "مستخدم VetLink" }).take(80),
+                "ownerName" to (user.displayName.orEmpty().ifBlank { "مستخدم بيطري" }).take(80),
                 "serviceTier" to serviceTier.wireValue,
                 "vetName" to vetName.trim().take(80),
                 "expectedAmountSdg" to expectedAmountSdg.coerceIn(0, 500_000).toLong(),
@@ -385,80 +361,6 @@ class VetLinkReviewRepository(private val db: FirebaseFirestore) {
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.UPDATE, docPath)
-            Result.failure(e)
-        }
-    }
-
-    fun observeConsultationMessages(consultationId: String): Flow<List<ConsultationMessageRecord>> = flow {
-        val user = requireUser()
-        val path = "consultations/$consultationId/messages"
-        val baseQuery = if (isAdminUser(user)) {
-            db.collection("consultations").document(consultationId).collection("messages")
-        } else {
-            db.collection("consultations").document(consultationId).collection("messages")
-                .whereEqualTo("ownerUid", user.uid)
-        }
-        emitAll(
-            baseQuery
-                .snapshots()
-                .map { snapshot ->
-                    snapshot.documents.mapNotNull { doc ->
-                        doc.toObject(ConsultationMessageRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
-                            ?.copy(id = doc.id)
-                    }.sortedBy { it.createdAt?.toDate()?.time ?: Long.MAX_VALUE }
-                }
-                .catch { error ->
-                    val firestoreError = generateSequence(error) { it.cause }
-                        .filterIsInstance<FirebaseFirestoreException>()
-                        .firstOrNull()
-                    if (firestoreError == null && error is CancellationException) throw error
-                    val ex = firestoreError ?: (error as? Exception)
-                    if (ex != null && auth.currentUser?.uid == user.uid) {
-                        handleFirestoreError(ex, OperationType.LIST, path)
-                    }
-                    throw error
-                },
-        )
-    }
-
-    suspend fun sendConsultationMessage(
-        consultationId: String,
-        assignedVetId: String,
-        text: String,
-        imagePreviewBase64: String = "",
-    ): Result<String> {
-        var docPath = "consultations/$consultationId/messages"
-        return try {
-            val user = requireUser()
-            val trimmed = text.trim()
-            require(trimmed.isNotEmpty() || imagePreviewBase64.isNotBlank()) { "Message cannot be empty." }
-            val ref = db.collection("consultations")
-                .document(consultationId)
-                .collection("messages")
-                .document()
-            docPath = ref.path
-            val role = when {
-                isAdminUser(user) -> "admin"
-                assignedVetId == user.uid -> "vet"
-                else -> "owner"
-            }
-            val payload = hashMapOf<String, Any?>(
-                "consultationId" to consultationId.take(80),
-                "ownerUid" to user.uid,
-                "assignedVetId" to assignedVetId.take(80),
-                "senderUid" to user.uid,
-                "senderName" to user.displayName.orEmpty().ifBlank { "مستخدم VetLink" }.take(80),
-                "senderRole" to role,
-                "text" to trimmed.take(1000),
-                "imagePreviewBase64" to imagePreviewBase64.take(240_000),
-                "createdAt" to FieldValue.serverTimestamp(),
-            )
-            ref.set(payload).await()
-            Result.success(ref.id)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.CREATE, docPath)
             Result.failure(e)
         }
     }

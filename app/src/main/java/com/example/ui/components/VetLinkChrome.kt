@@ -9,6 +9,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,7 +41,6 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inbox
@@ -85,8 +85,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -378,7 +380,7 @@ fun VetLinkBottomNavBar(
 }
 
 /**
- * Custom V-shaped VetLink brand emblem with a crisp veterinary heartbeat pulse line.
+ * Custom Baitari (بيطري) rounded-squircle B emblem with crisp white heartbeat pulse line.
  */
 @Composable
 fun VetLinkVLogoMark(
@@ -389,62 +391,17 @@ fun VetLinkVLogoMark(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(VetTealBright.copy(alpha = 0.90f), VetTealIconBg, VetTealDeep),
-                ),
-            )
+            .clip(RoundedCornerShape(size * 0.28f))
+            .background(VetTealIconBg)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(size * 0.68f)) {
-            val w = this.size.width
-            val h = this.size.height
-
-            val vPath = Path().apply {
-                moveTo(w * 0.14f, h * 0.18f)
-                lineTo(w * 0.50f, h * 0.84f)
-                lineTo(w * 0.86f, h * 0.18f)
-            }
-            drawPath(
-                path = vPath,
-                color = Color.White,
-                style = Stroke(
-                    width = w * 0.14f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-
-            val pulsePath = Path().apply {
-                moveTo(w * 0.34f, h * 0.58f)
-                lineTo(w * 0.45f, h * 0.58f)
-                lineTo(w * 0.51f, h * 0.44f)
-                lineTo(w * 0.59f, h * 0.68f)
-                lineTo(w * 0.66f, h * 0.52f)
-                lineTo(w * 0.72f, h * 0.58f)
-                lineTo(w * 0.88f, h * 0.58f)
-            }
-            drawPath(
-                path = pulsePath,
-                color = VetTealIconBg,
-                style = Stroke(
-                    width = w * 0.115f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-            drawPath(
-                path = pulsePath,
-                color = Color.White,
-                style = Stroke(
-                    width = w * 0.065f,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.baitari_b_icon),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size),
+        )
     }
 }
 
@@ -454,37 +411,91 @@ fun VetLinkBrandLockup(
     compactText: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = if (onClick != null) {
-                Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onClick)
-                    .padding(vertical = 4.dp, horizontal = 2.dp)
-            } else {
-                Modifier
-            },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (compactText) 7.dp else 10.dp),
-        ) {
+    val latinSize = when {
+        compactText -> 17.sp
+        logoSize >= 44.dp -> 21.sp
+        else -> 19.sp
+    }
+    val arabicSize = when {
+        compactText -> 11.5.sp
+        logoSize >= 44.dp -> 13.5.sp
+        else -> 12.5.sp
+    }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Row(
+        modifier = if (onClick != null) {
+            Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(onClick = onClick)
+                .padding(vertical = 3.dp, horizontal = 3.dp)
+        } else {
+            Modifier
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compactText) 7.dp else 9.dp),
+    ) {
+        // In RTL (Arabic), the stacked Baitari/بيطري wordmark sits closest to the outer edge
+        // while the [B] squircle sits beside the center language pill (exact match to reference UI).
+        if (isRtl) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(SpanStyle(color = VetNavy, fontWeight = FontWeight.ExtraBold)) {
+                                append("Bai")
+                            }
+                            withStyle(SpanStyle(color = VetTeal, fontWeight = FontWeight.ExtraBold)) {
+                                append("tari")
+                            }
+                        },
+                        fontSize = latinSize,
+                        lineHeight = latinSize,
+                        letterSpacing = (-0.4).sp,
+                        maxLines = 1,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.app_name),
+                    color = VetTeal,
+                    fontSize = arabicSize,
+                    lineHeight = arabicSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                )
+            }
             VetLinkVLogoMark(size = logoSize)
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = VetNavy, fontWeight = FontWeight.ExtraBold)) {
-                        append("Vet")
-                    }
-                    withStyle(SpanStyle(color = VetTeal, fontWeight = FontWeight.ExtraBold)) {
-                        append("Link")
-                    }
-                },
-                fontSize = when {
-                    compactText -> 18.sp
-                    logoSize >= 44.dp -> 22.sp
-                    else -> 20.sp
-                },
-                letterSpacing = (-0.5).sp,
-                maxLines = 1,
-            )
+        } else {
+            VetLinkVLogoMark(size = logoSize)
+            Column(
+                horizontalAlignment = Alignment.Start,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = VetNavy, fontWeight = FontWeight.ExtraBold)) {
+                            append("Bai")
+                        }
+                        withStyle(SpanStyle(color = VetTeal, fontWeight = FontWeight.ExtraBold)) {
+                            append("tari")
+                        }
+                    },
+                    fontSize = latinSize,
+                    lineHeight = latinSize,
+                    letterSpacing = (-0.4).sp,
+                    maxLines = 1,
+                )
+                Text(
+                    text = "بيطري",
+                    color = VetTeal,
+                    fontSize = arabicSize,
+                    lineHeight = arabicSize,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -698,7 +709,6 @@ fun VetLinkNavigationSheet(
     authError: String? = null,
     onGoogleSignIn: () -> Unit = {},
     onGoogleSignOut: () -> Unit = {},
-    isOnlineConsultation: Boolean = false,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -822,16 +832,6 @@ fun VetLinkNavigationSheet(
                 },
             )
             NavSheetItem(
-                label = stringResource(R.string.menu_consultation_chat),
-                icon = Icons.Outlined.ChatBubbleOutline,
-                selected = currentScreen == VetLinkScreen.CONSULTATION_CHAT,
-                tag = "nav_consultation_chat",
-                onClick = {
-                    onNavigate(VetLinkScreen.CONSULTATION_CHAT)
-                    onDismiss()
-                },
-            )
-            NavSheetItem(
                 label = stringResource(R.string.menu_receipts_inbox),
                 icon = Icons.Outlined.Inbox,
                 selected = currentScreen == VetLinkScreen.RECEIPTS_INBOX,
@@ -851,7 +851,7 @@ fun VetLinkNavigationSheet(
                     onDismiss()
                 },
             )
-            if (isVetEnRouteConfirmed || isOnlineConsultation) {
+            if (isVetEnRouteConfirmed) {
                 NavSheetItem(
                     label = stringResource(R.string.menu_payments),
                     icon = Icons.Outlined.AccountBalanceWallet,

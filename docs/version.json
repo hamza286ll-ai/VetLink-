@@ -1,5 +1,5 @@
 {
-  "appName": "VetLink",
+  "appName": "بيطري - Baitari",
   "packageName": "com.aistudio.vetlink.kvrmpx",
   "versionName": "1.0",
   "versionCode": 1,
@@ -14,7 +14,7 @@
   "sha256": "",
   "updatedAt": "",
   "commitSha": "",
-  "releaseNotes": "أحدث نسخة من تطبيق VetLink لولاية الخرطوم — يُحدّث هذا الملف تلقائيًا عند كل بناء جديد على GitHub.",
+  "releaseNotes": "أحدث نسخة من تطبيق بيطري (Baitari) لولاية الخرطوم — يُحدّث هذا الملف تلقائيًا عند كل بناء جديد على GitHub.",
   "gsiStatus": "PENDING",
   "minAndroid": "Android 7.0+",
   "targetSdk": 37

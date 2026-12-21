@@ -122,7 +122,7 @@ fun VetLinkRouteTrackingScreen(
     onStageAlert: (stage: ArrivalStage, regionLabel: String, remainingDistanceText: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedServiceTier: VetServiceTier = VetServiceTier.CONSULTATION,
+    selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     selectedVetRecord: VetProfileRecord? = null,
     emergencyDistanceKm: Double? = null,
 ) {

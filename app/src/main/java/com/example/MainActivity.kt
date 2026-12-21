@@ -54,7 +54,6 @@ import com.example.ui.model.VetLinkScreen
 import com.example.ui.screens.VetAvailabilityScreen
 import com.example.ui.screens.VetLinkAccessScreen
 import com.example.ui.screens.VetLinkAnimalProfileScreen
-import com.example.ui.screens.VetLinkConsultationChatScreen
 import com.example.ui.screens.VetLinkDirectoryScreen
 import com.example.ui.screens.VetLinkHomeScreen
 import com.example.ui.screens.VetLinkPaymentsScreen
@@ -166,7 +165,7 @@ fun VetLinkApp(
     var isScheduling by remember { mutableStateOf(false) }
     var selectedVetName by remember { mutableStateOf<String?>(null) }
     var selectedVetRecord by remember { mutableStateOf<VetProfileRecord?>(null) }
-    var selectedServiceTier by remember { mutableStateOf(VetServiceTier.CONSULTATION) }
+    var selectedServiceTier by remember { mutableStateOf(VetServiceTier.ROUTINE) }
     var emergencyDistanceKm by remember { mutableStateOf<Double?>(null) }
     var emergencyFeedback by remember { mutableStateOf<String?>(null) }
     var isVetEnRouteConfirmed by remember { mutableStateOf(false) }
@@ -553,11 +552,7 @@ fun VetLinkApp(
                         selectedVetName = vet.displayName
                         emergencyDistanceKm = null
                         isVetEnRouteConfirmed = false
-                        currentScreen = if (selectedServiceTier == VetServiceTier.CONSULTATION) {
-                            VetLinkScreen.CONSULTATION_CHAT
-                        } else {
-                            VetLinkScreen.ROUTE_TRACKING
-                        }
+                        currentScreen = VetLinkScreen.ROUTE_TRACKING
                     },
                     onScheduleLater = {
                         scheduleForLaterFlow(
@@ -688,18 +683,7 @@ fun VetLinkApp(
                     selectedVetRecord = selectedVetRecord,
                     currentUser = currentUser,
                     onGoogleSignIn = googleSignInFlow,
-                    onOpenConsultationChat = { currentScreen = VetLinkScreen.CONSULTATION_CHAT },
                     onOpenReceiptsInbox = { currentScreen = VetLinkScreen.RECEIPTS_INBOX },
-                )
-
-                VetLinkScreen.CONSULTATION_CHAT -> VetLinkConsultationChatScreen(
-                    currentUser = currentUser,
-                    selectedVetName = selectedVetName,
-                    selectedVetRecord = selectedVetRecord,
-                    onGoogleSignIn = googleSignInFlow,
-                    onOpenPayments = { currentScreen = VetLinkScreen.PAYMENTS },
-                    onBack = { currentScreen = VetLinkScreen.HOME },
-                    modifier = Modifier.fillMaxSize(),
                 )
 
                 VetLinkScreen.RECEIPTS_INBOX -> VetLinkReceiptsInboxScreen(
@@ -730,7 +714,6 @@ fun VetLinkApp(
             authError = authError,
             onGoogleSignIn = googleSignInFlow,
             onGoogleSignOut = googleSignOutFlow,
-            isOnlineConsultation = selectedServiceTier == VetServiceTier.CONSULTATION,
         )
     }
 }
@@ -741,12 +724,11 @@ private fun screenTransitionOrder(screen: VetLinkScreen): Int = when (screen) {
     VetLinkScreen.VET_AVAILABILITY -> 2
     VetLinkScreen.ROUTE_TRACKING -> 3
     VetLinkScreen.REQUEST -> 4
-    VetLinkScreen.CONSULTATION_CHAT -> 5
-    VetLinkScreen.PAYMENTS -> 6
-    VetLinkScreen.ACCESS -> 7
-    VetLinkScreen.MY_ANIMALS -> 8
-    VetLinkScreen.PROVIDER_VERIFICATION -> 9
-    VetLinkScreen.RECEIPTS_INBOX -> 10
-    VetLinkScreen.PRIVACY_POLICY -> 11
+    VetLinkScreen.PAYMENTS -> 5
+    VetLinkScreen.ACCESS -> 6
+    VetLinkScreen.MY_ANIMALS -> 7
+    VetLinkScreen.PROVIDER_VERIFICATION -> 8
+    VetLinkScreen.RECEIPTS_INBOX -> 9
+    VetLinkScreen.PRIVACY_POLICY -> 10
 }
 

@@ -927,11 +927,11 @@ private fun AddCheckupFormCard(
     onSave: (VetServiceTier, String, String, String, Int) -> Unit,
 ) {
     val isEnglish = LocalAppLanguage.current.isEnglish
-    var selectedTier by remember { mutableStateOf(VetServiceTier.CONSULTATION) }
+    var selectedTier by remember { mutableStateOf(VetServiceTier.ROUTINE) }
     var vetName by remember { mutableStateOf(suggestedVetName.orEmpty()) }
     var findings by remember { mutableStateOf("") }
     var treatment by remember { mutableStateOf("") }
-    var costText by remember { mutableStateOf(VetServiceTier.CONSULTATION.defaultPriceSdg.toString()) }
+    var costText by remember { mutableStateOf(VetServiceTier.ROUTINE.defaultPriceSdg.toString()) }
     val canSave = !isSaving && findings.trim().length >= 5
 
     Surface(
@@ -1068,13 +1068,11 @@ private fun AddCheckupFormCard(
 private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
     val isEnglish = LocalAppLanguage.current.isEnglish
     val tierBg = when (checkup.tier) {
-        VetServiceTier.CONSULTATION -> VetMintSoft
-        VetServiceTier.ROUTINE -> VetPeachTint
+        VetServiceTier.ROUTINE -> VetMintSoft
         VetServiceTier.EMERGENCY -> VetErrorBg
     }
     val tierFg = when (checkup.tier) {
-        VetServiceTier.CONSULTATION -> VetTealDeep
-        VetServiceTier.ROUTINE -> VetPeachAccent
+        VetServiceTier.ROUTINE -> VetTealDeep
         VetServiceTier.EMERGENCY -> VetError
     }
     val examBadgeLabel = if (isEnglish && (checkup.examTypeLabel.isBlank() || checkup.examTypeLabel == checkup.tier.arabicTitle)) {

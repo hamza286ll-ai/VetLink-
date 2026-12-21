@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">VetLink</string>
+    <string name="app_name">Baitari</string>
     <string name="topline_banner">Covering all of Khartoum State  ·  All 7 Localities</string>
     <string name="lang_soon">Soon</string>
     <string name="lang_en">EN</string>
@@ -49,12 +49,12 @@
     <string name="footer_tagline">Bringing veterinary care closer to you and connecting animal owners with verified providers.</string>
     <string name="footer_locations">Khartoum State · Khartoum · Omdurman · Bahri · East Nile · Karari · Ombada · Jabal Awliya</string>
     <string name="footer_status">Platform in preparation — no verified listings yet.</string>
-    <string name="footer_copyright">© 2026 VetLink</string>
+    <string name="footer_copyright">© 2026 Baitari</string>
     <string name="footer_closing">Care starts with a clear step.</string>
     <string name="footer_privacy_link">Privacy Policy</string>
     <string name="cd_open_menu">Open menu</string>
     <string name="cd_close_menu">Close menu</string>
-    <string name="cd_brand_logo">VetLink logo</string>
+    <string name="cd_brand_logo">Baitari logo</string>
     <string name="cd_back">Back</string>
     <string name="menu_home">Home</string>
     <string name="menu_directory">Service Directory</string>
@@ -78,7 +78,7 @@
     <string name="location_detected_summary">Nearest locality: %1$s (about %2$s from center).</string>
     <string name="location_accuracy_approx"> · approx. accuracy %1$d m</string>
     <string name="location_open_app_settings">App Settings</string>
-    <string name="notifications_channel_name">VetLink Nearby Alerts</string>
+    <string name="notifications_channel_name">Baitari Nearby Alerts</string>
     <string name="notifications_channel_desc">Notifications for locality detection and newly verified veterinary providers.</string>
     <string name="notifications_row_title">Nearest Vet Alerts</string>
     <string name="notifications_row_off">Get instant alerts when your area updates or verified services become available.</string>
@@ -88,11 +88,11 @@
     <string name="notifications_test_sent">A test notification was sent to your notification bar.</string>
     <string name="notifications_test_button">Send Test Notification</string>
     <string name="notifications_open_settings">Notification Settings</string>
-    <string name="notifications_enabled_title">VetLink Alerts Enabled</string>
+    <string name="notifications_enabled_title">Baitari Alerts Enabled</string>
     <string name="notifications_enabled_body">You are ready for nearest-vet alerts in %1$s once verified providers join.</string>
     <string name="notifications_region_title">Nearest Area Detected</string>
     <string name="notifications_region_body">Search set to: %1$s. No verified providers are listed yet.</string>
-    <string name="notifications_test_title">VetLink Test Alert</string>
+    <string name="notifications_test_title">Baitari Test Alert</string>
     <string name="notifications_test_body">Notifications are working! Current area: %1$s. Verified vet alerts will arrive once live.</string>
     <string name="nearby_privacy_note">Privacy first: your location is used only to pick the nearest locality and is not tracked in the background.</string>
     <string name="cd_location_icon">Location icon</string>
@@ -124,7 +124,7 @@
     <string name="verify_error_type">Unsupported file format. Choose a PDF or image (JPG/PNG/WebP).</string>
     <string name="verify_error_size">File exceeds the maximum allowed size (10 MB max).</string>
     <string name="verify_error_read">Could not read the selected file. Please try another file.</string>
-    <string name="verify_pledge_text">I confirm the attached documents are authentic and understand listing on VetLink requires manual review and approval.</string>
+    <string name="verify_pledge_text">I confirm the attached documents are authentic and understand listing on Baitari requires manual review and approval.</string>
     <string name="verify_submit_button">Submit for Manual Review</string>
     <string name="verify_missing_summary">Please complete required fields, attach all mandatory documents, and accept the pledge.</string>
     <string name="verify_privacy_note">Files are selected via Android\'s secure picker without broad storage permission. Currently preview state stays on your device only.</string>
@@ -187,16 +187,16 @@
     <string name="avail_sign_in_button">Sign in with Google</string>
     <string name="avail_sign_out_button">Sign Out</string>
     <string name="avail_status_available">Available Now</string>
-    <string name="avail_status_busy">Busy in Consultation</string>
+    <string name="avail_status_busy">Busy on a Case</string>
     <string name="avail_status_offline">Offline</string>
     <string name="avail_toggle_on_desc">You are online now and can receive verified requests within 15 km.</string>
     <string name="avail_toggle_off_desc">You are offline. You will not receive any new requests.</string>
     <string name="avail_offline_banner">You are currently offline — turn availability on to receive new requests.</string>
-    <string name="avail_busy_banner">You are in an active consultation (busy). No new requests will arrive until you finish.</string>
+    <string name="avail_busy_banner">You are currently busy on an active case. No new requests will arrive until you finish.</string>
     <string name="avail_timer_title">Auto-off Timer</string>
     <string name="avail_timer_note">The system automatically sets you offline after 30 minutes of inactivity or when the timer ends.</string>
-    <string name="avail_consultation_start">Start active consultation (set Busy)</string>
-    <string name="avail_consultation_finish">Finish consultation (restore status)</string>
+    <string name="avail_consultation_start">Start active case (set Busy)</string>
+    <string name="avail_consultation_finish">Finish case (restore status)</string>
     <string name="avail_stats_title">Today\'s Stats</string>
     <string name="avail_stat_hours">Online Today</string>
     <string name="avail_stat_received">Received</string>
@@ -253,10 +253,8 @@
     <string name="payments_locked_go_tracking">Go to Confirm Vet Arrival</string>
     <string name="payments_confirmed_vet_badge">Confirmed en route: %1$s</string>
     <string name="tier_selector_title">Choose Veterinary Service Tier</string>
-    <string name="tier_selector_subtitle">Ordered from lowest fee to urgent emergency dispatch</string>
-    <string name="tier_cheapest_badge">Online · Lowest</string>
+    <string name="tier_selector_subtitle">Choose between Checkups &amp; Vaccines or urgent Emergency Service</string>
     <string name="tier_urgent_badge">Urgent</string>
-    <string name="tier_online_same_price_note">Consultation is conducted online remotely (call or chat) at the exact same fee with no extra charges.</string>
     <string name="tier_price_range_label">Allowed cap: %1$s – %2$s</string>
     <string name="emergency_dispatch_cta">Call Nearest Online Vet Now</string>
     <string name="emergency_dispatch_hint">Automatically searches for the closest online verified vet offering emergency care in Khartoum State.</string>
@@ -284,13 +282,13 @@
     <string name="vet_save_payout_pricing_cta">Save Account &amp; Pricing</string>
     <string name="direct_vet_payout_title">Vet Direct Payout Account</string>
     <string name="direct_vet_payout_subtitle">You can transfer the service fee (%1$s) directly to the vet\'s account below.</string>
-    <string name="vet_official_transfer_section">Official VetLink Transfer Accounts</string>
+    <string name="vet_official_transfer_section">Official Baitari Transfer Accounts</string>
     <string name="vet_directory_payout_badge">Accepts: %1$s</string>
     <string name="menu_my_animals">My Animals &amp; Checkups</string>
     <string name="access_my_animals_cta">Open My Animals &amp; Checkup Log</string>
     <string name="animals_breadcrumb">Home / Animal Profiles &amp; Checkups</string>
     <string name="animals_title">My Animals &amp; Checkups</string>
-    <string name="animals_subtitle">Save each animal\'s details, checkups, vaccinations, and online consultations in your personal account.</string>
+    <string name="animals_subtitle">Save each animal\'s details, checkups, and vaccinations in your personal account.</string>
     <string name="animals_sign_in_title">Sign in with Google to save your animals</string>
     <string name="animals_sign_in_body">Animal profiles and checkup logs are stored privately and securely in your personal Firestore account.</string>
     <string name="animals_add_button">Add New Animal</string>
@@ -306,7 +304,7 @@
     <string name="animals_delete_button">Delete animal</string>
     <string name="animals_saved_msg">Animal profile saved to your personal account.</string>
     <string name="animals_deleted_msg">Animal profile deleted.</string>
-    <string name="checkups_title">Checkups &amp; Consultations</string>
+    <string name="checkups_title">Checkups &amp; Vaccines</string>
     <string name="checkups_add_button">Record New Checkup</string>
     <string name="checkups_empty">No checkups recorded for this animal yet.</string>
     <string name="checkups_vet_label">Veterinarian name (optional)</string>
@@ -322,36 +320,36 @@
     <string name="privacy_breadcrumb">Home / Privacy Policy</string>
     <string name="privacy_title">Privacy Policy</string>
     <string name="privacy_last_updated">Last updated: December 2026</string>
-    <string name="privacy_intro">VetLink respects your privacy and the privacy of your animals and farm records. This policy explains in full detail what data we handle, why we use it, what permissions the app requests, how we protect it, and how you can control or delete your information at any time.</string>
+    <string name="privacy_intro">Baitari respects your privacy and the privacy of your animals and farm records. This policy explains in full detail what data we handle, why we use it, what permissions the app requests, how we protect it, and how you can control or delete your information at any time.</string>
     <string name="privacy_summary_title">Quick Summary of Our Commitments</string>
     <string name="privacy_summary_1">We never request broad storage or media access — only Android\'s zero-permission system picker.</string>
     <string name="privacy_summary_2">Your location is used only when you tap Detect Location, with zero background tracking.</string>
     <string name="privacy_summary_3">Your animal profiles and checkup logs are stored privately inside your personal account.</string>
     <string name="privacy_summary_4">We never sell data, run ad trackers, or charge money automatically.</string>
     <string name="privacy_s1_title">Introduction &amp; Scope</string>
-    <string name="privacy_s1_body">This Privacy Policy applies to the VetLink Android application and all related features covering Khartoum State\'s seven localities (Khartoum, Omdurman, Bahri, East Nile, Karari, Ombada, and Jabal Awliya). By using the app, you acknowledge and agree to the transparent data practices described here.</string>
+    <string name="privacy_s1_body">This Privacy Policy applies to the Baitari Android application and all related features covering Khartoum State\'s seven localities (Khartoum, Omdurman, Bahri, East Nile, Karari, Ombada, and Jabal Awliya). By using the app, you acknowledge and agree to the transparent data practices described here.</string>
     <string name="privacy_s2_title">Information We Collect</string>
-    <string name="privacy_s2_body">Browsing the home screen and directory does not require an account and collects no personal data. When you choose to sign in with Google for cloud features, VetLink handles only the minimum necessary information:\n• Basic Google account identity (display name and unique UID) to secure your workspace.\n• Animal profiles you voluntarily enter (name or herd code, species, breed, age, weight, health notes).\n• Checkup, vaccination, treatment, and online consultation logs you save under each animal.\n• Veterinarian provider profile data if you use the Vet Availability panel (name, locality, specialty, availability status, capped service prices, and optional direct payout account).\n• Service requests (scheduled or emergency) you choose to submit.</string>
+    <string name="privacy_s2_body">Browsing the home screen and directory does not require an account and collects no personal data. When you choose to sign in with Google for cloud features, Baitari handles only the minimum necessary information:\n• Basic Google account identity (display name and unique UID) to secure your workspace.\n• Animal profiles you voluntarily enter (name or herd code, species, breed, age, weight, health notes).\n• Checkup, vaccination, and treatment logs you save under each animal.\n• Veterinarian provider profile data if you use the Vet Availability panel (name, locality, specialty, availability status, capped service prices, and optional direct payout account).\n• Service requests (scheduled or emergency) you choose to submit.</string>
     <string name="privacy_s3_title">Location &amp; Maps</string>
-    <string name="privacy_s3_body">VetLink requests location access (ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION) strictly when you tap \"Detect My Location\" or \"Use my current location\". The app never tracks your location in the background and never builds a movement history.\n\nLocation coordinates are used to pick the nearest Khartoum State locality, match available verified vets within 15 km, or dispatch the nearest online vet for emergencies. Route tracking loads map tiles from Esri World Imagery and OpenStreetMap without sending your personal identity to tile servers.</string>
+    <string name="privacy_s3_body">Baitari requests location access (ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION) strictly when you tap \"Detect My Location\" or \"Use my current location\". The app never tracks your location in the background and never builds a movement history.\n\nLocation coordinates are used to pick the nearest Khartoum State locality, match available verified vets within 15 km, or dispatch the nearest online vet for emergencies. Route tracking loads map tiles from Esri World Imagery and OpenStreetMap without sending your personal identity to tile servers.</string>
     <string name="privacy_s4_title">Private Animal Profiles &amp; Checkup Records</string>
     <string name="privacy_s4_body">All animal profiles and checkup/vaccination logs are stored inside your own private path in Firebase Firestore (scoped to your authenticated user ID). Strict Zero-Trust Security Rules prevent other users, vets, or unauthenticated visitors from reading, modifying, or deleting your animal records. You can add or delete profiles whenever you wish.</string>
     <string name="privacy_s5_title">Vet &amp; Pharmacy Verification Documents</string>
-    <string name="privacy_s5_body">When veterinarians or pharmacies attach verification documents (ID, license, commercial registration), VetLink uses Android\'s built-in Photo Picker and OpenDocument system picker. This grants access strictly to the specific file you select without broad storage permission. Every listing undergoes manual administrative review before appearing in the directory.</string>
+    <string name="privacy_s5_body">When veterinarians or pharmacies attach verification documents (ID, license, commercial registration), Baitari uses Android\'s built-in Photo Picker and OpenDocument system picker. This grants access strictly to the specific file you select without broad storage permission. Every listing undergoes manual administrative review before appearing in the directory.</string>
     <string name="privacy_s6_title">Payments &amp; Direct Payout Accounts</string>
-    <string name="privacy_s6_body">VetLink never charges your account automatically and never collects card numbers, passwords, or OTP codes. Official transfer accounts and direct vet payout accounts are displayed only after you choose a vet and confirm they are en route.\n\nAny bank or wallet account added by a veterinarian is used solely so owners can complete direct transfers after confirming service. Server-side Firestore rules also enforce fair min/max SDG price caps across Online Consultation, Routine Checkup &amp; Vaccines, and Emergency Case tiers.</string>
+    <string name="privacy_s6_body">Baitari never charges your account automatically and never collects card numbers, passwords, or OTP codes. Official transfer accounts and direct vet payout accounts are displayed only after you choose a vet and confirm they are en route.\n\nAny bank or wallet account added by a veterinarian is used solely so owners can complete direct transfers after confirming service. Server-side Firestore rules also enforce fair min/max SDG price caps across Checkups &amp; Vaccines and Emergency Service tiers.</string>
     <string name="privacy_s7_title">Notifications &amp; Local Alerts</string>
     <string name="privacy_s7_body">Notification permission (POST_NOTIFICATIONS on Android 13+) is completely optional. When enabled, alerts are used solely for locality detection updates, route-stage previews, and important service updates. You may disable notifications anytime inside the app or via Android settings.</string>
-    <string name="privacy_s8_title">Online Consultations &amp; Local Preferences</string>
-    <string name="privacy_s8_body">Online consultations are conducted remotely directly between owner and verified vet at the exact same declared fee with no hidden surcharges. On-device storage keeps only minimal preferences such as your chosen app language (Arabic or English), and automatic open backup of sensitive app data is disabled (allowBackup=false).</string>
+    <string name="privacy_s8_title">Local Preferences</string>
+    <string name="privacy_s8_body">On-device storage keeps only minimal preferences such as your chosen app language (Arabic or English), and automatic open backup of sensitive app data is disabled (allowBackup=false).</string>
     <string name="privacy_s9_title">Data Security &amp; Third-Party Sharing</string>
-    <string name="privacy_s9_body">VetLink relies on Google Firebase for authentication and encrypted cloud storage (HTTPS/TLS in transit and encrypted at rest), protected by strict Firestore security rules for every read and write. We never sell or rent your personal data and include no ad networks or marketing trackers. Data is shared only as required to deliver requested features (Google Sign-In, Firebase, and Esri/OpenStreetMap map tiles).</string>
+    <string name="privacy_s9_body">Baitari relies on Google Firebase for authentication and encrypted cloud storage (HTTPS/TLS in transit and encrypted at rest), protected by strict Firestore security rules for every read and write. We never sell or rent your personal data and include no ad networks or marketing trackers. Data is shared only as required to deliver requested features (Google Sign-In, Firebase, and Esri/OpenStreetMap map tiles).</string>
     <string name="privacy_s10_title">Data Retention &amp; Your Deletion Rights</string>
     <string name="privacy_s10_body">Cloud records remain stored while your account is active. At any time you may:\n• View and manage your animal profiles and checkup logs inside the app.\n• Delete any animal profile directly from My Animals &amp; Checkups.\n• Sign out of Google and revoke location or notification permissions in device settings.\n• Clear local app data on your phone, or contact us to request full deletion of your cloud account and associated records.</string>
     <string name="privacy_s11_title">Changes to This Privacy Policy</string>
     <string name="privacy_s11_body">We may update this Privacy Policy periodically to reflect new features (such as upcoming payment options like Bankak and Fawry) or legal and Google Play policy updates. The \"Last updated\" date at the top of this page reflects the latest revision.</string>
     <string name="privacy_contact_title">Contact &amp; Privacy Requests</string>
-    <string name="privacy_contact_body">For questions about this Privacy Policy, how your data is protected, or to request complete deletion of your account data, please contact the VetLink administration team:\nhamza286ll@gmail.com</string>
+    <string name="privacy_contact_body">For questions about this Privacy Policy, how your data is protected, or to request complete deletion of your account data, please contact the Baitari administration team:\nhamza286ll@gmail.com</string>
     <string name="google_sign_in_cta">Sign in with Google</string>
     <string name="google_signed_in_badge">Signed in with Google</string>
     <string name="google_sign_in_banner_title">Sign in with Google</string>
@@ -359,30 +357,13 @@
     <string name="google_sign_out_cta">Sign Out</string>
     <string name="cd_account_button">Account and Google Sign-In</string>
     <string name="google_auth_active_note">Google Sign-In is active and secured via Firebase. It verifies your account identity only and does not represent professional vet verification.</string>
-    <string name="google_auth_default_user">VetLink User</string>
+    <string name="google_auth_default_user">Baitari User</string>
     <string name="google_signed_in_welcome">Welcome, %1$s</string>
     <string name="google_manage_account">Manage Account</string>
 
-    <!-- Online Consultation Chat -->
-    <string name="menu_consultation_chat">Online Consultation (Chat)</string>
     <string name="menu_receipts_inbox">Receipts &amp; Reviews Inbox</string>
-    <string name="chat_title">Online Message Consultation</string>
-    <string name="chat_remote_badge">Remote chat, no vet visit needed · Declared fee: %1$s</string>
-    <string name="chat_pay_and_attach_cta">Pay &amp; Attach Receipt</string>
-    <string name="chat_sign_in_title">Sign in to start chatting</string>
-    <string name="chat_sign_in_body">Online consultation messages and photos are saved privately inside your Google account.</string>
-    <string name="chat_load_error">Could not load consultation messages right now.</string>
-    <string name="chat_send_error">Could not send message. Check your connection and try again.</string>
-    <string name="chat_empty_title">Start your consultation by message</string>
-    <string name="chat_empty_body">Describe your animal\'s condition or attach a clear photo — no vet travel needed. You can also attach your payment receipt above.</string>
-    <string name="chat_photo_ready">Photo ready to send</string>
-    <string name="chat_attach_photo_cd">Attach photo</string>
-    <string name="chat_input_hint">Write your message...</string>
-    <string name="chat_send_cd">Send message</string>
 
     <!-- Payment Receipt Upload & AI Check -->
-    <string name="payments_online_chat_banner">Message-based online consultation with %1$s — no vet visit needed</string>
-    <string name="payments_open_chat_cta">Back to Consultation Chat</string>
     <string name="receipt_section_title">Attach Payment Receipt</string>
     <string name="receipt_section_subtitle">Expected fee: %1$s — attach your transfer receipt photo for review</string>
     <string name="receipt_attach_button">Choose Transfer Receipt Photo</string>
@@ -433,6 +414,6 @@
     <string name="status_pending">Pending</string>
     <string name="status_approved">Approved</string>
     <string name="status_rejected">Rejected</string>
-    <string name="cd_hero_animals">Illustration of pets and farm animals cared for by VetLink</string>
+    <string name="cd_hero_animals">Illustration of pets and farm animals cared for by Baitari</string>
     <string name="cd_khartoum_skyline">Aqua-teal Khartoum skyline and Nile bridge banner</string>
 </resources>

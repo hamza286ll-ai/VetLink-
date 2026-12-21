@@ -1127,7 +1127,7 @@ private fun TrustItemPillCard(
             Box(
                 modifier = Modifier
                     .size(50.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(18.dp))
                     .background(VetAquaGlow),
                 contentAlignment = Alignment.Center,
             ) {
