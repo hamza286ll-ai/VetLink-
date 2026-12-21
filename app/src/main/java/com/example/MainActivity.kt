@@ -9,6 +9,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +45,7 @@ import com.example.ui.data.VetAvailabilityRepository
 import com.example.ui.data.VetProfileRecord
 import com.example.ui.data.VetServiceTier
 import com.example.ui.data.attemptAutoSignIn
+import com.example.ui.data.configureAppCheck
 import com.example.ui.data.onGoogleSignInClicked
 import com.example.ui.data.signOutGoogle
 import com.example.ui.model.AccountRoleType
@@ -43,12 +54,16 @@ import com.example.ui.model.VetLinkScreen
 import com.example.ui.screens.VetAvailabilityScreen
 import com.example.ui.screens.VetLinkAccessScreen
 import com.example.ui.screens.VetLinkAnimalProfileScreen
+import com.example.ui.screens.VetLinkConsultationChatScreen
 import com.example.ui.screens.VetLinkDirectoryScreen
 import com.example.ui.screens.VetLinkHomeScreen
 import com.example.ui.screens.VetLinkPaymentsScreen
 import com.example.ui.screens.VetLinkProviderVerificationScreen
+import com.example.ui.screens.VetLinkReceiptsInboxScreen
 import com.example.ui.screens.VetLinkRequestScreen
 import com.example.ui.screens.VetLinkRouteTrackingScreen
+import com.example.ui.theme.VetCanvas
+import com.example.ui.theme.VetCanvasDeep
 import com.example.ui.theme.VetLinkTheme
 import com.example.ui.theme.VetNavy
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -57,6 +72,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.savedstate.compose.LocalSavedStateRegistryOwner
@@ -81,9 +97,10 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(VetNavy.toArgb()),
-            navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(), Color.White.toArgb()),
+            navigationBarStyle = SystemBarStyle.light(VetCanvasDeep.toArgb(), VetCanvasDeep.toArgb()),
         )
         setContent {
             val baseContext = LocalContext.current
@@ -416,11 +433,13 @@ fun VetLinkApp(
         }
     }
 
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     CompositionLocalProvider(
         LocalOpenPrivacyPolicy provides { currentScreen = VetLinkScreen.PRIVACY_POLICY },
     ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = VetCanvas,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             VetLinkBottomNavBar(
@@ -445,197 +464,256 @@ fun VetLinkApp(
                 onAccountClick = { currentScreen = VetLinkScreen.ACCESS },
             )
 
-            when (currentScreen) {
-            VetLinkScreen.HOME -> VetLinkHomeScreen(
-                selectedCategoryId = selectedCategoryId,
-                selectedRegion = selectedRegion,
-                animalScope = animalScope,
-                locationState = locationState,
-                nearbyAlertsEnabled = nearbyAlertsEnabled,
-                notificationStatus = notificationStatus,
-                onSelectCategory = { selectedCategoryId = it },
-                onSelectRegion = { selectedRegion = it },
-                onSelectScope = { animalScope = it },
-                onRequestLocation = requestLocationFlow,
-                onToggleAlerts = toggleAlertsFlow,
-                onSendTestNotification = sendTestNotificationFlow,
-                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
-                onSearchNow = { currentScreen = VetLinkScreen.DIRECTORY },
-                onOpenDirectory = { catId ->
-                    selectedCategoryId = catId
-                    currentScreen = VetLinkScreen.DIRECTORY
-                },
-                onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
-                onBrandClick = { currentScreen = VetLinkScreen.HOME },
+            AnimatedContent(
+                targetState = currentScreen,
                 modifier = Modifier.weight(1f),
-                currentUser = currentUser,
-                isAuthLoading = isAuthLoading,
-                authError = authError,
-                onGoogleSignIn = googleSignInFlow,
-                onGoogleSignOut = googleSignOutFlow,
-                onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
-            )
-
-            VetLinkScreen.DIRECTORY -> VetLinkDirectoryScreen(
-                selectedCategoryId = selectedCategoryId,
-                selectedRegion = selectedRegion,
-                searchQuery = searchQuery,
-                locationState = locationState,
-                nearbyAlertsEnabled = nearbyAlertsEnabled,
-                notificationStatus = notificationStatus,
-                verifiedVets = verifiedVets,
-                scheduleFeedback = scheduleFeedback,
-                isScheduling = isScheduling,
-                onSelectCategory = { selectedCategoryId = it },
-                onSelectRegion = { selectedRegion = it },
-                onSearchQueryChange = { searchQuery = it },
-                onRequestLocation = requestLocationFlow,
-                onToggleAlerts = toggleAlertsFlow,
-                onSendTestNotification = sendTestNotificationFlow,
-                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
-                onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
-                onOpenAccessProvider = {
-                    accessRole = AccountRoleType.PROVIDER
-                    currentScreen = VetLinkScreen.PROVIDER_VERIFICATION
-                },
-                onOpenVetAvailability = { currentScreen = VetLinkScreen.VET_AVAILABILITY },
-                onSelectVet = { vet ->
-                    selectedVetRecord = vet
-                    selectedVetName = vet.displayName
-                    emergencyDistanceKm = null
-                    isVetEnRouteConfirmed = false
-                    currentScreen = VetLinkScreen.ROUTE_TRACKING
-                },
-                onScheduleLater = {
-                    scheduleForLaterFlow(
-                        selectedCategoryId ?: "doctors",
-                        selectedRegion,
-                        "طلب موعد بيطري مجدول لغدٍ الساعة 9:00 صباحًا",
+                transitionSpec = {
+                    val forward = screenTransitionOrder(targetState) >= screenTransitionOrder(initialState)
+                    val directionSign = when {
+                        forward && !isRtl -> 1
+                        forward && isRtl -> -1
+                        !forward && !isRtl -> -1
+                        else -> 1
+                    }
+                    val enterAnim = slideInHorizontally(
+                        animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+                        initialOffsetX = { fullWidth -> (fullWidth * 0.18f * directionSign).toInt() },
+                    ) + fadeIn(
+                        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                    ) + scaleIn(
+                        initialScale = 0.985f,
+                        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
                     )
+                    val exitAnim = slideOutHorizontally(
+                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                        targetOffsetX = { fullWidth -> (-fullWidth * 0.12f * directionSign).toInt() },
+                    ) + fadeOut(
+                        animationSpec = tween(durationMillis = 190, easing = FastOutSlowInEasing),
+                    )
+                    (enterAnim togetherWith exitAnim).using(SizeTransform(clip = false))
                 },
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-                selectedServiceTier = selectedServiceTier,
-                emergencyFeedback = emergencyFeedback,
-                onSelectServiceTier = { tier ->
-                    selectedServiceTier = tier
-                    emergencyFeedback = null
-                },
-                onEmergencyDispatch = emergencyDispatchFlow,
-            )
+                label = "vetlink_screen_transition",
+            ) { screen ->
+                when (screen) {
+                VetLinkScreen.HOME -> VetLinkHomeScreen(
+                    selectedCategoryId = selectedCategoryId,
+                    selectedRegion = selectedRegion,
+                    animalScope = animalScope,
+                    locationState = locationState,
+                    nearbyAlertsEnabled = nearbyAlertsEnabled,
+                    notificationStatus = notificationStatus,
+                    onSelectCategory = { selectedCategoryId = it },
+                    onSelectRegion = { selectedRegion = it },
+                    onSelectScope = { animalScope = it },
+                    onRequestLocation = requestLocationFlow,
+                    onToggleAlerts = toggleAlertsFlow,
+                    onSendTestNotification = sendTestNotificationFlow,
+                    onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
+                    onSearchNow = { currentScreen = VetLinkScreen.DIRECTORY },
+                    onOpenDirectory = { catId ->
+                        selectedCategoryId = catId
+                        currentScreen = VetLinkScreen.DIRECTORY
+                    },
+                    onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
+                    onBrandClick = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    currentUser = currentUser,
+                    isAuthLoading = isAuthLoading,
+                    authError = authError,
+                    onGoogleSignIn = googleSignInFlow,
+                    onGoogleSignOut = googleSignOutFlow,
+                    onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
+                )
 
-            VetLinkScreen.REQUEST -> VetLinkRequestScreen(
-                initialCategoryId = selectedCategoryId,
-                initialRegion = selectedRegion,
-                scheduleFeedback = scheduleFeedback,
-                isScheduling = isScheduling,
-                onScheduleLater = scheduleForLaterFlow,
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-                selectedServiceTier = selectedServiceTier,
-                emergencyFeedback = emergencyFeedback,
-                onSelectServiceTier = { tier ->
-                    selectedServiceTier = tier
-                    emergencyFeedback = null
-                },
-                onEmergencyDispatch = emergencyDispatchFlow,
-            )
-
-            VetLinkScreen.VET_AVAILABILITY -> VetAvailabilityScreen(
-                selectedRegion = selectedRegion,
-                locationState = locationState,
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-            )
-
-            VetLinkScreen.ACCESS -> VetLinkAccessScreen(
-                initialRole = accessRole,
-                onOpenProviderVerification = { currentScreen = VetLinkScreen.PROVIDER_VERIFICATION },
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-                onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
-                currentUser = currentUser,
-                isAuthLoading = isAuthLoading,
-                authError = authError,
-                onGoogleSignIn = googleSignInFlow,
-                onGoogleSignOut = googleSignOutFlow,
-            )
-
-            VetLinkScreen.MY_ANIMALS -> VetLinkAnimalProfileScreen(
-                suggestedVetName = selectedVetName,
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-            )
-
-            VetLinkScreen.PROVIDER_VERIFICATION -> VetLinkProviderVerificationScreen(
-                initialRegion = selectedRegion,
-                onSubmittedForReview = { typeLabel, attachedCount ->
-                    if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
-                        VetLinkNotificationHelper.sendLocalAlertNotification(
-                            context = context,
-                            title = context.getString(R.string.verify_notif_title),
-                            body = context.getString(R.string.verify_notif_body, typeLabel, attachedCount),
-                            notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 1,
-                        )
-                    }
-                },
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-            )
-
-            VetLinkScreen.ROUTE_TRACKING -> VetLinkRouteTrackingScreen(
-                selectedRegion = selectedRegion,
-                locationState = locationState,
-                selectedVetName = selectedVetName,
-                isVetEnRouteConfirmed = isVetEnRouteConfirmed,
-                onConfirmVetEnRoute = { isVetEnRouteConfirmed = true },
-                onResetVetConfirmation = { isVetEnRouteConfirmed = false },
-                onOpenPayments = { currentScreen = VetLinkScreen.PAYMENTS },
-                onStageAlert = { stage, regionLabel, remainingDistText ->
-                    if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
-                        val (title, body, id) = when (stage) {
-                            ArrivalStage.APPROACHING -> Triple(
-                                context.getString(R.string.tracking_notif_approaching_title),
-                                context.getString(R.string.tracking_notif_approaching_body, regionLabel, remainingDistText),
-                                VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 2,
-                            )
-                            ArrivalStage.ARRIVED -> Triple(
-                                context.getString(R.string.tracking_notif_arrived_title),
-                                context.getString(R.string.tracking_notif_arrived_body, regionLabel),
-                                VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 3,
-                            )
-                            ArrivalStage.EN_ROUTE -> return@VetLinkRouteTrackingScreen
+                VetLinkScreen.DIRECTORY -> VetLinkDirectoryScreen(
+                    selectedCategoryId = selectedCategoryId,
+                    selectedRegion = selectedRegion,
+                    searchQuery = searchQuery,
+                    locationState = locationState,
+                    nearbyAlertsEnabled = nearbyAlertsEnabled,
+                    notificationStatus = notificationStatus,
+                    verifiedVets = verifiedVets,
+                    scheduleFeedback = scheduleFeedback,
+                    isScheduling = isScheduling,
+                    onSelectCategory = { selectedCategoryId = it },
+                    onSelectRegion = { selectedRegion = it },
+                    onSearchQueryChange = { searchQuery = it },
+                    onRequestLocation = requestLocationFlow,
+                    onToggleAlerts = toggleAlertsFlow,
+                    onSendTestNotification = sendTestNotificationFlow,
+                    onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
+                    onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
+                    onOpenAccessProvider = {
+                        accessRole = AccountRoleType.PROVIDER
+                        currentScreen = VetLinkScreen.PROVIDER_VERIFICATION
+                    },
+                    onOpenVetAvailability = { currentScreen = VetLinkScreen.VET_AVAILABILITY },
+                    onSelectVet = { vet ->
+                        selectedVetRecord = vet
+                        selectedVetName = vet.displayName
+                        emergencyDistanceKm = null
+                        isVetEnRouteConfirmed = false
+                        currentScreen = if (selectedServiceTier == VetServiceTier.CONSULTATION) {
+                            VetLinkScreen.CONSULTATION_CHAT
+                        } else {
+                            VetLinkScreen.ROUTE_TRACKING
                         }
-                        VetLinkNotificationHelper.sendLocalAlertNotification(
-                            context = context,
-                            title = title,
-                            body = body,
-                            notificationId = id,
+                    },
+                    onScheduleLater = {
+                        scheduleForLaterFlow(
+                            selectedCategoryId ?: "doctors",
+                            selectedRegion,
+                            "طلب موعد بيطري مجدول لغدٍ الساعة 9:00 صباحًا",
                         )
-                    }
-                },
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-                selectedServiceTier = selectedServiceTier,
-                selectedVetRecord = selectedVetRecord,
-                emergencyDistanceKm = emergencyDistanceKm,
-            )
+                    },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    selectedServiceTier = selectedServiceTier,
+                    emergencyFeedback = emergencyFeedback,
+                    onSelectServiceTier = { tier ->
+                        selectedServiceTier = tier
+                        emergencyFeedback = null
+                    },
+                    onEmergencyDispatch = emergencyDispatchFlow,
+                )
 
-            VetLinkScreen.PAYMENTS -> VetLinkPaymentsScreen(
-                isVetEnRouteConfirmed = isVetEnRouteConfirmed,
-                selectedVetName = selectedVetName,
-                onOpenDirectory = { currentScreen = VetLinkScreen.DIRECTORY },
-                onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-                selectedServiceTier = selectedServiceTier,
-                selectedVetRecord = selectedVetRecord,
-            )
+                VetLinkScreen.REQUEST -> VetLinkRequestScreen(
+                    initialCategoryId = selectedCategoryId,
+                    initialRegion = selectedRegion,
+                    scheduleFeedback = scheduleFeedback,
+                    isScheduling = isScheduling,
+                    onScheduleLater = scheduleForLaterFlow,
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    selectedServiceTier = selectedServiceTier,
+                    emergencyFeedback = emergencyFeedback,
+                    onSelectServiceTier = { tier ->
+                        selectedServiceTier = tier
+                        emergencyFeedback = null
+                    },
+                    onEmergencyDispatch = emergencyDispatchFlow,
+                )
 
-            VetLinkScreen.PRIVACY_POLICY -> VetLinkPrivacyPolicyScreen(
-                onBack = { currentScreen = VetLinkScreen.HOME },
-                modifier = Modifier.weight(1f),
-            )
+                VetLinkScreen.VET_AVAILABILITY -> VetAvailabilityScreen(
+                    selectedRegion = selectedRegion,
+                    locationState = locationState,
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                VetLinkScreen.ACCESS -> VetLinkAccessScreen(
+                    initialRole = accessRole,
+                    onOpenProviderVerification = { currentScreen = VetLinkScreen.PROVIDER_VERIFICATION },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
+                    onOpenReceiptsInbox = { currentScreen = VetLinkScreen.RECEIPTS_INBOX },
+                    currentUser = currentUser,
+                    isAuthLoading = isAuthLoading,
+                    authError = authError,
+                    onGoogleSignIn = googleSignInFlow,
+                    onGoogleSignOut = googleSignOutFlow,
+                )
+
+                VetLinkScreen.MY_ANIMALS -> VetLinkAnimalProfileScreen(
+                    suggestedVetName = selectedVetName,
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                VetLinkScreen.PROVIDER_VERIFICATION -> VetLinkProviderVerificationScreen(
+                    initialRegion = selectedRegion,
+                    onSubmittedForReview = { typeLabel, attachedCount ->
+                        if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+                            VetLinkNotificationHelper.sendLocalAlertNotification(
+                                context = context,
+                                title = context.getString(R.string.verify_notif_title),
+                                body = context.getString(R.string.verify_notif_body, typeLabel, attachedCount),
+                                notificationId = VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 1,
+                            )
+                        }
+                    },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    currentUser = currentUser,
+                    onOpenReceiptsInbox = { currentScreen = VetLinkScreen.RECEIPTS_INBOX },
+                )
+
+                VetLinkScreen.ROUTE_TRACKING -> VetLinkRouteTrackingScreen(
+                    selectedRegion = selectedRegion,
+                    locationState = locationState,
+                    selectedVetName = selectedVetName,
+                    isVetEnRouteConfirmed = isVetEnRouteConfirmed,
+                    onConfirmVetEnRoute = { isVetEnRouteConfirmed = true },
+                    onResetVetConfirmation = { isVetEnRouteConfirmed = false },
+                    onOpenPayments = { currentScreen = VetLinkScreen.PAYMENTS },
+                    onStageAlert = { stage, regionLabel, remainingDistText ->
+                        if (nearbyAlertsEnabled && VetLinkNotificationHelper.areNotificationsEnabled(context)) {
+                            val (title, body, id) = when (stage) {
+                                ArrivalStage.APPROACHING -> Triple(
+                                    context.getString(R.string.tracking_notif_approaching_title),
+                                    context.getString(R.string.tracking_notif_approaching_body, regionLabel, remainingDistText),
+                                    VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 2,
+                                )
+                                ArrivalStage.ARRIVED -> Triple(
+                                    context.getString(R.string.tracking_notif_arrived_title),
+                                    context.getString(R.string.tracking_notif_arrived_body, regionLabel),
+                                    VetLinkNotificationHelper.NOTIFICATION_ID_TEST + 3,
+                                )
+                                ArrivalStage.EN_ROUTE -> return@VetLinkRouteTrackingScreen
+                            }
+                            VetLinkNotificationHelper.sendLocalAlertNotification(
+                                context = context,
+                                title = title,
+                                body = body,
+                                notificationId = id,
+                            )
+                        }
+                    },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    selectedServiceTier = selectedServiceTier,
+                    selectedVetRecord = selectedVetRecord,
+                    emergencyDistanceKm = emergencyDistanceKm,
+                )
+
+                VetLinkScreen.PAYMENTS -> VetLinkPaymentsScreen(
+                    isVetEnRouteConfirmed = isVetEnRouteConfirmed,
+                    selectedVetName = selectedVetName,
+                    onOpenDirectory = { currentScreen = VetLinkScreen.DIRECTORY },
+                    onOpenRouteTracking = { currentScreen = VetLinkScreen.ROUTE_TRACKING },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                    selectedServiceTier = selectedServiceTier,
+                    selectedVetRecord = selectedVetRecord,
+                    currentUser = currentUser,
+                    onGoogleSignIn = googleSignInFlow,
+                    onOpenConsultationChat = { currentScreen = VetLinkScreen.CONSULTATION_CHAT },
+                    onOpenReceiptsInbox = { currentScreen = VetLinkScreen.RECEIPTS_INBOX },
+                )
+
+                VetLinkScreen.CONSULTATION_CHAT -> VetLinkConsultationChatScreen(
+                    currentUser = currentUser,
+                    selectedVetName = selectedVetName,
+                    selectedVetRecord = selectedVetRecord,
+                    onGoogleSignIn = googleSignInFlow,
+                    onOpenPayments = { currentScreen = VetLinkScreen.PAYMENTS },
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                VetLinkScreen.RECEIPTS_INBOX -> VetLinkReceiptsInboxScreen(
+                    currentUser = currentUser,
+                    onGoogleSignIn = googleSignInFlow,
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                )
+
+                VetLinkScreen.PRIVACY_POLICY -> VetLinkPrivacyPolicyScreen(
+                    onBack = { currentScreen = VetLinkScreen.HOME },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                }
             }
         }
     }
@@ -652,6 +730,23 @@ fun VetLinkApp(
             authError = authError,
             onGoogleSignIn = googleSignInFlow,
             onGoogleSignOut = googleSignOutFlow,
+            isOnlineConsultation = selectedServiceTier == VetServiceTier.CONSULTATION,
         )
     }
 }
+
+private fun screenTransitionOrder(screen: VetLinkScreen): Int = when (screen) {
+    VetLinkScreen.HOME -> 0
+    VetLinkScreen.DIRECTORY -> 1
+    VetLinkScreen.VET_AVAILABILITY -> 2
+    VetLinkScreen.ROUTE_TRACKING -> 3
+    VetLinkScreen.REQUEST -> 4
+    VetLinkScreen.CONSULTATION_CHAT -> 5
+    VetLinkScreen.PAYMENTS -> 6
+    VetLinkScreen.ACCESS -> 7
+    VetLinkScreen.MY_ANIMALS -> 8
+    VetLinkScreen.PROVIDER_VERIFICATION -> 9
+    VetLinkScreen.RECEIPTS_INBOX -> 10
+    VetLinkScreen.PRIVACY_POLICY -> 11
+}
+

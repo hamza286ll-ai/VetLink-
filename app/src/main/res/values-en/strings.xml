@@ -362,4 +362,77 @@
     <string name="google_auth_default_user">VetLink User</string>
     <string name="google_signed_in_welcome">Welcome, %1$s</string>
     <string name="google_manage_account">Manage Account</string>
+
+    <!-- Online Consultation Chat -->
+    <string name="menu_consultation_chat">Online Consultation (Chat)</string>
+    <string name="menu_receipts_inbox">Receipts &amp; Reviews Inbox</string>
+    <string name="chat_title">Online Message Consultation</string>
+    <string name="chat_remote_badge">Remote chat, no vet visit needed · Declared fee: %1$s</string>
+    <string name="chat_pay_and_attach_cta">Pay &amp; Attach Receipt</string>
+    <string name="chat_sign_in_title">Sign in to start chatting</string>
+    <string name="chat_sign_in_body">Online consultation messages and photos are saved privately inside your Google account.</string>
+    <string name="chat_load_error">Could not load consultation messages right now.</string>
+    <string name="chat_send_error">Could not send message. Check your connection and try again.</string>
+    <string name="chat_empty_title">Start your consultation by message</string>
+    <string name="chat_empty_body">Describe your animal\'s condition or attach a clear photo — no vet travel needed. You can also attach your payment receipt above.</string>
+    <string name="chat_photo_ready">Photo ready to send</string>
+    <string name="chat_attach_photo_cd">Attach photo</string>
+    <string name="chat_input_hint">Write your message...</string>
+    <string name="chat_send_cd">Send message</string>
+
+    <!-- Payment Receipt Upload & AI Check -->
+    <string name="payments_online_chat_banner">Message-based online consultation with %1$s — no vet visit needed</string>
+    <string name="payments_open_chat_cta">Back to Consultation Chat</string>
+    <string name="receipt_section_title">Attach Payment Receipt</string>
+    <string name="receipt_section_subtitle">Expected fee: %1$s — attach your transfer receipt photo for review</string>
+    <string name="receipt_attach_button">Choose Transfer Receipt Photo</string>
+    <string name="receipt_change_button">Change Receipt Photo</string>
+    <string name="receipt_remove">Remove</string>
+    <string name="receipt_ref_label">Transfer / Reference Number (optional)</string>
+    <string name="receipt_note_label">Note for admin (optional)</string>
+    <string name="receipt_ai_verify_cta">Verify Receipt with AI</string>
+    <string name="receipt_image_read_error">Could not read the selected image.</string>
+    <string name="receipt_sign_in_to_send">Sign in with Google to submit receipt</string>
+    <string name="receipt_submit_cta">Submit Receipt for Review</string>
+    <string name="receipt_submitted_toast">Payment receipt submitted for review.</string>
+    <string name="receipt_submitted_banner">Your receipt is saved in the app so the admin can view and review it in the inbox.</string>
+    <string name="receipt_view_inbox_cta">Open Receipts &amp; Reviews Inbox</string>
+    <string name="cd_attached_image_preview">Attached image preview</string>
+
+    <!-- AI Screening Shared -->
+    <string name="ai_check_failed_generic">AI verification failed right now.</string>
+    <string name="ai_check_error_prefix">AI verification could not finish: %1$s</string>
+    <string name="ai_verdict_likely_valid">Preliminary AI check: Likely valid</string>
+    <string name="ai_verdict_needs_review">Preliminary AI check: Needs manual review</string>
+    <string name="ai_verdict_suspicious">Alert: Document mismatch or suspicious</string>
+    <string name="ai_verdict_not_checked">Not checked by AI yet</string>
+    <string name="ai_detected_amount">Detected amount: %1$s</string>
+    <string name="ai_detected_ref">Detected reference: %1$s</string>
+    <string name="ai_issues_prefix">Notes: %1$s</string>
+
+    <!-- Certificate AI Screening -->
+    <string name="verify_ai_card_title">AI Preliminary Certificate Check</string>
+    <string name="verify_ai_card_body">Screen your attached certificate or license image before submitting. Final approval is always done manually by the admin.</string>
+    <string name="verify_ai_check_cta">Verify Certificate with AI</string>
+    <string name="verify_sign_in_cloud_note">Note: Sign in with Google before submitting so your certificate appears in the admin inbox.</string>
+
+    <!-- Receipts & Verifications Inbox -->
+    <string name="inbox_title">Receipts &amp; Reviews Inbox</string>
+    <string name="inbox_admin_badge">Admin mode (%1$s) — viewing all receipts &amp; certificates</string>
+    <string name="inbox_user_subtitle">Your submitted payment receipts and verification requests</string>
+    <string name="inbox_sign_in_title">Sign in to view submissions</string>
+    <string name="inbox_sign_in_body">Customers see only their own items. Signing in as admin (%1$s) shows all submitted receipts and vet certificates.</string>
+    <string name="inbox_tab_receipts">Receipts (%1$d)</string>
+    <string name="inbox_tab_certificates">Certificates (%1$d)</string>
+    <string name="inbox_load_error">Could not load records. Check your connection or permissions.</string>
+    <string name="inbox_receipts_empty">No payment receipts submitted yet.</string>
+    <string name="inbox_certs_empty">No verification certificates submitted yet.</string>
+    <string name="inbox_decision_saved">Status updated successfully.</string>
+    <string name="inbox_approve">Approve</string>
+    <string name="inbox_reject">Reject</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_approved">Approved</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="cd_hero_animals">Illustration of pets and farm animals cared for by VetLink</string>
+    <string name="cd_khartoum_skyline">Aqua-teal Khartoum skyline and Nile bridge banner</string>
 </resources>

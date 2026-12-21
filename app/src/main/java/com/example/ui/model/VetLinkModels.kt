@@ -31,6 +31,8 @@ enum class VetLinkScreen {
     PAYMENTS,
     MY_ANIMALS,
     PRIVACY_POLICY,
+    CONSULTATION_CHAT,
+    RECEIPTS_INBOX,
 }
 
 enum class AnimalScopeFilter {

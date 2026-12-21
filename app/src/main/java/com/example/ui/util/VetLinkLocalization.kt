@@ -286,7 +286,7 @@ fun VetServiceTier.displayTitle(isEnglish: Boolean): String {
 fun VetServiceTier.displaySubtitle(isEnglish: Boolean): String {
     if (!isEnglish) return arabicSubtitle
     return when (this) {
-        VetServiceTier.CONSULTATION -> "Most affordable · Remote call/chat at the same fee"
+        VetServiceTier.CONSULTATION -> "Most affordable · Text consultation, no vet visit needed"
         VetServiceTier.ROUTINE -> "General exams, vaccinations & herd prevention"
         VetServiceTier.EMERGENCY -> "Urgent · Dispatch nearest online verified vet"
     }

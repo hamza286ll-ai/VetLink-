@@ -174,6 +174,85 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "Customer transfer receipt thumbnail, metadata, AI verification result, and admin decision.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "serviceTier": { "type": "string", "enum": ["consultation", "routine", "emergency"] },
+        "vetName": { "type": "string" },
+        "expectedAmountSdg": { "type": "integer" },
+        "providerName": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "transferReference": { "type": "string" },
+        "note": { "type": "string" },
+        "receiptPreviewBase64": { "type": "string" },
+        "aiVerdict": { "type": "string", "enum": ["not_checked", "likely_valid", "needs_review", "suspicious"] },
+        "aiConfidence": { "type": "integer" },
+        "aiSummaryAr": { "type": "string" },
+        "aiSummaryEn": { "type": "string" },
+        "aiDetectedAmountSdg": { "type": ["integer", "null"] },
+        "aiDetectedReference": { "type": "string" },
+        "aiIssues": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "serviceTier", "expectedAmountSdg", "aiVerdict", "status", "createdAt", "updatedAt"]
+    },
+    "VetVerification": {
+      "title": "VetVerification",
+      "description": "Veterinarian or pharmacy credential submission with certificate thumbnail, AI check, and admin decision.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string" },
+        "applicantEmail": { "type": "string" },
+        "providerType": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "licenseNumber": { "type": "string" },
+        "phone": { "type": "string" },
+        "region": { "type": "string" },
+        "notes": { "type": "string" },
+        "documentCount": { "type": "integer" },
+        "documentNames": { "type": "string" },
+        "certificatePreviewBase64": { "type": "string" },
+        "aiVerdict": { "type": "string", "enum": ["not_checked", "likely_valid", "needs_review", "suspicious"] },
+        "aiConfidence": { "type": "integer" },
+        "aiSummaryAr": { "type": "string" },
+        "aiSummaryEn": { "type": "string" },
+        "aiDetectedName": { "type": "string" },
+        "aiDetectedLicense": { "type": "string" },
+        "aiIssues": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantUid", "applicantName", "region", "aiVerdict", "status", "createdAt", "updatedAt"]
+    },
+    "ConsultationMessage": {
+      "title": "ConsultationMessage",
+      "description": "Message-based online consultation chat message.",
+      "type": "object",
+      "properties": {
+        "consultationId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "assignedVetId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["owner", "vet", "admin"] },
+        "text": { "type": "string" },
+        "imagePreviewBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["consultationId", "ownerUid", "senderUid", "senderRole", "createdAt"]
     }
   },
   "firestore": {
@@ -184,6 +263,18 @@
     "/requests/{requestId}": {
       "schema": { "$ref": "#/entities/ServiceRequest" },
       "description": "Veterinary service requests and scheduled-for-later bookings scoped to owner and assigned veterinarian."
+    },
+    "/paymentReceipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/PaymentReceipt" },
+      "description": "Submitted payment transfer receipts with AI screening results and admin approval workflow."
+    },
+    "/vetVerifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/VetVerification" },
+      "description": "Submitted vet/pharmacy credential reviews with AI screening results and admin approval workflow."
+    },
+    "/consultations/{consultationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConsultationMessage" },
+      "description": "Text and photo messages for remote online veterinary consultations."
     }
   }
 }

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -24,11 +25,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.HourglassTop
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.LocalPharmacy
 import androidx.compose.material.icons.outlined.MedicalServices
@@ -39,6 +42,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -56,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +78,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetResponsiveContainer
+import com.example.ui.data.AiCheckUiState
+import com.example.ui.data.CertificateAiCheckResult
+import com.example.ui.data.VetLinkAiVerifier
+import com.example.ui.data.VetLinkImageHelper
+import com.example.ui.data.VetLinkReviewRepository
 import com.example.ui.model.khartoumStateLocalities
 import com.example.ui.theme.VetCanvas
 import com.example.ui.theme.VetCardBorder
@@ -97,6 +107,8 @@ import com.example.ui.util.VetLinkLocationHelper
 import com.example.ui.util.VetLinkTextLocalizer
 import com.example.ui.util.VetLinkVerificationHelper
 import com.example.ui.util.displayLabel
+import com.google.firebase.auth.FirebaseUser
+import kotlinx.coroutines.launch
 
 @Composable
 fun VetLinkProviderVerificationScreen(
@@ -104,10 +116,14 @@ fun VetLinkProviderVerificationScreen(
     onSubmittedForReview: (providerTypeLabel: String, attachedCount: Int) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    currentUser: FirebaseUser? = null,
+    onOpenReceiptsInbox: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val isEnglish = LocalAppLanguage.current.isEnglish
+    val scope = rememberCoroutineScope()
+    val aiVerifier = remember { VetLinkAiVerifier() }
 
     var providerType by remember { mutableStateOf(ProviderVerificationType.VETERINARIAN) }
     var name by remember { mutableStateOf("") }
@@ -124,7 +140,10 @@ fun VetLinkProviderVerificationScreen(
     val slotErrors = remember { mutableStateMapOf<String, Int>() }
     var activePickerSlotId by remember { mutableStateOf<String?>(null) }
 
+    var aiCertState by remember { mutableStateOf<AiCheckUiState<CertificateAiCheckResult>>(AiCheckUiState.Idle) }
+    var isSavingVerification by remember { mutableStateOf(false) }
     var submittedRefCode by remember { mutableStateOf<String?>(null) }
+    var savedToCloud by remember { mutableStateOf(false) }
 
     val handlePickedUri: (android.net.Uri?) -> Unit = { uri ->
         val slotId = activePickerSlotId
@@ -208,6 +227,8 @@ fun VetLinkProviderVerificationScreen(
                         name = name.trim(),
                         region = region,
                         attachedDocs = slots.mapNotNull { attachments[it.id] },
+                        savedToCloud = savedToCloud,
+                        onOpenInbox = onOpenReceiptsInbox,
                         onEdit = { submittedRefCode = null },
                         onGoHome = onBack,
                     )
@@ -474,6 +495,125 @@ fun VetLinkProviderVerificationScreen(
                         }
                     }
 
+                    // AI Preliminary Certificate Verification Card
+                    val firstImageDoc = slots.mapNotNull { attachments[it.id] }
+                        .firstOrNull { it.mimeType.startsWith("image/") }
+                    if (firstImageDoc != null) {
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = VetSurface,
+                            border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.45f)),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.verify_ai_card_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = VetNavy,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                                Text(
+                                    text = stringResource(R.string.verify_ai_card_body),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = VetTextSecondary,
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        aiCertState = AiCheckUiState.Loading
+                                        scope.launch {
+                                            val bmp = VetLinkImageHelper.decodeScaledBitmap(
+                                                context,
+                                                android.net.Uri.parse(firstImageDoc.uriString),
+                                                1280,
+                                            )
+                                            if (bmp == null) {
+                                                aiCertState = AiCheckUiState.Error(context.getString(R.string.verify_error_read))
+                                            } else {
+                                                aiCertState = runCatching {
+                                                    aiVerifier.verifyVetCertificate(
+                                                        bitmap = bmp,
+                                                        providerTypeLabel = providerType.displayLabel(isEnglish),
+                                                        expectedName = name.trim(),
+                                                        expectedLicenseNumber = licenseNumber.trim(),
+                                                    )
+                                                }.fold(
+                                                    onSuccess = { AiCheckUiState.Success(it) },
+                                                    onFailure = { err ->
+                                                        AiCheckUiState.Error(
+                                                            err.localizedMessage ?: context.getString(R.string.ai_check_failed_generic),
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    },
+                                    enabled = aiCertState !is AiCheckUiState.Loading,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .testTag("verify_ai_check_button"),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, VetTeal),
+                                ) {
+                                    if (aiCertState is AiCheckUiState.Loading) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                            color = VetTealDeep,
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Outlined.AutoAwesome,
+                                            contentDescription = null,
+                                            tint = VetTealDeep,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.verify_ai_check_cta),
+                                        color = VetTealDeep,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+
+                                when (val state = aiCertState) {
+                                    is AiCheckUiState.Success -> {
+                                        val res = state.result
+                                        AiVerdictSummaryBox(
+                                            verdict = res.verdict,
+                                            confidence = res.confidence,
+                                            summary = if (isEnglish) res.summaryEnglish.ifBlank { res.summaryArabic }
+                                            else res.summaryArabic.ifBlank { res.summaryEnglish },
+                                            extraLine = listOfNotNull(
+                                                res.detectedName.takeIf { it.isNotBlank() },
+                                                res.detectedLicenseNumber.takeIf { it.isNotBlank() },
+                                            ).joinToString(" · "),
+                                            issues = res.issues.joinToString(" • "),
+                                        )
+                                    }
+                                    is AiCheckUiState.Error -> {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = VetErrorBg,
+                                            border = BorderStroke(1.dp, VetError.copy(alpha = 0.45f)),
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.ai_check_error_prefix, state.message),
+                                                modifier = Modifier.padding(12.dp),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = VetError,
+                                            )
+                                        }
+                                    }
+                                    else -> Unit
+                                }
+                            }
+                        }
+                    }
+
                     // Manual review pledge
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -521,11 +661,53 @@ fun VetLinkProviderVerificationScreen(
                     Button(
                         onClick = {
                             val code = "VL-REV-${(System.currentTimeMillis() % 9000L) + 1000L}"
-                            val attachedCount = slots.count { attachments.containsKey(it.id) }
-                            submittedRefCode = code
-                            onSubmittedForReview(providerType.displayLabel(isEnglish), attachedCount)
+                            val docs = slots.mapNotNull { attachments[it.id] }
+                            val attachedCount = docs.size
+                            if (currentUser == null) {
+                                savedToCloud = false
+                                submittedRefCode = code
+                                onSubmittedForReview(providerType.displayLabel(isEnglish), attachedCount)
+                            } else {
+                                isSavingVerification = true
+                                scope.launch {
+                                    val firstImg = docs.firstOrNull { it.mimeType.startsWith("image/") }
+                                    val thumbBase64 = firstImg?.let {
+                                        VetLinkImageHelper.decodeScaledBitmap(
+                                            context,
+                                            android.net.Uri.parse(it.uriString),
+                                            720,
+                                        )
+                                            ?.let { bmp -> VetLinkImageHelper.encodeThumbnailBase64(bmp) }
+                                    }.orEmpty()
+                                    val aiResult = (aiCertState as? AiCheckUiState.Success)?.result
+                                    val repo = VetLinkReviewRepository(context)
+                                    val res = repo.submitVetVerification(
+                                        providerType = providerType.name.lowercase(),
+                                        applicantName = name.trim(),
+                                        licenseNumber = licenseNumber.trim(),
+                                        phone = phone.trim(),
+                                        region = region,
+                                        notes = notes.trim(),
+                                        documentCount = attachedCount,
+                                        documentNames = docs.map { it.displayName },
+                                        certificatePreviewBase64 = thumbBase64,
+                                        aiResult = aiResult,
+                                    )
+                                    isSavingVerification = false
+                                    savedToCloud = res.isSuccess
+                                    if (res.isFailure) {
+                                        Toast.makeText(
+                                            context,
+                                            res.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.inbox_load_error),
+                                            Toast.LENGTH_LONG,
+                                        ).show()
+                                    }
+                                    submittedRefCode = res.getOrNull()?.take(8)?.uppercase() ?: code
+                                    onSubmittedForReview(providerType.displayLabel(isEnglish), attachedCount)
+                                }
+                            }
                         },
-                        enabled = validation.isValid,
+                        enabled = validation.isValid && !isSavingVerification,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
@@ -536,17 +718,25 @@ fun VetLinkProviderVerificationScreen(
                             contentColor = Color.White,
                         ),
                     ) {
-                        Text(
-                            text = stringResource(R.string.verify_submit_button),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        if (isSavingVerification) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.White,
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(R.string.verify_submit_button),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
 
                     Text(
@@ -774,6 +964,8 @@ private fun VerificationSubmittedCard(
     name: String,
     region: String,
     attachedDocs: List<AttachedDocument>,
+    savedToCloud: Boolean,
+    onOpenInbox: () -> Unit,
     onEdit: () -> Unit,
     onGoHome: () -> Unit,
 ) {
@@ -871,6 +1063,58 @@ private fun VerificationSubmittedCard(
                         }
                     }
                 }
+            }
+
+            if (savedToCloud) {
+                Button(
+                    onClick = onOpenInbox,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("verify_open_inbox_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VetNavy,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(Icons.Outlined.Inbox, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.receipt_view_inbox_cta))
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.verify_sign_in_cloud_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VetTextMuted,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            if (savedToCloud) {
+                Button(
+                    onClick = onOpenInbox,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("verify_open_inbox_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = VetNavy,
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(Icons.Outlined.Inbox, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.receipt_view_inbox_cta))
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.verify_sign_in_cloud_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VetTextMuted,
+                    textAlign = TextAlign.Center,
+                )
             }
 
             Button(

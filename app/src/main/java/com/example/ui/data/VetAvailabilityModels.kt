@@ -50,7 +50,7 @@ enum class VetServiceTier(
     CONSULTATION(
         wireValue = "consultation",
         arabicTitle = "استشارة أونلاين",
-        arabicSubtitle = "الأرخص · عن بُعد (مكالمة/محادثة) بنفس المبلغ",
+        arabicSubtitle = "الأرخص · محادثة برسالة مع الطبيب بدون قدوم",
         minPriceSdg = 2_000,
         maxPriceSdg = 8_000,
         defaultPriceSdg = 5_000,

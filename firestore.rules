@@ -276,5 +276,195 @@ service cloud.firestore {
         allow delete: if isSignedIn() && request.auth.uid == ownerUid && isValidId(checkupId);
       }
     }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == 'hamza286ll@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidPaymentReceipt(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 120 &&
+             data.ownerName is string && data.ownerName.size() <= 80 &&
+             data.serviceTier in ['consultation', 'routine', 'emergency'] &&
+             data.vetName is string && data.vetName.size() <= 80 &&
+             data.expectedAmountSdg is int && data.expectedAmountSdg >= 0 && data.expectedAmountSdg <= 500000 &&
+             data.providerName is string && data.providerName.size() <= 80 &&
+             data.accountNumber is string && data.accountNumber.size() <= 40 &&
+             data.transferReference is string && data.transferReference.size() <= 80 &&
+             data.note is string && data.note.size() <= 400 &&
+             data.receiptPreviewBase64 is string && data.receiptPreviewBase64.size() <= 250000 &&
+             data.aiVerdict in ['not_checked', 'likely_valid', 'needs_review', 'suspicious'] &&
+             data.aiConfidence is int && data.aiConfidence >= 0 && data.aiConfidence <= 100 &&
+             data.aiSummaryAr is string && data.aiSummaryAr.size() <= 500 &&
+             data.aiSummaryEn is string && data.aiSummaryEn.size() <= 500 &&
+             (data.aiDetectedAmountSdg == null || (data.aiDetectedAmountSdg is int && data.aiDetectedAmountSdg >= 0 && data.aiDetectedAmountSdg <= 500000)) &&
+             data.aiDetectedReference is string && data.aiDetectedReference.size() <= 80 &&
+             data.aiIssues is string && data.aiIssues.size() <= 500 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             data.adminNote is string && data.adminNote.size() <= 300 &&
+             data.reviewedByEmail is string && data.reviewedByEmail.size() <= 120 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Customer payment receipts & AI screening results
+    match /paymentReceipts/{receiptId} {
+      allow get: if isSignedIn() && isValidId(receiptId) && (
+        existing().ownerUid == request.auth.uid || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.ownerUid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(receiptId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().reviewedByEmail == '' &&
+        incoming().keys().hasAll([
+          'ownerUid', 'ownerEmail', 'ownerName', 'serviceTier', 'vetName',
+          'expectedAmountSdg', 'providerName', 'accountNumber', 'transferReference',
+          'note', 'receiptPreviewBase64', 'aiVerdict', 'aiConfidence',
+          'aiSummaryAr', 'aiSummaryEn', 'aiDetectedAmountSdg', 'aiDetectedReference',
+          'aiIssues', 'status', 'adminNote', 'reviewedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerUid', 'ownerEmail', 'ownerName', 'serviceTier', 'vetName',
+          'expectedAmountSdg', 'providerName', 'accountNumber', 'transferReference',
+          'note', 'receiptPreviewBase64', 'aiVerdict', 'aiConfidence',
+          'aiSummaryAr', 'aiSummaryEn', 'aiDetectedAmountSdg', 'aiDetectedReference',
+          'aiIssues', 'status', 'adminNote', 'reviewedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPaymentReceipt(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(receiptId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'reviewedByEmail', 'updatedAt'
+        ]) &&
+        isValidPaymentReceipt(incoming());
+
+      allow delete: if isAdmin() && isValidId(receiptId);
+    }
+
+    function isValidVetVerification(data) {
+      return data.applicantUid is string && data.applicantUid.size() >= 1 && data.applicantUid.size() <= 128 &&
+             data.applicantEmail is string && data.applicantEmail.size() <= 120 &&
+             data.providerType is string && data.providerType.size() <= 40 &&
+             data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 100 &&
+             data.licenseNumber is string && data.licenseNumber.size() <= 80 &&
+             data.phone is string && data.phone.size() <= 40 &&
+             data.region is string && data.region.size() >= 2 && data.region.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 400 &&
+             data.documentCount is int && data.documentCount >= 0 && data.documentCount <= 20 &&
+             data.documentNames is string && data.documentNames.size() <= 400 &&
+             data.certificatePreviewBase64 is string && data.certificatePreviewBase64.size() <= 250000 &&
+             data.aiVerdict in ['not_checked', 'likely_valid', 'needs_review', 'suspicious'] &&
+             data.aiConfidence is int && data.aiConfidence >= 0 && data.aiConfidence <= 100 &&
+             data.aiSummaryAr is string && data.aiSummaryAr.size() <= 500 &&
+             data.aiSummaryEn is string && data.aiSummaryEn.size() <= 500 &&
+             data.aiDetectedName is string && data.aiDetectedName.size() <= 100 &&
+             data.aiDetectedLicense is string && data.aiDetectedLicense.size() <= 80 &&
+             data.aiIssues is string && data.aiIssues.size() <= 500 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             data.adminNote is string && data.adminNote.size() <= 300 &&
+             data.reviewedByEmail is string && data.reviewedByEmail.size() <= 120 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Provider credential verification submissions & AI screening results
+    match /vetVerifications/{verificationId} {
+      allow get: if isSignedIn() && isValidId(verificationId) && (
+        existing().applicantUid == request.auth.uid || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.applicantUid == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(verificationId) &&
+        incoming().applicantUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().reviewedByEmail == '' &&
+        incoming().keys().hasAll([
+          'applicantUid', 'applicantEmail', 'providerType', 'applicantName',
+          'licenseNumber', 'phone', 'region', 'notes', 'documentCount',
+          'documentNames', 'certificatePreviewBase64', 'aiVerdict', 'aiConfidence',
+          'aiSummaryAr', 'aiSummaryEn', 'aiDetectedName', 'aiDetectedLicense',
+          'aiIssues', 'status', 'adminNote', 'reviewedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'applicantUid', 'applicantEmail', 'providerType', 'applicantName',
+          'licenseNumber', 'phone', 'region', 'notes', 'documentCount',
+          'documentNames', 'certificatePreviewBase64', 'aiVerdict', 'aiConfidence',
+          'aiSummaryAr', 'aiSummaryEn', 'aiDetectedName', 'aiDetectedLicense',
+          'aiIssues', 'status', 'adminNote', 'reviewedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidVetVerification(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(verificationId) &&
+        incoming().applicantUid == existing().applicantUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'reviewedByEmail', 'updatedAt'
+        ]) &&
+        isValidVetVerification(incoming());
+
+      allow delete: if isAdmin() && isValidId(verificationId);
+    }
+
+    function isValidConsultationMessage(data, consultationId) {
+      return data.consultationId == consultationId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.assignedVetId is string && data.assignedVetId.size() <= 128 &&
+             data.senderUid == request.auth.uid &&
+             data.senderName is string && data.senderName.size() <= 80 &&
+             data.senderRole in ['owner', 'vet', 'admin'] &&
+             data.text is string && data.text.size() <= 1000 &&
+             data.imagePreviewBase64 is string && data.imagePreviewBase64.size() <= 250000 &&
+             (data.text.size() > 0 || data.imagePreviewBase64.size() > 0) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // Message-based online consultation chats
+    match /consultations/{consultationId}/messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(consultationId) && isValidId(messageId) && (
+        existing().ownerUid == request.auth.uid ||
+        existing().assignedVetId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow list: if isSignedIn() && isValidId(consultationId) && (
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.assignedVetId == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(consultationId) &&
+        isValidId(messageId) &&
+        (incoming().ownerUid == request.auth.uid || incoming().assignedVetId == request.auth.uid || isAdmin()) &&
+        incoming().keys().hasAll([
+          'consultationId', 'ownerUid', 'assignedVetId', 'senderUid',
+          'senderName', 'senderRole', 'text', 'imagePreviewBase64', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'consultationId', 'ownerUid', 'assignedVetId', 'senderUid',
+          'senderName', 'senderRole', 'text', 'imagePreviewBase64', 'createdAt'
+        ]) &&
+        isValidConsultationMessage(incoming(), consultationId);
+
+      allow update, delete: if false;
+    }
   }
 }

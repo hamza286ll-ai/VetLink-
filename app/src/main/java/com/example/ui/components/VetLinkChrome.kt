@@ -1,19 +1,26 @@
 package com.example.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,8 +40,10 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.Map
@@ -45,42 +54,49 @@ import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.minimumInteractiveComponentSize
-import com.google.firebase.auth.FirebaseUser
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -89,19 +105,70 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.model.VetLinkScreen
+import com.example.ui.theme.VetAquaGlow
+import com.example.ui.theme.VetCanvas
+import com.example.ui.theme.VetCanvasDeep
 import com.example.ui.theme.VetCardBorder
 import com.example.ui.theme.VetDivider
+import com.example.ui.theme.VetMintBorder
 import com.example.ui.theme.VetMintSoft
 import com.example.ui.theme.VetNavy
+import com.example.ui.theme.VetNavySoft
+import com.example.ui.theme.VetShadowTint
 import com.example.ui.theme.VetSurface
+import com.example.ui.theme.VetSurfaceFrosted
 import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealBright
+import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTealIconBg
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
 import com.example.ui.util.AppLanguage
 import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocalOpenPrivacyPolicy
+import com.google.firebase.auth.FirebaseUser
+
+/**
+ * Draws a subtle decorative veterinary paw print watermark for oceanic aqua banners and waves.
+ */
+fun DrawScope.drawVetPawWatermark(
+    center: Offset,
+    radius: Float,
+    rotationDeg: Float,
+    color: Color,
+    outlined: Boolean = false,
+) {
+    val strokeStyle = if (outlined) Stroke(width = radius * 0.14f, cap = StrokeCap.Round, join = StrokeJoin.Round) else null
+    rotate(degrees = rotationDeg, pivot = center) {
+        // Main pad
+        val padSize = Size(radius * 1.18f, radius * 0.96f)
+        val padTopLeft = Offset(center.x - padSize.width / 2f, center.y - padSize.height * 0.10f)
+        if (strokeStyle != null) {
+            drawOval(color = color, topLeft = padTopLeft, size = padSize, style = strokeStyle)
+        } else {
+            drawOval(color = color, topLeft = padTopLeft, size = padSize)
+        }
+
+        // Four toes
+        val toes = listOf(
+            Triple(-0.66f, -0.44f, 0.25f),
+            Triple(-0.24f, -0.78f, 0.28f),
+            Triple(0.24f, -0.78f, 0.28f),
+            Triple(0.66f, -0.44f, 0.25f),
+        )
+        toes.forEach { (dx, dy, rFactor) ->
+            val toeCenter = Offset(center.x + radius * dx, center.y + radius * dy)
+            val toeW = radius * rFactor * 1.72f
+            val toeH = radius * rFactor * 2.18f
+            val toeTopLeft = Offset(toeCenter.x - toeW / 2f, toeCenter.y - toeH / 2f)
+            if (strokeStyle != null) {
+                drawOval(color = color, topLeft = toeTopLeft, size = Size(toeW, toeH), style = strokeStyle)
+            } else {
+                drawOval(color = color, topLeft = toeTopLeft, size = Size(toeW, toeH))
+            }
+        }
+    }
+}
 
 /**
  * Centers content comfortably with max readable width on tablets/foldables and
@@ -119,7 +186,7 @@ fun VetResponsiveContainer(
         val isCompact = maxWidth < 360.dp
         val horizontalPadding = when {
             maxWidth < 360.dp -> 14.dp
-            maxWidth < 600.dp -> 20.dp
+            maxWidth < 600.dp -> 18.dp
             else -> 28.dp
         }
         Box(
@@ -146,74 +213,165 @@ fun VetLinkBottomNavBar(
     currentScreen: VetLinkScreen,
     onNavigate: (VetLinkScreen) -> Unit,
 ) {
-    val items = listOf(
-        BottomNavItemSpec(
-            screen = VetLinkScreen.HOME,
-            labelRes = R.string.bottom_nav_home,
-            icon = Icons.Outlined.Home,
-            selectedIcon = Icons.Filled.Home,
-            tag = "bottom_nav_home",
-        ),
-        BottomNavItemSpec(
-            screen = VetLinkScreen.DIRECTORY,
-            labelRes = R.string.bottom_nav_directory,
-            icon = Icons.Outlined.Search,
-            selectedIcon = Icons.Filled.Search,
-            tag = "bottom_nav_directory",
-        ),
-        BottomNavItemSpec(
-            screen = VetLinkScreen.VET_AVAILABILITY,
-            labelRes = R.string.bottom_nav_availability,
-            icon = Icons.Outlined.PowerSettingsNew,
-            selectedIcon = Icons.Filled.PowerSettingsNew,
-            tag = "bottom_nav_availability",
-        ),
-        BottomNavItemSpec(
-            screen = VetLinkScreen.ROUTE_TRACKING,
-            labelRes = R.string.bottom_nav_tracking,
-            icon = Icons.Outlined.Map,
-            selectedIcon = Icons.Filled.Map,
-            tag = "bottom_nav_tracking",
-        ),
-    )
+    val items = remember {
+        listOf(
+            BottomNavItemSpec(
+                screen = VetLinkScreen.HOME,
+                labelRes = R.string.bottom_nav_home,
+                icon = Icons.Outlined.Home,
+                selectedIcon = Icons.Filled.Home,
+                tag = "bottom_nav_home",
+            ),
+            BottomNavItemSpec(
+                screen = VetLinkScreen.DIRECTORY,
+                labelRes = R.string.bottom_nav_directory,
+                icon = Icons.Outlined.Search,
+                selectedIcon = Icons.Filled.Search,
+                tag = "bottom_nav_directory",
+            ),
+            BottomNavItemSpec(
+                screen = VetLinkScreen.VET_AVAILABILITY,
+                labelRes = R.string.bottom_nav_availability,
+                icon = Icons.Outlined.PowerSettingsNew,
+                selectedIcon = Icons.Filled.PowerSettingsNew,
+                tag = "bottom_nav_availability",
+            ),
+            BottomNavItemSpec(
+                screen = VetLinkScreen.ROUTE_TRACKING,
+                labelRes = R.string.bottom_nav_tracking,
+                icon = Icons.Outlined.Map,
+                selectedIcon = Icons.Filled.Map,
+                tag = "bottom_nav_tracking",
+            ),
+        )
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = VetDivider, thickness = 1.dp)
-        NavigationBar(
-            containerColor = VetSurface,
-            tonalElevation = 0.dp,
-            windowInsets = WindowInsets.navigationBars,
+    val pillShape = RoundedCornerShape(30.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(VetCanvas, VetCanvasDeep.copy(alpha = 0.88f)),
+                ),
+            )
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 560.dp)
+                .shadow(
+                    elevation = 14.dp,
+                    shape = pillShape,
+                    ambientColor = VetShadowTint.copy(alpha = 0.30f),
+                    spotColor = VetShadowTint.copy(alpha = 0.24f),
+                ),
+            shape = pillShape,
+            color = VetSurface.copy(alpha = 0.98f),
+            border = BorderStroke(1.dp, Color.White),
         ) {
-            items.forEach { item ->
-                val selected = currentScreen == item.screen
-                NavigationBarItem(
-                    selected = selected,
-                    onClick = { onNavigate(item.screen) },
-                    modifier = Modifier.testTag(item.tag),
-                    icon = {
-                        Icon(
-                            imageVector = if (selected) item.selectedIcon else item.icon,
-                            contentDescription = stringResource(item.labelRes),
-                            modifier = Modifier.size(22.dp),
-                        )
-                    },
-                    label = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.forEachIndexed { index, item ->
+                    val isSelected = currentScreen == item.screen
+                    val label = stringResource(item.labelRes)
+                    val pillColor by animateColorAsState(
+                        targetValue = if (isSelected) VetAquaGlow else Color.Transparent,
+                        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                        label = "nav_pill_color",
+                    )
+                    val iconColor by animateColorAsState(
+                        targetValue = if (isSelected) VetTeal else VetNavy.copy(alpha = 0.78f),
+                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                        label = "nav_icon_color",
+                    )
+                    val labelColor by animateColorAsState(
+                        targetValue = if (isSelected) VetTealDeep else VetNavy.copy(alpha = 0.82f),
+                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                        label = "nav_label_color",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.08f else 1.0f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                        label = "nav_icon_scale",
+                    )
+                    val pillWidth by animateDpAsState(
+                        targetValue = if (isSelected) 62.dp else 44.dp,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                        label = "nav_pill_width",
+                    )
+
+                    val interactionSource = remember { MutableInteractionSource() }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = ripple(bounded = true, color = VetTeal.copy(alpha = 0.22f)),
+                                role = Role.Tab,
+                                onClick = { onNavigate(item.screen) },
+                            )
+                            .semantics {
+                                selected = isSelected
+                                contentDescription = label
+                            }
+                            .testTag(item.tag)
+                            .padding(vertical = 4.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(pillWidth)
+                                .height(32.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(pillColor),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                contentDescription = null,
+                                tint = iconColor,
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .scale(iconScale),
+                            )
+                        }
                         Text(
-                            text = stringResource(item.labelRes),
+                            text = label,
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = labelColor,
+                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            fontSize = 11.sp,
                         )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = VetTeal,
-                        selectedTextColor = VetNavy,
-                        indicatorColor = VetMintSoft,
-                        unselectedIconColor = VetTextSecondary,
-                        unselectedTextColor = VetTextSecondary,
-                    ),
-                )
+                    }
+
+                    if (index < items.lastIndex) {
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(34.dp)
+                                .background(VetDivider),
+                        )
+                    }
+                }
             }
         }
     }
@@ -231,8 +389,12 @@ fun VetLinkVLogoMark(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.30f))
-            .background(VetTealIconBg)
+            .clip(RoundedCornerShape(size * 0.32f))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(VetTealBright.copy(alpha = 0.90f), VetTealIconBg, VetTealDeep),
+                ),
+            )
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
@@ -240,7 +402,6 @@ fun VetLinkVLogoMark(
             val w = this.size.width
             val h = this.size.height
 
-            // Bold stylized letter V
             val vPath = Path().apply {
                 moveTo(w * 0.14f, h * 0.18f)
                 lineTo(w * 0.50f, h * 0.84f)
@@ -256,7 +417,6 @@ fun VetLinkVLogoMark(
                 ),
             )
 
-            // Subtle veterinary heartbeat pulse accent cutting across the right arm
             val pulsePath = Path().apply {
                 moveTo(w * 0.34f, h * 0.58f)
                 lineTo(w * 0.45f, h * 0.58f)
@@ -291,9 +451,9 @@ fun VetLinkVLogoMark(
 @Composable
 fun VetLinkBrandLockup(
     logoSize: Dp = 44.dp,
+    compactText: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
-    // Keep Latin wordmark "VetLink" LTR beside the V emblem, matching the original header & footer
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = if (onClick != null) {
@@ -305,7 +465,7 @@ fun VetLinkBrandLockup(
                 Modifier
             },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compactText) 7.dp else 10.dp),
         ) {
             VetLinkVLogoMark(size = logoSize)
             Text(
@@ -317,8 +477,13 @@ fun VetLinkBrandLockup(
                         append("Link")
                     }
                 },
-                fontSize = if (logoSize >= 44.dp) 22.sp else 20.sp,
+                fontSize = when {
+                    compactText -> 18.sp
+                    logoSize >= 44.dp -> 22.sp
+                    else -> 20.sp
+                },
                 letterSpacing = (-0.5).sp,
+                maxLines = 1,
             )
         }
     }
@@ -335,17 +500,42 @@ fun VetLinkTopChrome(
     currentUser: FirebaseUser? = null,
     onAccountClick: () -> Unit = {},
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // Dark navy Khartoum & Omdurman top strip (matching Screenshot 1)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(VetCanvas),
+    ) {
+        // Oceanic deep navy-teal rounded top strip with subtle paw watermarks
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(VetNavy)
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 9.dp),
+                .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(VetNavy, VetNavySoft, VetNavy),
+                    ),
+                ),
             contentAlignment = Alignment.Center,
         ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val pawColor = Color(0xFF147685).copy(alpha = 0.28f)
+                drawVetPawWatermark(
+                    center = Offset(size.width * 0.06f, size.height * 0.72f),
+                    radius = 18.dp.toPx(),
+                    rotationDeg = -22f,
+                    color = pawColor,
+                )
+                drawVetPawWatermark(
+                    center = Offset(size.width * 0.94f, size.height * 0.68f),
+                    radius = 20.dp.toPx(),
+                    rotationDeg = 20f,
+                    color = pawColor,
+                )
+            }
             Row(
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -358,31 +548,45 @@ fun VetLinkTopChrome(
                 Text(
                     text = stringResource(R.string.topline_banner),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.94f),
-                    fontWeight = FontWeight.Medium,
+                    color = Color.White.copy(alpha = 0.96f),
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
 
-        // White sticky app bar
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = VetSurface,
-            shadowElevation = 0.dp,
+        // Floating rounded-pill white app bar over oceanic aqua canvas
+        val barShape = RoundedCornerShape(30.dp)
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            Column {
+            val isCompact = maxWidth < 360.dp
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = barShape,
+                        ambientColor = VetShadowTint.copy(alpha = 0.26f),
+                        spotColor = VetShadowTint.copy(alpha = 0.20f),
+                    ),
+                shape = barShape,
+                color = VetSurface.copy(alpha = 0.98f),
+                border = BorderStroke(1.dp, Color.White),
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = if (isCompact) 6.dp else 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (isCompact) 2.dp else 6.dp),
                     ) {
                         if (showBack) {
                             IconButton(
@@ -396,12 +600,16 @@ fun VetLinkTopChrome(
                                 )
                             }
                         }
-                        VetLinkBrandLockup(logoSize = 42.dp, onClick = onBrandClick)
+                        VetLinkBrandLockup(
+                            logoSize = if (isCompact || showBack) 36.dp else 40.dp,
+                            compactText = isCompact || showBack,
+                            onClick = onBrandClick,
+                        )
                     }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(if (isCompact) 0.dp else 2.dp),
                     ) {
                         // Interactive AR / EN language toggle pill
                         Surface(
@@ -412,12 +620,12 @@ fun VetLinkTopChrome(
                                 .testTag("language_toggle_button"),
                             shape = RoundedCornerShape(50),
                             color = VetMintSoft,
-                            border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.45f)),
+                            border = BorderStroke(1.dp, VetMintBorder),
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = if (isCompact) 9.dp else 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Language,
@@ -433,6 +641,7 @@ fun VetLinkTopChrome(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = VetNavy,
                                     fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
                                 )
                             }
                         }
@@ -472,7 +681,6 @@ fun VetLinkTopChrome(
                         }
                     }
                 }
-                HorizontalDivider(color = VetDivider, thickness = 1.dp)
             }
         }
     }
@@ -490,13 +698,14 @@ fun VetLinkNavigationSheet(
     authError: String? = null,
     onGoogleSignIn: () -> Unit = {},
     onGoogleSignOut: () -> Unit = {},
+    isOnlineConsultation: Boolean = false,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VetSurface,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = VetSurfaceFrosted,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
     ) {
         Column(
             modifier = Modifier
@@ -613,6 +822,26 @@ fun VetLinkNavigationSheet(
                 },
             )
             NavSheetItem(
+                label = stringResource(R.string.menu_consultation_chat),
+                icon = Icons.Outlined.ChatBubbleOutline,
+                selected = currentScreen == VetLinkScreen.CONSULTATION_CHAT,
+                tag = "nav_consultation_chat",
+                onClick = {
+                    onNavigate(VetLinkScreen.CONSULTATION_CHAT)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
+                label = stringResource(R.string.menu_receipts_inbox),
+                icon = Icons.Outlined.Inbox,
+                selected = currentScreen == VetLinkScreen.RECEIPTS_INBOX,
+                tag = "nav_receipts_inbox",
+                onClick = {
+                    onNavigate(VetLinkScreen.RECEIPTS_INBOX)
+                    onDismiss()
+                },
+            )
+            NavSheetItem(
                 label = stringResource(R.string.menu_route_tracking),
                 icon = Icons.Outlined.Map,
                 selected = currentScreen == VetLinkScreen.ROUTE_TRACKING,
@@ -622,7 +851,7 @@ fun VetLinkNavigationSheet(
                     onDismiss()
                 },
             )
-            if (isVetEnRouteConfirmed) {
+            if (isVetEnRouteConfirmed || isOnlineConsultation) {
                 NavSheetItem(
                     label = stringResource(R.string.menu_payments),
                     icon = Icons.Outlined.AccountBalanceWallet,
@@ -657,25 +886,40 @@ private fun NavSheetItem(
     tag: String,
     onClick: () -> Unit,
 ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) VetAquaGlow else Color.Transparent,
+        animationSpec = tween(220),
+        label = "sheet_item_bg",
+    )
     Surface(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 50.dp)
             .testTag(tag),
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) VetMintSoft else Color.Transparent,
+        shape = RoundedCornerShape(50),
+        color = bgColor,
+        border = if (selected) BorderStroke(1.dp, VetMintBorder) else null,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (selected) VetTeal else VetTextSecondary,
-                modifier = Modifier.size(22.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) Color.White.copy(alpha = 0.72f) else VetMintSoft.copy(alpha = 0.55f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (selected) VetTeal else VetTextSecondary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleMedium,
@@ -692,9 +936,14 @@ fun VetLinkFooter(
     onPrivacyClick: (() -> Unit)? = null,
 ) {
     val openPrivacy = onPrivacyClick ?: LocalOpenPrivacyPolicy.current
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = VetSurface,
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(VetSurfaceFrosted, VetCanvas),
+                ),
+            ),
     ) {
         VetResponsiveContainer(
             modifier = Modifier.padding(vertical = 28.dp),
@@ -749,7 +998,7 @@ fun VetLinkFooter(
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(50))
                             .clickable(onClick = openPrivacy)
                             .padding(horizontal = 14.dp, vertical = 10.dp)
                             .testTag("footer_privacy_policy_link"),

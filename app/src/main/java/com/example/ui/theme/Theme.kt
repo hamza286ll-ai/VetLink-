@@ -13,14 +13,14 @@ import androidx.compose.ui.unit.dp
 private val VetLinkColorScheme = lightColorScheme(
     primary = VetTeal,
     onPrimary = VetSurface,
-    primaryContainer = VetMintSoft,
+    primaryContainer = VetAquaGlow,
     onPrimaryContainer = VetNavy,
     secondary = VetNavy,
     onSecondary = VetSurface,
-    secondaryContainer = VetBlueTint,
+    secondaryContainer = VetMintSoft,
     onSecondaryContainer = VetNavy,
-    tertiary = VetPeachAccent,
-    onTertiary = VetSurface,
+    tertiary = VetTealBright,
+    onTertiary = VetNavy,
     background = VetCanvas,
     onBackground = VetTextPrimary,
     surface = VetSurface,
@@ -35,10 +35,10 @@ private val VetLinkColorScheme = lightColorScheme(
 )
 
 private val VetLinkShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 @Composable

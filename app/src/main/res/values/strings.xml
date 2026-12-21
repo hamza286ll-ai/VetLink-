@@ -362,5 +362,78 @@
     <string name="google_auth_default_user">مستخدم VetLink</string>
     <string name="google_signed_in_welcome">مرحبًا، %1$s</string>
     <string name="google_manage_account">إدارة الحساب</string>
+
+    <!-- Online Consultation Chat -->
+    <string name="menu_consultation_chat">استشارة أونلاين (رسائل)</string>
+    <string name="menu_receipts_inbox">صندوق الإشعارات والمراجعة</string>
+    <string name="chat_title">استشارة أونلاين برسالة</string>
+    <string name="chat_remote_badge">محادثة عن بُعد بدون قدوم الطبيب · الرسوم المعلنة: %1$s</string>
+    <string name="chat_pay_and_attach_cta">الدفع وإرفاق إشعار التحويل</string>
+    <string name="chat_sign_in_title">سجّل الدخول لبدء المحادثة</string>
+    <string name="chat_sign_in_body">تتم حفظ رسائل وصور الاستشارة الأونلاين بشكل خاص وآمن داخل حسابك في Google.</string>
+    <string name="chat_load_error">تعذّر تحميل رسائل الاستشارة حاليًا.</string>
+    <string name="chat_send_error">تعذّر إرسال الرسالة. تأكد من الاتصال وحاول مجددًا.</string>
+    <string name="chat_empty_title">ابدأ الاستشارة برسالة</string>
+    <string name="chat_empty_body">اكتب حالة الحيوان أو أرفق صورة واضحة، ولا حاجة لقدوم الطبيب. يمكنك أيضًا إرفاق إشعار الدفع من الزر بالأعلى.</string>
+    <string name="chat_photo_ready">صورة جاهزة للإرسال</string>
+    <string name="chat_attach_photo_cd">إرفاق صورة</string>
+    <string name="chat_input_hint">اكتب رسالتك هنا...</string>
+    <string name="chat_send_cd">إرسال الرسالة</string>
+
+    <!-- Payment Receipt Upload & AI Check -->
+    <string name="payments_online_chat_banner">استشارة أونلاين برسالة مع %1$s — لا حاجة لقدوم الطبيب</string>
+    <string name="payments_open_chat_cta">العودة إلى محادثة الاستشارة</string>
+    <string name="receipt_section_title">إرفاق إشعار الدفع</string>
+    <string name="receipt_section_subtitle">المبلغ المتوقع: %1$s — أرفق صورة الإشعار بعد التحويل لمراجعتها</string>
+    <string name="receipt_attach_button">اختيار صورة إشعار التحويل</string>
+    <string name="receipt_change_button">تغيير صورة الإشعار</string>
+    <string name="receipt_remove">إزالة</string>
+    <string name="receipt_ref_label">رقم العملية / المرجع (اختياري)</string>
+    <string name="receipt_note_label">ملاحظة إضافية للإدارة (اختياري)</string>
+    <string name="receipt_ai_verify_cta">تحقق بالذكاء الاصطناعي من الإشعار</string>
+    <string name="receipt_image_read_error">تعذّرت قراءة الصورة المختارة.</string>
+    <string name="receipt_sign_in_to_send">سجّل الدخول بحساب Google لإرسال الإشعار</string>
+    <string name="receipt_submit_cta">إرسال الإشعار للمراجعة</string>
+    <string name="receipt_submitted_toast">تم إرسال إشعار الدفع بنجاح للمراجعة.</string>
+    <string name="receipt_submitted_banner">تم حفظ إشعارك داخل التطبيق ويمكن للإدارة مشاهدته ومراجعته من صندوق الإشعارات.</string>
+    <string name="receipt_view_inbox_cta">عرض صندوق الإشعارات والمراجعة</string>
+    <string name="cd_attached_image_preview">معاينة الصورة المرفقة</string>
+
+    <!-- AI Screening Shared -->
+    <string name="ai_check_failed_generic">فشل الفحص بالذكاء الاصطناعي حاليًا.</string>
+    <string name="ai_check_error_prefix">تعذّر إتمام فحص الذكاء الاصطناعي: %1$s</string>
+    <string name="ai_verdict_likely_valid">نتيجة مبدئية: يبدو سليمًا</string>
+    <string name="ai_verdict_needs_review">نتيجة مبدئية: يحتاج مراجعة يدوية</string>
+    <string name="ai_verdict_suspicious">تنبيه: مستند غير مطابق أو مشكوك فيه</string>
+    <string name="ai_verdict_not_checked">لم يُفحص بالذكاء الاصطناعي بعد</string>
+    <string name="ai_detected_amount">المبلغ الظاهر: %1$s</string>
+    <string name="ai_detected_ref">المرجع الظاهر: %1$s</string>
+    <string name="ai_issues_prefix">ملاحظات: %1$s</string>
+
+    <!-- Certificate AI Screening -->
+    <string name="verify_ai_card_title">فحص مبدئي للشهادة بالذكاء الاصطناعي</string>
+    <string name="verify_ai_card_body">يمكنك فحص صورة الشهادة أو الترخيص مبدئيًا قبل الإرسال. الاعتماد النهائي يتم يدويًا بواسطة الإدارة.</string>
+    <string name="verify_ai_check_cta">تحقق بالذكاء الاصطناعي من الشهادة</string>
+    <string name="verify_sign_in_cloud_note">ملاحظة: لتظهر الشهادة للإدارة داخل التطبيق، يرجى تسجيل الدخول بحساب Google قبل الإرسال.</string>
+
+    <!-- Receipts & Verifications Inbox -->
+    <string name="inbox_title">صندوق الإشعارات والمراجعة</string>
+    <string name="inbox_admin_badge">وضع الإدارة (%1$s) — ترى جميع الإشعارات والشهادات</string>
+    <string name="inbox_user_subtitle">إشعارات الدفع وطلبات التوثيق الخاصة بحسابك</string>
+    <string name="inbox_sign_in_title">سجّل الدخول لعرض الإشعارات</string>
+    <string name="inbox_sign_in_body">يرى كل عميل إشعاراته الخاصة فقط. عند تسجيل الدخول بحساب الإدارة (%1$s) تظهر جميع إشعارات الدفع وشهادات الأطباء.</string>
+    <string name="inbox_tab_receipts">الإشعارات (%1$d)</string>
+    <string name="inbox_tab_certificates">الشهادات (%1$d)</string>
+    <string name="inbox_load_error">تعذّر تحميل البيانات. تحقق من الاتصال أو الصلاحيات.</string>
+    <string name="inbox_receipts_empty">لا توجد إشعارات دفع مرسلة حتى الآن.</string>
+    <string name="inbox_certs_empty">لا توجد شهادات أو طلبات توثيق مرسلة حتى الآن.</string>
+    <string name="inbox_decision_saved">تم تحديث الحالة بنجاح.</string>
+    <string name="inbox_approve">اعتماد</string>
+    <string name="inbox_reject">رفض</string>
+    <string name="status_pending">قيد المراجعة</string>
+    <string name="status_approved">معتمد</string>
+    <string name="status_rejected">مرفوض</string>
+    <string name="cd_hero_animals">رسم توضيحي للحيوانات الأليفة وحيوانات المزرعة مع VetLink</string>
+    <string name="cd_khartoum_skyline">مشهد لأفق ولاية الخرطوم وجسر النيل بالألوان المائية الفيروزية</string>
 </resources>
 

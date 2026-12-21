@@ -989,6 +989,7 @@ fun VetLinkAccessScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenMyAnimals: () -> Unit = {},
+    onOpenReceiptsInbox: () -> Unit = {},
     currentUser: FirebaseUser? = null,
     isAuthLoading: Boolean = false,
     authError: String? = null,
@@ -1158,6 +1159,22 @@ fun VetLinkAccessScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(stringResource(R.string.access_verify_cta))
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenReceiptsInbox,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("access_receipts_inbox_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.55f)),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.receipt_view_inbox_cta),
+                                color = VetNavy,
+                                fontWeight = FontWeight.Bold,
+                            )
                         }
 
                         OutlinedButton(
