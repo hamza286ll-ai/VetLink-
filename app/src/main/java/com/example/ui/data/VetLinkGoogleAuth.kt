@@ -33,15 +33,26 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
 
 @SuppressLint("DiscouragedApi")
 private fun resolveDefaultWebClientId(context: Context): String? {
-    val resId = context.resources.getIdentifier(
-        "default_web_client_id",
-        "string",
-        context.packageName,
-    )
-    if (resId == 0) return null
-    return runCatching { context.getString(resId).trim() }
-        .getOrNull()
-        ?.takeIf { it.isNotEmpty() }
+    val candidateResIds = listOf(
+        runCatching {
+            context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        }.getOrDefault(0),
+        runCatching {
+            val appCtx = context.applicationContext
+            appCtx.resources.getIdentifier("default_web_client_id", "string", appCtx.packageName)
+        }.getOrDefault(0),
+        runCatching {
+            Class.forName("com.example.R\$string").getField("default_web_client_id").getInt(null)
+        }.getOrDefault(0),
+    ).filter { it != 0 }.distinct()
+
+    for (resId in candidateResIds) {
+        val value = runCatching { context.getString(resId).trim() }.getOrNull()
+        if (!value.isNullOrEmpty()) return value
+        val appValue = runCatching { context.applicationContext.getString(resId).trim() }.getOrNull()
+        if (!appValue.isNullOrEmpty()) return appValue
+    }
+    return null
 }
 
 /**
@@ -117,8 +128,8 @@ fun onGoogleSignInClicked(
     }
     val clientId = resolveDefaultWebClientId(context) ?: run {
         onAuthError(
-            if (isEnglish) "Google Sign-In configuration is missing in this build: add app/google-services.json or set the GOOGLE_SERVICES_JSON GitHub secret, then rebuild."
-            else "إعداد Google Sign-In غير مكتمل في هذه النسخة: أضف ملف app/google-services.json في المستودع أو كـ Secret باسم GOOGLE_SERVICES_JSON في GitHub ثم أعد البناء.",
+            if (isEnglish) "Google Sign-In is not configured in this APK build. Add the GOOGLE_SERVICES_JSON secret in GitHub and rebuild."
+            else "تسجيل الدخول بحساب Google غير مهيأ في نسخة الـ APK هذه. أضف ملف app/google-services.json أو سر GOOGLE_SERVICES_JSON في GitHub ثم أعد بناء التطبيق.",
         )
         return
     }

@@ -286,4 +286,20 @@ class ExampleRobolectricTest {
       .performScrollTo()
       .assertExists()
   }
+
+  @Test
+  fun `default_web_client_id resolves in default and localized contexts`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val resIdDefault = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+    val localized = com.example.ui.util.buildLocalizedContext(context, com.example.ui.util.AppLanguage.EN).first
+    val resIdLocalized = localized.resources.getIdentifier("default_web_client_id", "string", localized.packageName)
+    val directId = R.string.default_web_client_id
+    val reflectedId = runCatching {
+      Class.forName("com.example.R\$string").getField("default_web_client_id").getInt(null)
+    }.getOrDefault(0)
+    assertTrue(
+      "resIdDefault=$resIdDefault resIdLocalized=$resIdLocalized directId=$directId reflectedId=$reflectedId pkg=${context.packageName}",
+      resIdDefault != 0 && resIdLocalized != 0 && reflectedId != 0,
+    )
+  }
 }
