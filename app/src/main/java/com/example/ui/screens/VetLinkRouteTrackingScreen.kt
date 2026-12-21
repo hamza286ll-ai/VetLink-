@@ -101,9 +101,12 @@ import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
 import com.example.ui.util.ArrivalStage
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.VetLinkLocationHelper
 import com.example.ui.util.VetLinkRouteHelper
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayTitle
 import kotlinx.coroutines.delay
 
 @Composable
@@ -124,6 +127,7 @@ fun VetLinkRouteTrackingScreen(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
+    val isEnglish = LocalAppLanguage.current.isEnglish
 
     val isOnline = remember(context) { VetLinkRouteHelper.isNetworkConnected(context) }
     var mapStyle by remember(isOnline) {
@@ -146,14 +150,16 @@ fun VetLinkRouteTrackingScreen(
     }
 
     val copyAccountNumber: (PaymentAccount) -> Unit = { account ->
+        val providerLabel = VetLinkTextLocalizer.provider(account.providerName, isEnglish)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(
-            ClipData.newPlainText(account.providerName, account.accountNumber),
+            ClipData.newPlainText(providerLabel, account.accountNumber),
         )
         copiedAccountId = account.id
         Toast.makeText(
             context,
-            "تم نسخ رقم حساب ${account.providerName}",
+            if (isEnglish) "Copied $providerLabel account number"
+            else "تم نسخ رقم حساب ${account.providerName}",
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -172,11 +178,12 @@ fun VetLinkRouteTrackingScreen(
     val snapshot = remember(waypoints, progress) {
         VetLinkRouteHelper.snapshotAt(waypoints, progress)
     }
-    val activeRegionLabel = if (VetLinkLocationHelper.isAllRegions(selectedRegion)) {
+    val rawRegionLabel = if (VetLinkLocationHelper.isAllRegions(selectedRegion)) {
         detectedLocation?.closestCityName ?: "الخرطوم"
     } else {
         selectedRegion
     }
+    val activeRegionLabel = VetLinkTextLocalizer.region(rawRegionLabel, isEnglish)
 
     LaunchedEffect(isPlaying) {
         if (!isPlaying) return@LaunchedEffect
@@ -254,7 +261,7 @@ fun VetLinkRouteTrackingScreen(
                 )
 
                 if (selectedServiceTier.isEmergency && selectedVetRecord != null) {
-                    val distText = VetLinkLocationHelper.formatDistanceKm(emergencyDistanceKm ?: 0.0)
+                    val distText = VetLinkTextLocalizer.distanceKm(emergencyDistanceKm ?: 0.0, isEnglish)
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -583,7 +590,7 @@ fun VetLinkRouteTrackingScreen(
                             )
                             MetricTile(
                                 label = stringResource(R.string.tracking_distance_label),
-                                value = VetLinkLocationHelper.formatDistanceKm(snapshot.remainingDistanceKm),
+                                value = VetLinkTextLocalizer.distanceKm(snapshot.remainingDistanceKm, isEnglish),
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -730,7 +737,8 @@ fun VetLinkRouteTrackingScreen(
                         copiedAccountId = "direct_vet_${vet.id}"
                         Toast.makeText(
                             context,
-                            "تم نسخ رقم حساب ${vet.displayName}",
+                            if (isEnglish) "Copied ${vet.displayName}'s account number"
+                            else "تم نسخ رقم حساب ${vet.displayName}",
                             Toast.LENGTH_SHORT,
                         ).show()
                     },
@@ -818,7 +826,7 @@ fun VetLinkRouteTrackingScreen(
                                     stringResource(R.string.tracking_eta_arrived)
                                 } else {
                                     stringResource(R.string.tracking_eta_minutes, snapshot.etaMinutes) +
-                                        " · " + VetLinkLocationHelper.formatDistanceKm(snapshot.remainingDistanceKm)
+                                        " · " + VetLinkTextLocalizer.distanceKm(snapshot.remainingDistanceKm, isEnglish)
                                 },
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 style = MaterialTheme.typography.labelMedium,
@@ -934,6 +942,7 @@ private fun VetEnRouteConfirmationCard(
     onCopyAccount: (PaymentAccount) -> Unit,
     onCopyDirectVetAccount: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     val vetDisplayName = selectedVetName?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.confirm_vet_default_name)
 
@@ -990,15 +999,15 @@ private fun VetEnRouteConfirmationCard(
                     val tierSummary = if (selectedVetRecord != null) {
                         stringResource(
                             R.string.selected_tier_summary,
-                            selectedServiceTier.arabicTitle,
-                            VetAvailabilityLogic.formatSdg(selectedVetRecord.priceForTier(selectedServiceTier)),
+                            selectedServiceTier.displayTitle(isEnglish),
+                            VetLinkTextLocalizer.sdg(selectedVetRecord.priceForTier(selectedServiceTier), isEnglish),
                         )
                     } else {
                         stringResource(
                             R.string.selected_tier_cap_summary,
-                            selectedServiceTier.arabicTitle,
-                            VetAvailabilityLogic.formatSdg(selectedServiceTier.minPriceSdg),
-                            VetAvailabilityLogic.formatSdg(selectedServiceTier.maxPriceSdg),
+                            selectedServiceTier.displayTitle(isEnglish),
+                            VetLinkTextLocalizer.sdg(selectedServiceTier.minPriceSdg, isEnglish),
+                            VetLinkTextLocalizer.sdg(selectedServiceTier.maxPriceSdg, isEnglish),
                         )
                     }
                     Text(

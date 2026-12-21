@@ -1,10 +1,15 @@
 package com.example
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertNotNull
@@ -196,5 +201,66 @@ class ExampleRobolectricTest {
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("animal_profile_screen").assertExists()
     composeTestRule.onNodeWithTag("animals_google_sign_in_button").assertExists()
+  }
+
+  @Test
+  fun `footer privacy policy link opens article and returns home`() {
+    val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+    composeTestRule.onNode(verticalScroll)
+      .performScrollToNode(hasTestTag("footer_privacy_policy_link"))
+    composeTestRule.onNodeWithTag("footer_privacy_policy_link")
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("privacy_policy_screen").assertExists()
+    composeTestRule.onNode(verticalScroll)
+      .performScrollToNode(hasTestTag("privacy_back_home_button"))
+    composeTestRule.onNodeWithTag("privacy_back_home_button")
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("hero_search_button").assertExists()
+  }
+
+  @Test
+  fun `menu exposes privacy policy screen`() {
+    composeTestRule.onNodeWithTag("header_menu_button").performClick()
+    composeTestRule.onNodeWithTag("nav_privacy_policy")
+      .performScrollTo()
+      .assertExists()
+      .performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("privacy_policy_screen").assertExists()
+  }
+
+  @Test
+  fun `language toggle switches between arabic and english and persists`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+    try {
+      composeTestRule.onNodeWithTag("language_toggle_button").assertExists().performClick()
+      composeTestRule.waitForIdle()
+      assertTrue(
+        "Expected English language persisted",
+        com.example.ui.util.VetLinkLanguagePrefs.load(context) == com.example.ui.util.AppLanguage.EN,
+      )
+      composeTestRule.onNodeWithTag("hero_search_button")
+        .assertTextContains("Search Now")
+      composeTestRule.onNode(verticalScroll)
+        .performScrollToNode(hasTestTag("footer_privacy_policy_link"))
+      composeTestRule.onNodeWithTag("footer_privacy_policy_link")
+        .assertExists()
+        .assertTextContains("Privacy Policy")
+      composeTestRule.onNodeWithTag("language_toggle_button").performClick()
+      composeTestRule.waitForIdle()
+      assertTrue(
+        "Expected Arabic language persisted after toggle back",
+        com.example.ui.util.VetLinkLanguagePrefs.load(context) == com.example.ui.util.AppLanguage.AR,
+      )
+      composeTestRule.onNodeWithTag("footer_privacy_policy_link")
+        .assertTextContains("سياسة الخصوصية")
+    } finally {
+      com.example.ui.util.VetLinkLanguagePrefs.save(context, com.example.ui.util.AppLanguage.AR)
+    }
   }
 }

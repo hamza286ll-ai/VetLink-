@@ -58,6 +58,10 @@ import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displaySubtitle
+import com.example.ui.util.displayTitle
 
 /**
  * Service tier picker ordered from cheapest (Consultation) to mid (Routine & Vaccination)
@@ -71,6 +75,7 @@ fun VetServiceTierSelector(
     onEmergencyDispatch: (() -> Unit)? = null,
     emergencyFeedback: String? = null,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -172,7 +177,7 @@ fun VetServiceTierSelector(
                         ) {
                             Icon(
                                 imageVector = icon,
-                                contentDescription = tier.arabicTitle,
+                                contentDescription = tier.displayTitle(isEnglish),
                                 tint = accentColor,
                                 modifier = Modifier.size(22.dp),
                             )
@@ -187,7 +192,7 @@ fun VetServiceTierSelector(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Text(
-                                    text = tier.arabicTitle,
+                                    text = tier.displayTitle(isEnglish),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = VetNavy,
                                     fontWeight = FontWeight.ExtraBold,
@@ -209,15 +214,15 @@ fun VetServiceTierSelector(
                                 }
                             }
                             Text(
-                                text = tier.arabicSubtitle,
+                                text = tier.displaySubtitle(isEnglish),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VetTextSecondary,
                             )
                             Text(
                                 text = stringResource(
                                     R.string.tier_price_range_label,
-                                    VetAvailabilityLogic.formatSdg(tier.minPriceSdg),
-                                    VetAvailabilityLogic.formatSdg(tier.maxPriceSdg),
+                                    VetLinkTextLocalizer.sdg(tier.minPriceSdg, isEnglish),
+                                    VetLinkTextLocalizer.sdg(tier.maxPriceSdg, isEnglish),
                                 ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = accentColor,

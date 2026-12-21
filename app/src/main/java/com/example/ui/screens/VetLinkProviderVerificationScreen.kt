@@ -91,9 +91,12 @@ import com.example.ui.theme.VetTextSecondary
 import com.example.ui.util.AttachedDocument
 import com.example.ui.util.DocumentSelectionResult
 import com.example.ui.util.DocumentSlotSpec
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.ProviderVerificationType
 import com.example.ui.util.VetLinkLocationHelper
+import com.example.ui.util.VetLinkTextLocalizer
 import com.example.ui.util.VetLinkVerificationHelper
+import com.example.ui.util.displayLabel
 
 @Composable
 fun VetLinkProviderVerificationScreen(
@@ -104,6 +107,7 @@ fun VetLinkProviderVerificationScreen(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
+    val isEnglish = LocalAppLanguage.current.isEnglish
 
     var providerType by remember { mutableStateOf(ProviderVerificationType.VETERINARIAN) }
     var name by remember { mutableStateOf("") }
@@ -368,7 +372,7 @@ fun VetLinkProviderVerificationScreen(
                                                 color = VetTextMuted,
                                             )
                                             Text(
-                                                text = region,
+                                                text = VetLinkTextLocalizer.region(region, isEnglish),
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = VetNavy,
                                             )
@@ -382,7 +386,7 @@ fun VetLinkProviderVerificationScreen(
                                 ) {
                                     khartoumStateLocalities.forEach { item ->
                                         DropdownMenuItem(
-                                            text = { Text(item) },
+                                            text = { Text(VetLinkTextLocalizer.region(item, isEnglish)) },
                                             onClick = {
                                                 region = item
                                                 regionMenuOpen = false
@@ -519,7 +523,7 @@ fun VetLinkProviderVerificationScreen(
                             val code = "VL-REV-${(System.currentTimeMillis() % 9000L) + 1000L}"
                             val attachedCount = slots.count { attachments.containsKey(it.id) }
                             submittedRefCode = code
-                            onSubmittedForReview(providerType.arabicLabel, attachedCount)
+                            onSubmittedForReview(providerType.displayLabel(isEnglish), attachedCount)
                         },
                         enabled = validation.isValid,
                         modifier = Modifier
@@ -569,6 +573,7 @@ private fun DocumentSlotCard(
     onPickPhoto: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = when {
@@ -611,13 +616,13 @@ private fun DocumentSlotCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = slot.title,
+                        text = VetLinkTextLocalizer.documentSlotTitle(slot, isEnglish),
                         style = MaterialTheme.typography.titleSmall,
                         color = VetNavy,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = slot.description,
+                        text = VetLinkTextLocalizer.documentSlotDescription(slot, isEnglish),
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextSecondary,
                     )
@@ -667,7 +672,7 @@ private fun DocumentSlotCard(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = VetLinkVerificationHelper.formatFileSize(attached.sizeBytes),
+                            text = VetLinkTextLocalizer.fileSize(attached.sizeBytes, isEnglish),
                             style = MaterialTheme.typography.labelSmall,
                             color = VetTextSecondary,
                         )
@@ -772,6 +777,7 @@ private fun VerificationSubmittedCard(
     onEdit: () -> Unit,
     onGoHome: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -839,7 +845,7 @@ private fun VerificationSubmittedCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "${providerType.arabicLabel}: $name · $region",
+                        text = "${providerType.displayLabel(isEnglish)}: $name · ${VetLinkTextLocalizer.region(region, isEnglish)}",
                         style = MaterialTheme.typography.labelLarge,
                         color = VetNavy,
                         fontWeight = FontWeight.Bold,
@@ -856,7 +862,7 @@ private fun VerificationSubmittedCard(
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(
-                                text = "${doc.displayName} (${VetLinkVerificationHelper.formatFileSize(doc.sizeBytes)})",
+                                text = "${doc.displayName} (${VetLinkTextLocalizer.fileSize(doc.sizeBytes, isEnglish)})",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = VetTextSecondary,
                                 maxLines = 1,

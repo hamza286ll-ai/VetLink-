@@ -73,6 +73,9 @@ import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayTitle
 
 /**
  * Vet dashboard card for configuring direct payout account details and
@@ -95,6 +98,7 @@ fun VetPayoutPricingCard(
     ) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var initializedForVetId by remember { mutableStateOf<String?>(null) }
 
     var accountNumber by remember { mutableStateOf("") }
@@ -132,7 +136,7 @@ fun VetPayoutPricingCard(
     }
 
     val accountError = if (accountNumber.isNotBlank()) {
-        VetAvailabilityLogic.validatePayoutAccountNumber(accountNumber)
+        VetLinkTextLocalizer.payoutAccountError(accountNumber, isEnglish)
     } else {
         null
     }
@@ -262,7 +266,7 @@ fun VetPayoutPricingCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = provider,
+                                text = VetLinkTextLocalizer.provider(provider, isEnglish),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = VetNavy,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -279,7 +283,12 @@ fun VetPayoutPricingCard(
                     .fillMaxWidth()
                     .testTag("vet_payout_provider_input"),
                 label = { Text(stringResource(R.string.vet_payout_provider_label)) },
-                placeholder = { Text("مثال: كاشي لايت / البنك الاسلامي السوداني") },
+                placeholder = {
+                    Text(
+                        if (isEnglish) "e.g. Cashi Lite / Sudanese Islamic Bank"
+                        else "مثال: كاشي لايت / البنك الاسلامي السوداني",
+                    )
+                },
                 isError = bankError != null,
                 supportingText = bankError?.let { msg ->
                     { Text(msg, color = VetError) }
@@ -471,6 +480,7 @@ private fun TierPriceEditorRow(
     onPriceChange: (String) -> Unit,
     onUseBound: (Int) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     val parsed = priceText.toIntOrNull()
     val borderColor = when {
         enabled && validation is PriceValidationResult.Invalid -> VetError.copy(alpha = 0.65f)
@@ -501,7 +511,7 @@ private fun TierPriceEditorRow(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = tier.arabicTitle,
+                        text = tier.displayTitle(isEnglish),
                         style = MaterialTheme.typography.titleSmall,
                         color = VetNavy,
                         fontWeight = FontWeight.Bold,
@@ -509,8 +519,8 @@ private fun TierPriceEditorRow(
                     Text(
                         text = stringResource(
                             R.string.tier_price_range_label,
-                            VetAvailabilityLogic.formatSdg(tier.minPriceSdg),
-                            VetAvailabilityLogic.formatSdg(tier.maxPriceSdg),
+                            VetLinkTextLocalizer.sdg(tier.minPriceSdg, isEnglish),
+                            VetLinkTextLocalizer.sdg(tier.maxPriceSdg, isEnglish),
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (tier.isEmergency) VetError else VetTealDeep,
@@ -541,7 +551,7 @@ private fun TierPriceEditorRow(
                             .fillMaxWidth()
                             .testTag("vet_tier_price_${tier.wireValue}"),
                         label = { Text(stringResource(R.string.vet_tier_price_label)) },
-                        suffix = { Text("ج.س", color = VetTextSecondary) },
+                        suffix = { Text(if (isEnglish) "SDG" else "ج.س", color = VetTextSecondary) },
                         isError = validation is PriceValidationResult.Invalid,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -567,7 +577,7 @@ private fun TierPriceEditorRow(
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
-                                text = validation.errorArabic,
+                                text = VetLinkTextLocalizer.priceValidationError(tier, validation, isEnglish),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VetError,
                                 fontWeight = FontWeight.SemiBold,
@@ -582,7 +592,7 @@ private fun TierPriceEditorRow(
                                     Text(
                                         text = stringResource(
                                             R.string.vet_tier_use_max_button,
-                                            VetAvailabilityLogic.formatSdg(tier.maxPriceSdg),
+                                            VetLinkTextLocalizer.sdg(tier.maxPriceSdg, isEnglish),
                                         ),
                                         color = VetError,
                                         fontWeight = FontWeight.Bold,
@@ -598,7 +608,7 @@ private fun TierPriceEditorRow(
                                     Text(
                                         text = stringResource(
                                             R.string.vet_tier_use_min_button,
-                                            VetAvailabilityLogic.formatSdg(tier.minPriceSdg),
+                                            VetLinkTextLocalizer.sdg(tier.minPriceSdg, isEnglish),
                                         ),
                                         color = VetTealDeep,
                                         fontWeight = FontWeight.Bold,

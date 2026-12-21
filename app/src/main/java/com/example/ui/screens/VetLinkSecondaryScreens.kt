@@ -73,9 +73,13 @@ import com.example.ui.model.AccountRoleType
 import com.example.ui.model.khartoumStateLocalities
 import com.example.ui.model.vetRegions
 import com.example.ui.model.vetServiceCategories
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.NotificationUiStatus
 import com.example.ui.util.VetLinkLocationHelper
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayLabel
+import com.example.ui.util.displayTitle
 import com.example.ui.theme.VetCanvas
 import com.example.ui.theme.VetCardBorder
 import com.example.ui.theme.VetMintBorder
@@ -120,8 +124,10 @@ fun VetLinkDirectoryScreen(
     onEmergencyDispatch: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var regionOpen by remember { mutableStateOf(false) }
-    val activeCategoryTitle = vetServiceCategories.firstOrNull { it.id == selectedCategoryId }?.title
+    val activeCategoryTitle = vetServiceCategories.firstOrNull { it.id == selectedCategoryId }
+        ?.let { VetLinkTextLocalizer.categoryTitle(it, isEnglish) }
     val detectedLocation = (locationState as? LocationUiState.Detected)?.result
     val refCenter = VetLinkLocationHelper.supportedRegionCenters.firstOrNull {
         it.name == selectedRegion
@@ -160,18 +166,19 @@ fun VetLinkDirectoryScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                 Text(
-                    text = "الرئيسية / دليل الخدمات",
+                    text = if (isEnglish) "Home / Service Directory" else "الرئيسية / دليل الخدمات",
                     style = MaterialTheme.typography.labelMedium,
                     color = VetTextMuted,
                 )
                 Text(
-                    text = "استكشف الخدمات البيطرية.",
+                    text = if (isEnglish) "Explore veterinary services." else "استكشف الخدمات البيطرية.",
                     style = MaterialTheme.typography.headlineLarge,
                     color = VetNavy,
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Text(
-                    text = "نتائج البحث تشمل ملفات مقدمي الخدمة التي اعتمدتها الإدارة فقط.",
+                    text = if (isEnglish) "Search results include only admin-verified provider profiles."
+                    else "نتائج البحث تشمل ملفات مقدمي الخدمة التي اعتمدتها الإدارة فقط.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VetTextSecondary,
                 )
@@ -192,7 +199,12 @@ fun VetLinkDirectoryScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("directory_search_input"),
-                            placeholder = { Text("ابحث عن اسم أو موقع أو خدمة") },
+                            placeholder = {
+                                Text(
+                                    if (isEnglish) "Search by name, locality, or service"
+                                    else "ابحث عن اسم أو موقع أو خدمة",
+                                )
+                            },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
@@ -232,7 +244,8 @@ fun VetLinkDirectoryScreen(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Text(
-                                        text = "المنطقة: $selectedRegion",
+                                        text = (if (isEnglish) "Area: " else "المنطقة: ") +
+                                            VetLinkTextLocalizer.region(selectedRegion, isEnglish),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = VetNavy,
                                     )
@@ -245,7 +258,7 @@ fun VetLinkDirectoryScreen(
                             ) {
                                 vetRegions.forEach { region ->
                                     DropdownMenuItem(
-                                        text = { Text(region) },
+                                        text = { Text(VetLinkTextLocalizer.region(region, isEnglish)) },
                                         onClick = {
                                             onSelectRegion(region)
                                             regionOpen = false
@@ -278,14 +291,14 @@ fun VetLinkDirectoryScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         DirectoryChip(
-                            label = "كل التخصصات",
+                            label = if (isEnglish) "All Specialties" else "كل التخصصات",
                             selected = selectedCategoryId == null,
                             onClick = { onSelectCategory(null) },
                         )
                     }
                     items(vetServiceCategories, key = { it.id }) { cat ->
                         DirectoryChip(
-                            label = cat.title,
+                            label = VetLinkTextLocalizer.categoryTitle(cat, isEnglish),
                             selected = selectedCategoryId == cat.id,
                             onClick = { onSelectCategory(cat.id) },
                         )
@@ -294,7 +307,9 @@ fun VetLinkDirectoryScreen(
 
                 // Selected summary pill
                 val detectedSuffix = (locationState as? LocationUiState.Detected)?.result?.let { res ->
-                    " · الأقرب: ${res.closestCityName} (${VetLinkLocationHelper.formatDistanceKm(res.distanceToRegionKm)})"
+                    val city = VetLinkTextLocalizer.region(res.closestCityName, isEnglish)
+                    val dist = VetLinkTextLocalizer.distanceKm(res.distanceToRegionKm, isEnglish)
+                    if (isEnglish) " · Nearest: $city ($dist)" else " · الأقرب: $city ($dist)"
                 }.orEmpty()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -307,7 +322,8 @@ fun VetLinkDirectoryScreen(
                             .background(VetTeal),
                     )
                     Text(
-                        text = (activeCategoryTitle ?: "كل فئات الخدمات") + " · " + selectedRegion + detectedSuffix,
+                        text = (activeCategoryTitle ?: if (isEnglish) "All Service Categories" else "كل فئات الخدمات") +
+                            " · " + VetLinkTextLocalizer.region(selectedRegion, isEnglish) + detectedSuffix,
                         style = MaterialTheme.typography.labelLarge,
                         color = VetTextSecondary,
                     )
@@ -419,7 +435,10 @@ fun VetLinkDirectoryScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(1.dp, VetCardBorder),
                             ) {
-                                Text("تقدّم كمقدم خدمة للمراجعة", color = VetNavy)
+                                Text(
+                                    if (isEnglish) "Apply as a provider for review" else "تقدّم كمقدم خدمة للمراجعة",
+                                    color = VetNavy,
+                                )
                             }
                             OutlinedButton(
                                 onClick = onOpenRequest,
@@ -429,7 +448,10 @@ fun VetLinkDirectoryScreen(
                                 shape = RoundedCornerShape(14.dp),
                                 border = BorderStroke(1.dp, VetCardBorder),
                             ) {
-                                Text("استعرض نموذج طلب الخدمة", color = VetNavy)
+                                Text(
+                                    if (isEnglish) "Preview service request form" else "استعرض نموذج طلب الخدمة",
+                                    color = VetNavy,
+                                )
                             }
                             OutlinedButton(
                                 onClick = onOpenVetAvailability,
@@ -467,6 +489,7 @@ private fun DirectoryVetStatusCard(
     withinRadius: Boolean,
     onSelect: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     val status = vet.presenceStatus
     val dotColor = when (status) {
         VetPresenceStatus.AVAILABLE -> VetOliveAccent
@@ -513,7 +536,7 @@ private fun DirectoryVetStatusCard(
                         )
                     }
                     Text(
-                        text = "${vet.specialty} · ${vet.region} · ${VetLinkLocationHelper.formatDistanceKm(distanceKm)}",
+                        text = "${vet.specialty} · ${VetLinkTextLocalizer.region(vet.region, isEnglish)} · ${VetLinkTextLocalizer.distanceKm(distanceKm, isEnglish)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextSecondary,
                     )
@@ -524,7 +547,7 @@ private fun DirectoryVetStatusCard(
                     border = BorderStroke(1.dp, VetCardBorder),
                 ) {
                     Text(
-                        text = status.arabicLabel,
+                        text = status.displayLabel(isEnglish),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = VetNavy,
@@ -543,7 +566,7 @@ private fun DirectoryVetStatusCard(
                     border = BorderStroke(1.dp, VetMintBorder),
                 ) {
                     Text(
-                        text = "${selectedTier.arabicTitle}: ${VetAvailabilityLogic.formatSdg(vet.priceForTier(selectedTier))}",
+                        text = "${selectedTier.displayTitle(isEnglish)}: ${VetLinkTextLocalizer.sdg(vet.priceForTier(selectedTier), isEnglish)}",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = VetTealDeep,
@@ -557,7 +580,10 @@ private fun DirectoryVetStatusCard(
                         border = BorderStroke(1.dp, VetCardBorder),
                     ) {
                         Text(
-                            text = stringResource(R.string.vet_directory_payout_badge, vet.payoutBankOrWallet),
+                            text = stringResource(
+                                R.string.vet_directory_payout_badge,
+                                VetLinkTextLocalizer.provider(vet.payoutBankOrWallet, isEnglish),
+                            ),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = VetTextSecondary,
@@ -626,6 +652,7 @@ fun VetLinkRequestScreen(
     onEmergencyDispatch: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var categoryId by remember { mutableStateOf(initialCategoryId ?: "doctors") }
     var region by remember { mutableStateOf(if (VetLinkLocationHelper.isAllRegions(initialRegion)) "الخرطوم" else initialRegion) }
     var description by remember { mutableStateOf("") }
@@ -649,18 +676,19 @@ fun VetLinkRequestScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                 Text(
-                    text = "الرئيسية / طلب خدمة",
+                    text = if (isEnglish) "Home / Service Request" else "الرئيسية / طلب خدمة",
                     style = MaterialTheme.typography.labelMedium,
                     color = VetTextMuted,
                 )
                 Text(
-                    text = "ما الرعاية التي تبحث عنها؟",
+                    text = if (isEnglish) "What care are you looking for?" else "ما الرعاية التي تبحث عنها؟",
                     style = MaterialTheme.typography.headlineLarge,
                     color = VetNavy,
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Text(
-                    text = "هذه الواجهة استكشافية لمعاينة نموذج طلب الخدمة. لا تُرسل أي بيانات أو مدفوعات حاليًا.",
+                    text = if (isEnglish) "This screen previews the service request form. No live order or charge is sent."
+                    else "هذه الواجهة استكشافية لمعاينة نموذج طلب الخدمة. لا تُرسل أي بيانات أو مدفوعات حاليًا.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VetTextSecondary,
                 )
@@ -684,13 +712,14 @@ fun VetLinkRequestScreen(
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "تنبيه صحي",
+                                text = if (isEnglish) "Health Notice" else "تنبيه صحي",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = VetNavy,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "الطلب لا يمثل تشخيصًا أو استشارة طارئة. الحالات العاجلة تتطلب التواصل المباشر مع طبيب بيطري مؤهل.",
+                                text = if (isEnglish) "This form is not a diagnosis or emergency consultation. Urgent cases require direct contact with a qualified vet."
+                                else "الطلب لا يمثل تشخيصًا أو استشارة طارئة. الحالات العاجلة تتطلب التواصل المباشر مع طبيب بيطري مؤهل.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = VetTextSecondary,
                             )
@@ -716,7 +745,7 @@ fun VetLinkRequestScreen(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Text(
-                            text = "تفاصيل طلب الخدمة",
+                            text = if (isEnglish) "Request Details" else "تفاصيل طلب الخدمة",
                             style = MaterialTheme.typography.titleLarge,
                             color = VetNavy,
                         )
@@ -742,8 +771,16 @@ fun VetLinkRequestScreen(
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Column {
-                                        Text("نوع الخدمة", style = MaterialTheme.typography.labelSmall, color = VetTextMuted)
-                                        Text(selectedCategory.title, style = MaterialTheme.typography.titleMedium, color = VetNavy)
+                                        Text(
+                                            if (isEnglish) "Service Type" else "نوع الخدمة",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = VetTextMuted,
+                                        )
+                                        Text(
+                                            VetLinkTextLocalizer.categoryTitle(selectedCategory, isEnglish),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = VetNavy,
+                                        )
                                     }
                                 }
                             }
@@ -754,7 +791,7 @@ fun VetLinkRequestScreen(
                             ) {
                                 vetServiceCategories.forEach { cat ->
                                     DropdownMenuItem(
-                                        text = { Text(cat.title) },
+                                        text = { Text(VetLinkTextLocalizer.categoryTitle(cat, isEnglish)) },
                                         onClick = {
                                             categoryId = cat.id
                                             categoryOpen = false
@@ -785,8 +822,16 @@ fun VetLinkRequestScreen(
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Column {
-                                        Text("المنطقة", style = MaterialTheme.typography.labelSmall, color = VetTextMuted)
-                                        Text(region, style = MaterialTheme.typography.titleMedium, color = VetNavy)
+                                        Text(
+                                            if (isEnglish) "Area" else "المنطقة",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = VetTextMuted,
+                                        )
+                                        Text(
+                                            VetLinkTextLocalizer.region(region, isEnglish),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = VetNavy,
+                                        )
                                     }
                                 }
                             }
@@ -797,7 +842,7 @@ fun VetLinkRequestScreen(
                             ) {
                                 khartoumStateLocalities.forEach { item ->
                                     DropdownMenuItem(
-                                        text = { Text(item) },
+                                        text = { Text(VetLinkTextLocalizer.region(item, isEnglish)) },
                                         onClick = {
                                             region = item
                                             regionOpen = false
@@ -817,8 +862,13 @@ fun VetLinkRequestScreen(
                                 .fillMaxWidth()
                                 .height(120.dp)
                                 .testTag("request_description_input"),
-                            label = { Text("وصف الخدمة المطلوبة") },
-                            placeholder = { Text("مثال: فحص دوري أو تطعيم لحيوان أليف...") },
+                            label = { Text(if (isEnglish) "Describe the needed service" else "وصف الخدمة المطلوبة") },
+                            placeholder = {
+                                Text(
+                                    if (isEnglish) "Example: routine checkup or vaccination for a pet..."
+                                    else "مثال: فحص دوري أو تطعيم لحيوان أليف...",
+                                )
+                            },
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = VetTeal,
@@ -846,7 +896,11 @@ fun VetLinkRequestScreen(
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Text(
-                                        text = "تمت معاينة النموذج (${selectedCategory.title} · $region). لم يُرسل طلب فعلي لأن الخادم غير متصل بعد.",
+                                        text = if (isEnglish) {
+                                            "Preview ready (${VetLinkTextLocalizer.categoryTitle(selectedCategory, true)} · ${VetLinkTextLocalizer.region(region, true)}). No live order was sent."
+                                        } else {
+                                            "تمت معاينة النموذج (${selectedCategory.title} · $region). لم يُرسل طلب فعلي لأن الخادم غير متصل بعد."
+                                        },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = VetNavy,
                                     )
@@ -867,7 +921,7 @@ fun VetLinkRequestScreen(
                                 contentColor = Color.White,
                             ),
                         ) {
-                            Text("معاينة الطلب")
+                            Text(if (isEnglish) "Preview Request" else "معاينة الطلب")
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -910,7 +964,8 @@ fun VetLinkRequestScreen(
                         }
 
                         Text(
-                            text = "لا توجد رسوم أو مدفوعات داخل VetLink. أدخل 5 أحرف على الأقل لمعاينة النموذج.",
+                            text = if (isEnglish) "No fees or charges inside VetLink. Enter at least 5 characters to preview."
+                            else "لا توجد رسوم أو مدفوعات داخل VetLink. أدخل 5 أحرف على الأقل لمعاينة النموذج.",
                             style = MaterialTheme.typography.labelSmall,
                             color = VetTextMuted,
                             textAlign = TextAlign.Center,
@@ -934,6 +989,7 @@ fun VetLinkAccessScreen(
     onOpenMyAnimals: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var role by remember { mutableStateOf(initialRole) }
 
     LazyColumn(
@@ -950,7 +1006,7 @@ fun VetLinkAccessScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                 Text(
-                    text = "الرئيسية / الحساب",
+                    text = if (isEnglish) "Home / Account" else "الرئيسية / الحساب",
                     style = MaterialTheme.typography.labelMedium,
                     color = VetTextMuted,
                 )
@@ -980,16 +1036,17 @@ fun VetLinkAccessScreen(
                         }
 
                         Text(
-                            text = "حساب VetLink",
+                            text = if (isEnglish) "VetLink Account" else "حساب VetLink",
                             style = MaterialTheme.typography.labelLarge,
                             color = VetTeal,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = if (role == AccountRoleType.OWNER) {
-                                "نظّم معلومات حيواناتك وتابع طلباتك."
-                            } else {
-                                "أنشئ ملف مقدم الخدمة وأدر طلبات العملاء."
+                            text = when {
+                                role == AccountRoleType.OWNER && isEnglish -> "Organize your animal profiles and track your requests."
+                                role == AccountRoleType.OWNER -> "نظّم معلومات حيواناتك وتابع طلباتك."
+                                isEnglish -> "Create your provider profile and manage owner requests."
+                                else -> "أنشئ ملف مقدم الخدمة وأدر طلبات العملاء."
                             },
                             style = MaterialTheme.typography.headlineMedium,
                             color = VetNavy,
@@ -1002,14 +1059,14 @@ fun VetLinkAccessScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             AccountRoleCard(
-                                label = "صاحب حيوان",
+                                label = VetLinkTextLocalizer.accountRoleLabel(AccountRoleType.OWNER, isEnglish),
                                 icon = Icons.Outlined.Pets,
                                 selected = role == AccountRoleType.OWNER,
                                 onClick = { role = AccountRoleType.OWNER },
                                 modifier = Modifier.weight(1f),
                             )
                             AccountRoleCard(
-                                label = "مقدم خدمة",
+                                label = if (isEnglish) "Provider" else "مقدم خدمة",
                                 icon = Icons.Outlined.MedicalServices,
                                 selected = role == AccountRoleType.PROVIDER,
                                 onClick = { role = AccountRoleType.PROVIDER },
@@ -1034,7 +1091,8 @@ fun VetLinkAccessScreen(
                                     modifier = Modifier.size(19.dp),
                                 )
                                 Text(
-                                    text = "تسجيل الدخول يثبت هوية الحساب فقط ولا يمثل توثيقًا مهنيًا. يتفعل الدخول الفعلي فور ربط خادم VetLink المعتمد.",
+                                    text = if (isEnglish) "Signing in verifies your account identity only and does not represent professional verification."
+                                    else "تسجيل الدخول يثبت هوية الحساب فقط ولا يمثل توثيقًا مهنيًا. يتفعل الدخول الفعلي فور ربط خادم VetLink المعتمد.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = VetTextSecondary,
                                 )
@@ -1093,7 +1151,7 @@ fun VetLinkAccessScreen(
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.dp, VetCardBorder),
                         ) {
-                            Text("العودة إلى الرئيسية", color = VetNavy)
+                            Text(if (isEnglish) "Back to Home" else "العودة إلى الرئيسية", color = VetNavy)
                         }
                     }
                 }

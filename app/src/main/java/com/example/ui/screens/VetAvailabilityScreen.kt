@@ -93,8 +93,11 @@ import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.VetLinkLocationHelper
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayLabel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -319,6 +322,7 @@ private fun VetAvailabilityDashboardBody(
     viewModel: VetAvailabilityViewModel,
     onSignOut: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     val profileState by viewModel.vetProfileState.collectAsStateWithLifecycle()
     val timerMode by viewModel.selectedTimerMode.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
@@ -435,7 +439,7 @@ private fun VetAvailabilityDashboardBody(
                             )
                             Column {
                                 Text(
-                                    text = status.arabicLabel,
+                                    text = status.displayLabel(isEnglish),
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = VetNavy,
                                     fontWeight = FontWeight.ExtraBold,
@@ -539,7 +543,7 @@ private fun VetAvailabilityDashboardBody(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            text = mode.arabicLabel,
+                                            text = mode.displayLabel(isEnglish),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = VetNavy,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -651,7 +655,7 @@ private fun VetAvailabilityDashboardBody(
                     ) {
                         StatCardTile(
                             label = stringResource(R.string.avail_stat_hours),
-                            value = VetAvailabilityLogic.formatOnlineDurationArabic(vet?.onlineSecondsToday ?: 0L),
+                            value = VetLinkTextLocalizer.onlineDuration(vet?.onlineSecondsToday ?: 0L, isEnglish),
                             modifier = Modifier.weight(1f),
                         )
                         StatCardTile(

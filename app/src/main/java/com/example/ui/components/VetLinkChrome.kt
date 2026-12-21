@@ -33,14 +33,19 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -91,6 +96,9 @@ import com.example.ui.theme.VetTealBright
 import com.example.ui.theme.VetTealIconBg
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.AppLanguage
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.LocalOpenPrivacyPolicy
 
 /**
  * Centers content comfortably with max readable width on tablets/foldables and
@@ -319,6 +327,8 @@ fun VetLinkTopChrome(
     onBackClick: () -> Unit = {},
     onBrandClick: () -> Unit = {},
     onMenuClick: () -> Unit = {},
+    currentLanguage: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         // Dark navy Khartoum & Omdurman top strip (matching Screenshot 1)
@@ -388,24 +398,33 @@ fun VetLinkTopChrome(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        // "EN قريبًا" pill (matching Screenshot 1)
+                        // Interactive AR / EN language toggle pill
                         Surface(
+                            onClick = onToggleLanguage,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .minimumInteractiveComponentSize()
+                                .testTag("language_toggle_button"),
                             shape = RoundedCornerShape(50),
-                            color = VetSurface,
-                            border = BorderStroke(1.dp, VetCardBorder),
+                            color = VetMintSoft,
+                            border = BorderStroke(1.dp, VetTeal.copy(alpha = 0.45f)),
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Text(
-                                    text = stringResource(R.string.lang_soon),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VetTextSecondary,
+                                Icon(
+                                    imageVector = Icons.Outlined.Language,
+                                    contentDescription = stringResource(R.string.cd_switch_language),
+                                    tint = VetTeal,
+                                    modifier = Modifier.size(16.dp),
                                 )
                                 Text(
-                                    text = stringResource(R.string.lang_en),
+                                    text = stringResource(
+                                        if (currentLanguage.isEnglish) R.string.lang_switch_to_ar
+                                        else R.string.lang_switch_to_en,
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = VetNavy,
                                     fontWeight = FontWeight.Bold,
@@ -566,6 +585,17 @@ fun VetLinkNavigationSheet(
                     },
                 )
             }
+            HorizontalDivider(color = VetDivider, modifier = Modifier.padding(vertical = 4.dp))
+            NavSheetItem(
+                label = stringResource(R.string.menu_privacy_policy),
+                icon = Icons.Outlined.PrivacyTip,
+                selected = currentScreen == VetLinkScreen.PRIVACY_POLICY,
+                tag = "nav_privacy_policy",
+                onClick = {
+                    onNavigate(VetLinkScreen.PRIVACY_POLICY)
+                    onDismiss()
+                },
+            )
         }
     }
 }
@@ -610,7 +640,9 @@ private fun NavSheetItem(
 @Composable
 fun VetLinkFooter(
     onBrandClick: () -> Unit = {},
+    onPrivacyClick: (() -> Unit)? = null,
 ) {
+    val openPrivacy = onPrivacyClick ?: LocalOpenPrivacyPolicy.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = VetSurface,
@@ -659,6 +691,36 @@ fun VetLinkFooter(
                         color = VetTextMuted,
                         textAlign = TextAlign.End,
                     )
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(onClick = openPrivacy)
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .testTag("footer_privacy_policy_link"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.PrivacyTip,
+                            contentDescription = null,
+                            tint = VetTeal,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.footer_privacy_link),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = VetTeal,
+                            fontWeight = FontWeight.SemiBold,
+                            textDecoration = TextDecoration.Underline,
+                        )
+                    }
                 }
             }
         }

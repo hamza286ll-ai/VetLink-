@@ -42,8 +42,11 @@ private val VetLinkShapes = Shapes(
 )
 
 @Composable
-fun VetLinkTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+fun VetLinkTheme(
+    layoutDirection: LayoutDirection = LayoutDirection.Rtl,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
         MaterialTheme(
             colorScheme = VetLinkColorScheme,
             typography = VetLinkTypography,

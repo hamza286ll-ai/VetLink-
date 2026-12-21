@@ -47,16 +47,32 @@ import com.example.ui.screens.VetLinkRequestScreen
 import com.example.ui.screens.VetLinkRouteTrackingScreen
 import com.example.ui.theme.VetLinkTheme
 import com.example.ui.theme.VetNavy
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.savedstate.compose.LocalSavedStateRegistryOwner
+import com.example.ui.screens.VetLinkPrivacyPolicyScreen
+import com.example.ui.util.AppLanguage
 import com.example.ui.util.ArrivalStage
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.LocalOpenPrivacyPolicy
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.NotificationUiStatus
+import com.example.ui.util.VetLinkLanguagePrefs
 import com.example.ui.util.VetLinkLocationHelper
 import com.example.ui.util.VetLinkNotificationHelper
+import com.example.ui.util.buildLocalizedContext
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,15 +82,44 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.White.toArgb(), Color.White.toArgb()),
         )
         setContent {
-            VetLinkTheme {
-                VetLinkApp()
+            val baseContext = LocalContext.current
+            var appLanguage by remember { mutableStateOf(VetLinkLanguagePrefs.load(baseContext)) }
+            val (localizedContext, localizedConfig) = remember(baseContext, appLanguage) {
+                Locale.setDefault(Locale.forLanguageTag(appLanguage.code))
+                buildLocalizedContext(baseContext, appLanguage)
+            }
+            CompositionLocalProvider(
+                LocalContext provides localizedContext,
+                LocalConfiguration provides localizedConfig,
+                LocalResources provides localizedContext.resources,
+                LocalLayoutDirection provides appLanguage.layoutDirection,
+                LocalAppLanguage provides appLanguage,
+                LocalActivityResultRegistryOwner provides this@MainActivity,
+                LocalOnBackPressedDispatcherOwner provides this@MainActivity,
+                LocalViewModelStoreOwner provides this@MainActivity,
+                LocalSavedStateRegistryOwner provides this@MainActivity,
+                LocalLifecycleOwner provides this@MainActivity,
+            ) {
+                VetLinkTheme(layoutDirection = appLanguage.layoutDirection) {
+                    VetLinkApp(
+                        currentLanguage = appLanguage,
+                        onToggleLanguage = {
+                            val next = appLanguage.toggled()
+                            VetLinkLanguagePrefs.save(baseContext, next)
+                            appLanguage = next
+                        },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun VetLinkApp() {
+fun VetLinkApp(
+    currentLanguage: AppLanguage = LocalAppLanguage.current,
+    onToggleLanguage: () -> Unit = {},
+) {
     val context = LocalContext.current
 
     var currentScreen by remember { mutableStateOf(VetLinkScreen.HOME) }
@@ -321,6 +366,9 @@ fun VetLinkApp() {
         }
     }
 
+    CompositionLocalProvider(
+        LocalOpenPrivacyPolicy provides { currentScreen = VetLinkScreen.PRIVACY_POLICY },
+    ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -341,6 +389,8 @@ fun VetLinkApp() {
                 onBackClick = { currentScreen = VetLinkScreen.HOME },
                 onBrandClick = { currentScreen = VetLinkScreen.HOME },
                 onMenuClick = { menuSheetOpen = true },
+                currentLanguage = currentLanguage,
+                onToggleLanguage = onToggleLanguage,
             )
 
             when (currentScreen) {
@@ -518,8 +568,14 @@ fun VetLinkApp() {
                 selectedServiceTier = selectedServiceTier,
                 selectedVetRecord = selectedVetRecord,
             )
+
+            VetLinkScreen.PRIVACY_POLICY -> VetLinkPrivacyPolicyScreen(
+                onBack = { currentScreen = VetLinkScreen.HOME },
+                modifier = Modifier.weight(1f),
+            )
             }
         }
+    }
     }
 
     if (menuSheetOpen) {

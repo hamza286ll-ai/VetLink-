@@ -74,8 +74,10 @@ import com.example.ui.model.VetServiceCategory
 import com.example.ui.model.khartoumStateLocalities
 import com.example.ui.model.vetRegions
 import com.example.ui.model.vetServiceCategories
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.NotificationUiStatus
+import com.example.ui.util.VetLinkTextLocalizer
 import com.example.ui.theme.VetCanvas
 import com.example.ui.theme.VetCardBorder
 import com.example.ui.theme.VetDarkBadge
@@ -229,12 +231,13 @@ private fun HeroSection(
     onRequestLocation: () -> Unit,
     onSearchNow: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var categoryMenuOpen by remember { mutableStateOf(false) }
     var regionMenuOpen by remember { mutableStateOf(false) }
     val allLabel = stringResource(R.string.search_all_services)
     val activeCategoryLabel = vetServiceCategories
         .firstOrNull { it.id == selectedCategoryId }
-        ?.title ?: allLabel
+        ?.let { VetLinkTextLocalizer.categoryTitle(it, isEnglish) } ?: allLabel
 
     Box(
         modifier = Modifier
@@ -411,7 +414,7 @@ private fun HeroSection(
                                 )
                                 vetServiceCategories.forEach { cat ->
                                     DropdownMenuItem(
-                                        text = { Text(cat.title) },
+                                        text = { Text(VetLinkTextLocalizer.categoryTitle(cat, isEnglish)) },
                                         onClick = {
                                             onSelectCategory(cat.id)
                                             categoryMenuOpen = false
@@ -449,7 +452,7 @@ private fun HeroSection(
                                         maxLines = 1,
                                     )
                                     Text(
-                                        text = selectedRegion,
+                                        text = VetLinkTextLocalizer.region(selectedRegion, isEnglish),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = VetNavy,
                                         fontWeight = FontWeight.Bold,
@@ -467,7 +470,7 @@ private fun HeroSection(
                             ) {
                                 vetRegions.forEach { region ->
                                     DropdownMenuItem(
-                                        text = { Text(region) },
+                                        text = { Text(VetLinkTextLocalizer.region(region, isEnglish)) },
                                         onClick = {
                                             onSelectRegion(region)
                                             regionMenuOpen = false
@@ -532,9 +535,11 @@ private fun HeroSection(
                             text = when (locationState) {
                                 LocationUiState.Locating -> stringResource(R.string.location_detecting)
                                 is LocationUiState.Detected -> if (locationState.result.isWithinCoverageArea) {
-                                    "تم تحديد موقعك: ${locationState.result.nearestRegion}"
+                                    val locLabel = VetLinkTextLocalizer.region(locationState.result.nearestRegion, isEnglish)
+                                    if (isEnglish) "Location set: $locLabel" else "تم تحديد موقعك: $locLabel"
                                 } else {
-                                    "أقرب مدينة: ${locationState.result.closestCityName}"
+                                    val cityLabel = VetLinkTextLocalizer.region(locationState.result.closestCityName, isEnglish)
+                                    if (isEnglish) "Nearest city: $cityLabel" else "أقرب مدينة: $cityLabel"
                                 }
                                 else -> stringResource(R.string.location_quick_chip)
                             },
@@ -633,6 +638,7 @@ private fun KhartoumLocalitiesStrip(
                         color = VetTextSecondary,
                     )
                 }
+                val isEnglish = LocalAppLanguage.current.isEnglish
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -662,7 +668,7 @@ private fun KhartoumLocalitiesStrip(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Text(
-                                    text = locality,
+                                    text = VetLinkTextLocalizer.region(locality, isEnglish),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (selected) Color.White else VetNavy,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -943,16 +949,17 @@ private fun CategoryCard(
                 )
             }
 
+            val isEnglish = LocalAppLanguage.current.isEnglish
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = category.title,
+                    text = VetLinkTextLocalizer.categoryTitle(category, isEnglish),
                     style = MaterialTheme.typography.titleMedium,
                     color = VetNavy,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.5.sp,
                 )
                 Text(
-                    text = category.subtitle,
+                    text = VetLinkTextLocalizer.categorySubtitle(category, isEnglish),
                     style = MaterialTheme.typography.bodyMedium,
                     color = VetTextSecondary,
                     fontSize = 12.sp,

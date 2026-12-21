@@ -91,6 +91,9 @@ import com.example.ui.theme.VetTealBright
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayTitle
 import kotlinx.coroutines.delay
 
 @Composable
@@ -107,6 +110,7 @@ fun VetLinkPaymentsScreen(
     BackHandler(onBack = onBack)
 
     val context = LocalContext.current
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var copiedAccountId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(copiedAccountId) {
@@ -117,14 +121,16 @@ fun VetLinkPaymentsScreen(
     }
 
     val copyAccountNumber: (PaymentAccount) -> Unit = { account ->
+        val providerLabel = VetLinkTextLocalizer.provider(account.providerName, isEnglish)
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(
-            ClipData.newPlainText(account.providerName, account.accountNumber),
+            ClipData.newPlainText(providerLabel, account.accountNumber),
         )
         copiedAccountId = account.id
         Toast.makeText(
             context,
-            "تم نسخ رقم حساب ${account.providerName}",
+            if (isEnglish) "Copied $providerLabel account number"
+            else "تم نسخ رقم حساب ${account.providerName}",
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -402,7 +408,8 @@ fun VetLinkPaymentsScreen(
                             copiedAccountId = "direct_vet_${selectedVetRecord.id}"
                             Toast.makeText(
                                 context,
-                                "تم نسخ رقم حساب ${selectedVetRecord.displayName}",
+                                if (isEnglish) "Copied ${selectedVetRecord.displayName}'s account number"
+                                else "تم نسخ رقم حساب ${selectedVetRecord.displayName}",
                                 Toast.LENGTH_SHORT,
                             ).show()
                         },
@@ -524,6 +531,8 @@ internal fun PaymentAccountCard(
     isCopied: Boolean,
     onCopy: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
+    val providerLabel = VetLinkTextLocalizer.provider(account.providerName, isEnglish)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -654,7 +663,7 @@ internal fun PaymentAccountCard(
                 ) {
                     PaymentBrandIcon(
                         methodId = account.id,
-                        contentDescriptionText = account.providerName,
+                        contentDescriptionText = providerLabel,
                         size = 48.dp,
                         modifier = Modifier.testTag("payment_icon_${account.id}"),
                     )
@@ -665,7 +674,7 @@ internal fun PaymentAccountCard(
                             color = VetTextMuted,
                         )
                         Text(
-                            text = account.providerName,
+                            text = providerLabel,
                             style = MaterialTheme.typography.titleSmall,
                             color = VetNavy,
                             fontWeight = FontWeight.Bold,
@@ -678,7 +687,7 @@ internal fun PaymentAccountCard(
                     color = account.tintBg,
                 ) {
                     Text(
-                        text = account.typeLabel,
+                        text = VetLinkTextLocalizer.paymentTypeLabel(account, isEnglish),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = account.tintIcon,
@@ -715,22 +724,24 @@ internal fun ComingSoonPaymentCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                val isEnglish = LocalAppLanguage.current.isEnglish
+                val providerLabel = VetLinkTextLocalizer.provider(method.providerName, isEnglish)
                 PaymentBrandIcon(
                     methodId = method.id,
-                    contentDescriptionText = method.providerName,
+                    contentDescriptionText = providerLabel,
                     size = 46.dp,
                     dimmed = true,
                     modifier = Modifier.testTag("payment_icon_${method.id}"),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = method.providerName,
+                        text = providerLabel,
                         style = MaterialTheme.typography.titleMedium,
                         color = VetNavy.copy(alpha = 0.85f),
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = method.subtitle,
+                        text = VetLinkTextLocalizer.comingSoonSubtitle(method, isEnglish),
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextMuted,
                     )
@@ -762,6 +773,7 @@ internal fun DirectVetPayoutCard(
     isCopied: Boolean,
     onCopy: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -799,7 +811,7 @@ internal fun DirectVetPayoutCard(
                     Text(
                         text = stringResource(
                             R.string.direct_vet_payout_subtitle,
-                            VetAvailabilityLogic.formatSdg(quotedPriceSdg),
+                            VetLinkTextLocalizer.sdg(quotedPriceSdg, isEnglish),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextSecondary,
@@ -815,8 +827,8 @@ internal fun DirectVetPayoutCard(
                 Text(
                     text = stringResource(
                         R.string.selected_tier_summary,
-                        serviceTier.arabicTitle,
-                        VetAvailabilityLogic.formatSdg(quotedPriceSdg),
+                        serviceTier.displayTitle(isEnglish),
+                        VetLinkTextLocalizer.sdg(quotedPriceSdg, isEnglish),
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -895,7 +907,7 @@ internal fun DirectVetPayoutCard(
                         color = VetTextMuted,
                     )
                     Text(
-                        text = vet.payoutBankOrWallet,
+                        text = VetLinkTextLocalizer.provider(vet.payoutBankOrWallet, isEnglish),
                         style = MaterialTheme.typography.titleSmall,
                         color = VetNavy,
                         fontWeight = FontWeight.Bold,

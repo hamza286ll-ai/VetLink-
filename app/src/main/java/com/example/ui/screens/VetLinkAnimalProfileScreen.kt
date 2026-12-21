@@ -101,6 +101,9 @@ import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
+import com.example.ui.util.VetLinkTextLocalizer
+import com.example.ui.util.displayTitle
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
@@ -506,6 +509,7 @@ private fun AddAnimalFormCard(
     onCancel: () -> Unit,
     onSave: (String, String, String, String, Double, String) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var name by remember { mutableStateOf("") }
     var species by remember { mutableStateOf(vetAnimalSpeciesOptions.first()) }
     var breed by remember { mutableStateOf("") }
@@ -564,7 +568,7 @@ private fun AddAnimalFormCard(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = option,
+                                text = VetLinkTextLocalizer.species(option, isEnglish),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = VetNavy,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -715,11 +719,12 @@ private fun AnimalSummaryCard(
                     color = VetNavy,
                     fontWeight = FontWeight.ExtraBold,
                 )
+                val isEnglish = LocalAppLanguage.current.isEnglish
                 val details = listOfNotNull(
-                    animal.species.takeIf { it.isNotBlank() },
+                    animal.species.takeIf { it.isNotBlank() }?.let { VetLinkTextLocalizer.species(it, isEnglish) },
                     animal.breed.takeIf { it.isNotBlank() },
                     animal.ageText.takeIf { it.isNotBlank() },
-                    animal.weightKg.takeIf { it > 0.0 }?.let { "$it كجم" },
+                    animal.weightKg.takeIf { it > 0.0 }?.let { if (isEnglish) "$it kg" else "$it كجم" },
                 ).joinToString(" · ")
                 Text(
                     text = details,
@@ -747,6 +752,7 @@ private fun AnimalDetailAndCheckupsSection(
     onDeleteAnimal: () -> Unit,
     onAddCheckup: (VetServiceTier, String, String, String, Int, (Boolean) -> Unit) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var showCheckupForm by remember { mutableStateOf(false) }
 
     OutlinedButton(
@@ -783,7 +789,8 @@ private fun AnimalDetailAndCheckupsSection(
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Text(
-                        text = animal.species + (if (animal.breed.isNotBlank()) " · ${animal.breed}" else ""),
+                        text = VetLinkTextLocalizer.species(animal.species, isEnglish) +
+                            (if (animal.breed.isNotBlank()) " · ${animal.breed}" else ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextSecondary,
                     )
@@ -803,8 +810,8 @@ private fun AnimalDetailAndCheckupsSection(
             if (animal.ageText.isNotBlank() || animal.weightKg > 0.0) {
                 Text(
                     text = listOfNotNull(
-                        animal.ageText.takeIf { it.isNotBlank() }?.let { "العمر: $it" },
-                        animal.weightKg.takeIf { it > 0.0 }?.let { "الوزن: $it كجم" },
+                        animal.ageText.takeIf { it.isNotBlank() }?.let { if (isEnglish) "Age: $it" else "العمر: $it" },
+                        animal.weightKg.takeIf { it > 0.0 }?.let { if (isEnglish) "Weight: $it kg" else "الوزن: $it كجم" },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = VetTealDeep,
@@ -919,6 +926,7 @@ private fun AddCheckupFormCard(
     onCancel: () -> Unit,
     onSave: (VetServiceTier, String, String, String, Int) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     var selectedTier by remember { mutableStateOf(VetServiceTier.CONSULTATION) }
     var vetName by remember { mutableStateOf(suggestedVetName.orEmpty()) }
     var findings by remember { mutableStateOf("") }
@@ -950,7 +958,7 @@ private fun AddCheckupFormCard(
                     ) {
                         Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                text = tier.arabicTitle,
+                                text = tier.displayTitle(isEnglish),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = VetNavy,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
@@ -1009,7 +1017,7 @@ private fun AddCheckupFormCard(
                 onValueChange = { costText = it.filter(Char::isDigit).take(6) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.checkups_cost_label)) },
-                suffix = { Text("ج.س", color = VetTextSecondary) },
+                suffix = { Text(if (isEnglish) "SDG" else "ج.س", color = VetTextSecondary) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 shape = RoundedCornerShape(12.dp),
@@ -1058,6 +1066,7 @@ private fun AddCheckupFormCard(
 
 @Composable
 private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
+    val isEnglish = LocalAppLanguage.current.isEnglish
     val tierBg = when (checkup.tier) {
         VetServiceTier.CONSULTATION -> VetMintSoft
         VetServiceTier.ROUTINE -> VetPeachTint
@@ -1067,6 +1076,11 @@ private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
         VetServiceTier.CONSULTATION -> VetTealDeep
         VetServiceTier.ROUTINE -> VetPeachAccent
         VetServiceTier.EMERGENCY -> VetError
+    }
+    val examBadgeLabel = if (isEnglish && (checkup.examTypeLabel.isBlank() || checkup.examTypeLabel == checkup.tier.arabicTitle)) {
+        checkup.tier.displayTitle(true)
+    } else {
+        checkup.examTypeLabel.ifBlank { checkup.tier.displayTitle(isEnglish) }
     }
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -1082,7 +1096,7 @@ private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
             ) {
                 Surface(shape = RoundedCornerShape(50), color = tierBg) {
                     Text(
-                        text = checkup.examTypeLabel,
+                        text = examBadgeLabel,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = tierFg,
@@ -1098,8 +1112,9 @@ private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
             }
             Text(checkup.findings, style = MaterialTheme.typography.bodyMedium, color = VetNavy, fontWeight = FontWeight.Medium)
             if (checkup.treatment.isNotBlank()) {
+                val treatmentPrefix = if (isEnglish) "Treatment / Recommendation: " else "التوصية / العلاج: "
                 Text(
-                    text = "التوصية / العلاج: ${checkup.treatment}",
+                    text = "$treatmentPrefix${checkup.treatment}",
                     style = MaterialTheme.typography.bodySmall,
                     color = VetTextSecondary,
                 )
@@ -1111,13 +1126,13 @@ private fun CheckupHistoryCard(checkup: AnimalCheckupRecord) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = checkup.vetName.ifBlank { "طبيب بيطري" },
+                    text = checkup.vetName.ifBlank { if (isEnglish) "Veterinarian" else "طبيب بيطري" },
                     style = MaterialTheme.typography.labelSmall,
                     color = VetTextSecondary,
                 )
                 Surface(shape = RoundedCornerShape(50), color = VetOliveTint) {
                     Text(
-                        text = VetAvailabilityLogic.formatSdg(checkup.costSdg.toInt()),
+                        text = VetLinkTextLocalizer.sdg(checkup.costSdg.toInt(), isEnglish),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = VetNavy,

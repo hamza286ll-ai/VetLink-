@@ -60,10 +60,12 @@ import com.example.ui.theme.VetTeal
 import com.example.ui.theme.VetTealDeep
 import com.example.ui.theme.VetTextMuted
 import com.example.ui.theme.VetTextSecondary
+import com.example.ui.util.LocalAppLanguage
 import com.example.ui.util.LocationUiState
 import com.example.ui.util.NotificationUiStatus
 import com.example.ui.util.VetLinkLocationHelper
 import com.example.ui.util.VetLinkNotificationHelper
+import com.example.ui.util.VetLinkTextLocalizer
 import kotlin.math.roundToInt
 
 @Composable
@@ -136,12 +138,21 @@ fun VetLinkNearbyAlertsCard(
                 LocationUiState.LocationDisabled -> stringResource(R.string.location_disabled)
                 LocationUiState.Unavailable -> stringResource(R.string.location_unavailable)
                 is LocationUiState.Detected -> {
+                    val isEnglish = LocalAppLanguage.current.isEnglish
                     val result = locationState.result
-                    val distanceText = VetLinkLocationHelper.formatDistanceKm(result.distanceToRegionKm)
+                    val distanceText = VetLinkTextLocalizer.distanceKm(result.distanceToRegionKm, isEnglish)
                     val base = if (result.isWithinCoverageArea) {
-                        stringResource(R.string.location_detected_summary, result.nearestRegion, distanceText)
+                        stringResource(
+                            R.string.location_detected_summary,
+                            VetLinkTextLocalizer.region(result.nearestRegion, isEnglish),
+                            distanceText,
+                        )
                     } else {
-                        stringResource(R.string.location_outside_coverage, result.closestCityName, distanceText)
+                        stringResource(
+                            R.string.location_outside_coverage,
+                            VetLinkTextLocalizer.region(result.closestCityName, isEnglish),
+                            distanceText,
+                        )
                     }
                     val accuracySuffix = result.accuracyMeters?.let { meters ->
                         stringResource(R.string.location_accuracy_approx, meters.roundToInt())
