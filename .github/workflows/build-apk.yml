@@ -87,14 +87,24 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -s app/google-services.json ]; then
-            if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+            if [ -s google-services.json ]; then
+              cp google-services.json app/google-services.json
+              echo "Copied google-services.json from repository root to app/google-services.json"
+            elif [ -s android/app/google-services.json ]; then
+              cp android/app/google-services.json app/google-services.json
+              echo "Copied android/app/google-services.json to app/google-services.json"
+            elif [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
               python3 -c '
-          import base64, json, os, pathlib
+          import base64, json, os, pathlib, re
           raw = os.environ["GOOGLE_SERVICES_JSON"].strip()
+          raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.I)
+          raw = re.sub(r"\s*```$", "", raw).strip()
           try:
               data = json.loads(raw)
           except Exception:
-              decoded = base64.b64decode("".join(raw.split())).decode("utf-8")
+              decoded = base64.b64decode("".join(raw.split())).decode("utf-8").strip()
+              decoded = re.sub(r"^```(?:json)?\s*", "", decoded, flags=re.I)
+              decoded = re.sub(r"\s*```$", "", decoded).strip()
               data = json.loads(decoded)
           pathlib.Path("app/google-services.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
           print("Restored app/google-services.json from GOOGLE_SERVICES_JSON secret")
@@ -148,6 +158,7 @@ jobs:
           fi
 
       - name: Verify APK output, signature, and Google Sign-In config
+        id: verify_apk
         shell: bash
         run: |
           set -euo pipefail
@@ -158,15 +169,19 @@ jobs:
           if [ -x "$SDK_DIR/build-tools/37.0.0/apksigner" ]; then
             "$SDK_DIR/build-tools/37.0.0/apksigner" verify --print-certs "$APK_PATH"
           fi
+          GSI_STATUS="UNKNOWN"
           if [ -x "$SDK_DIR/build-tools/37.0.0/aapt2" ]; then
-            if "$SDK_DIR/build-tools/37.0.0/aapt2" dump resources "$APK_PATH" | grep -q "string/default_web_client_id"; then
+            if "$SDK_DIR/build-tools/37.0.0/aapt2" dump resources "$APK_PATH" | grep -F "string/default_web_client_id" >/dev/null; then
+              GSI_STATUS="READY"
               echo "Google Sign-In resource default_web_client_id IS packaged inside APK."
               echo "- **Google Sign-In (`default_web_client_id`):** Present in APK" >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "::warning::default_web_client_id is NOT packaged in app-debug.apk. Add app/google-services.json or set GOOGLE_SERVICES_JSON secret."
+              GSI_STATUS="MISSING"
+              echo "::error::default_web_client_id is NOT packaged in app-debug.apk. Add app/google-services.json or set GOOGLE_SERVICES_JSON secret."
               echo "- **Google Sign-In (`default_web_client_id`):** MISSING from APK" >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
+          echo "gsi_status=$GSI_STATUS" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK as Artifact
         uses: actions/upload-artifact@v4
@@ -181,7 +196,7 @@ jobs:
         with:
           tag_name: latest-apk
           name: VetLink Android APK (Preview)
-          body: "أحدث نسخة من تطبيق VetLink بصيغة APK (موقّعة بالمفتاح الموحد لتحديث التطبيق مباشرة ودعم تسجيل الدخول بحساب Google). التزام: ${{ github.sha }}"
+          body: "أحدث نسخة من تطبيق VetLink بصيغة APK. حالة Google Sign-In داخل الحزمة: ${{ steps.verify_apk.outputs.gsi_status }}. التزام: ${{ github.sha }}"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: "true"
           fail_on_unmatched_files: true

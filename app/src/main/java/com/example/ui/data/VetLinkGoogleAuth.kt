@@ -42,6 +42,9 @@ private fun resolveDefaultWebClientId(context: Context): String? {
             appCtx.resources.getIdentifier("default_web_client_id", "string", appCtx.packageName)
         }.getOrDefault(0),
         runCatching {
+            context.resources.getIdentifier("default_web_client_id", "string", "com.example")
+        }.getOrDefault(0),
+        runCatching {
             Class.forName("com.example.R\$string").getField("default_web_client_id").getInt(null)
         }.getOrDefault(0),
     ).filter { it != 0 }.distinct()
@@ -128,8 +131,8 @@ fun onGoogleSignInClicked(
     }
     val clientId = resolveDefaultWebClientId(context) ?: run {
         onAuthError(
-            if (isEnglish) "Google Sign-In is not configured in this APK build. Add the GOOGLE_SERVICES_JSON secret in GitHub and rebuild."
-            else "تسجيل الدخول بحساب Google غير مهيأ في نسخة الـ APK هذه. أضف ملف app/google-services.json أو سر GOOGLE_SERVICES_JSON في GitHub ثم أعد بناء التطبيق.",
+            if (isEnglish) "default_web_client_id is missing inside this installed APK (${context.packageName}). Make sure app/google-services.json or GOOGLE_SERVICES_JSON is set in GitHub, re-run Build VetLink APK, and install the newly built APK."
+            else "معرّف default_web_client_id غير موجود داخل ملف APK المثبّت حاليًا (${context.packageName}). تأكد من إضافة الملف في المسار app/google-services.json (أو سر GOOGLE_SERVICES_JSON) داخل GitHub، ثم أعد تشغيل Build VetLink APK وحمّل وثبّت النسخة الجديدة.",
         )
         return
     }
