@@ -80,19 +80,42 @@ jobs:
           fi
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "Alias name:|SHA1:|SHA256:"
 
-      - name: Restore Firebase config if provided via secret
+      - name: Restore and validate Firebase config
         shell: bash
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
-          if [ ! -f app/google-services.json ]; then
+          if [ ! -s app/google-services.json ]; then
             if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
-              printf '%s\n' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-              echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON secret"
+              python3 -c '
+          import base64, json, os, pathlib
+          raw = os.environ["GOOGLE_SERVICES_JSON"].strip()
+          try:
+              data = json.loads(raw)
+          except Exception:
+              decoded = base64.b64decode("".join(raw.split())).decode("utf-8")
+              data = json.loads(decoded)
+          pathlib.Path("app/google-services.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          print("Restored app/google-services.json from GOOGLE_SERVICES_JSON secret")
+          '
             else
-              echo "::warning::app/google-services.json is missing in this repository. APK will still build, but Google Sign-In/Firestore require adding app/google-services.json or a GOOGLE_SERVICES_JSON repository secret."
+              echo "::warning::app/google-services.json is missing and GOOGLE_SERVICES_JSON secret is not set. Google Sign-In will be unavailable in this APK."
             fi
+          fi
+          if [ -s app/google-services.json ]; then
+            python3 -c '
+          import json
+          gs = json.load(open("app/google-services.json", encoding="utf-8"))
+          pkgs = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in gs.get("client", [])]
+          has_pkg = "com.aistudio.vetlink.kvrmpx" in pkgs
+          clients = [oc for c in gs.get("client", []) if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.aistudio.vetlink.kvrmpx" for oc in c.get("oauth_client", [])]
+          has_web = any(oc.get("client_type") == 3 for oc in clients)
+          has_android_sha1 = any(oc.get("client_type") == 1 and oc.get("android_info", {}).get("certificate_hash") for oc in clients)
+          print(f"Firebase config check: has_pkg={has_pkg}, has_web_oauth={has_web}, has_android_sha1={has_android_sha1}")
+          if not has_pkg or not has_web:
+              print("::warning::app/google-services.json is missing matching package_name or client_type=3 Web OAuth client; Google Sign-In will fail.")
+          '
           fi
 
       - name: Build Debug APK
@@ -124,7 +147,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Verify APK output and signature
+      - name: Verify APK output, signature, and Google Sign-In config
         shell: bash
         run: |
           set -euo pipefail
@@ -134,6 +157,15 @@ jobs:
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           if [ -x "$SDK_DIR/build-tools/37.0.0/apksigner" ]; then
             "$SDK_DIR/build-tools/37.0.0/apksigner" verify --print-certs "$APK_PATH"
+          fi
+          if [ -x "$SDK_DIR/build-tools/37.0.0/aapt2" ]; then
+            if "$SDK_DIR/build-tools/37.0.0/aapt2" dump resources "$APK_PATH" | grep -q "string/default_web_client_id"; then
+              echo "Google Sign-In resource default_web_client_id IS packaged inside APK."
+              echo "- **Google Sign-In (`default_web_client_id`):** Present in APK" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::default_web_client_id is NOT packaged in app-debug.apk. Add app/google-services.json or set GOOGLE_SERVICES_JSON secret."
+              echo "- **Google Sign-In (`default_web_client_id`):** MISSING from APK" >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
 
       - name: Upload APK as Artifact
