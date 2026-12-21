@@ -29,10 +29,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.ui.components.VetLinkBottomNavBar
 import com.example.ui.components.VetLinkNavigationSheet
 import com.example.ui.components.VetLinkTopChrome
+import androidx.credentials.CredentialManager
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetAvailabilityRepository
 import com.example.ui.data.VetProfileRecord
 import com.example.ui.data.VetServiceTier
+import com.example.ui.data.attemptAutoSignIn
+import com.example.ui.data.onGoogleSignInClicked
+import com.example.ui.data.signOutGoogle
 import com.example.ui.model.AccountRoleType
 import com.example.ui.model.AnimalScopeFilter
 import com.example.ui.model.VetLinkScreen
@@ -136,7 +140,10 @@ fun VetLinkApp(
     var cancelLocationFetch by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val coroutineScope = rememberCoroutineScope()
+    val credentialManager = remember(context) { CredentialManager.create(context) }
     var currentUser by remember { mutableStateOf(runCatching { Firebase.auth.currentUser }.getOrNull()) }
+    var isAuthLoading by remember { mutableStateOf(false) }
+    var authError by remember { mutableStateOf<String?>(null) }
     var verifiedVets by remember { mutableStateOf<List<VetProfileRecord>>(emptyList()) }
     var scheduleFeedback by remember { mutableStateOf<String?>(null) }
     var isScheduling by remember { mutableStateOf(false) }
@@ -147,8 +154,51 @@ fun VetLinkApp(
     var emergencyFeedback by remember { mutableStateOf<String?>(null) }
     var isVetEnRouteConfirmed by remember { mutableStateOf(false) }
 
+    val googleSignInFlow: () -> Unit = {
+        authError = null
+        isAuthLoading = true
+        onGoogleSignInClicked(
+            context = context,
+            credentialManager = credentialManager,
+            onAuthSuccess = {
+                isAuthLoading = false
+                authError = null
+                currentUser = runCatching { Firebase.auth.currentUser }.getOrNull()
+            },
+            onAuthError = { message ->
+                isAuthLoading = false
+                authError = message
+            },
+            scope = coroutineScope,
+            onAuthCancelled = {
+                isAuthLoading = false
+            },
+        )
+    }
+
+    val googleSignOutFlow: () -> Unit = {
+        authError = null
+        signOutGoogle(
+            credentialManager = credentialManager,
+            scope = coroutineScope,
+            onSignOutComplete = {
+                currentUser = null
+                verifiedVets = emptyList()
+            },
+        )
+    }
+
     LaunchedEffect(Unit) {
         VetLinkNotificationHelper.ensureNotificationChannel(context)
+        attemptAutoSignIn(
+            context = context,
+            credentialManager = credentialManager,
+            onAuthSuccess = {
+                currentUser = runCatching { Firebase.auth.currentUser }.getOrNull()
+            },
+            onUnauthenticated = {},
+            scope = coroutineScope,
+        )
     }
 
     DisposableEffect(Unit) {
@@ -391,6 +441,8 @@ fun VetLinkApp(
                 onMenuClick = { menuSheetOpen = true },
                 currentLanguage = currentLanguage,
                 onToggleLanguage = onToggleLanguage,
+                currentUser = currentUser,
+                onAccountClick = { currentScreen = VetLinkScreen.ACCESS },
             )
 
             when (currentScreen) {
@@ -416,6 +468,12 @@ fun VetLinkApp(
                 onOpenRequest = { currentScreen = VetLinkScreen.REQUEST },
                 onBrandClick = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
+                currentUser = currentUser,
+                isAuthLoading = isAuthLoading,
+                authError = authError,
+                onGoogleSignIn = googleSignInFlow,
+                onGoogleSignOut = googleSignOutFlow,
+                onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
             )
 
             VetLinkScreen.DIRECTORY -> VetLinkDirectoryScreen(
@@ -496,6 +554,11 @@ fun VetLinkApp(
                 onBack = { currentScreen = VetLinkScreen.HOME },
                 modifier = Modifier.weight(1f),
                 onOpenMyAnimals = { currentScreen = VetLinkScreen.MY_ANIMALS },
+                currentUser = currentUser,
+                isAuthLoading = isAuthLoading,
+                authError = authError,
+                onGoogleSignIn = googleSignInFlow,
+                onGoogleSignOut = googleSignOutFlow,
             )
 
             VetLinkScreen.MY_ANIMALS -> VetLinkAnimalProfileScreen(
@@ -584,6 +647,11 @@ fun VetLinkApp(
             isVetEnRouteConfirmed = isVetEnRouteConfirmed,
             onNavigate = { target -> currentScreen = target },
             onDismiss = { menuSheetOpen = false },
+            currentUser = currentUser,
+            isAuthLoading = isAuthLoading,
+            authError = authError,
+            onGoogleSignIn = googleSignInFlow,
+            onGoogleSignOut = googleSignOutFlow,
         )
     }
 }

@@ -352,4 +352,14 @@
     <string name="privacy_s11_body">We may update this Privacy Policy periodically to reflect new features (such as upcoming payment options like Bankak and Fawry) or legal and Google Play policy updates. The \"Last updated\" date at the top of this page reflects the latest revision.</string>
     <string name="privacy_contact_title">Contact &amp; Privacy Requests</string>
     <string name="privacy_contact_body">For questions about this Privacy Policy, how your data is protected, or to request complete deletion of your account data, please contact the VetLink administration team:\nhamza286ll@gmail.com</string>
+    <string name="google_sign_in_cta">Sign in with Google</string>
+    <string name="google_signed_in_badge">Signed in with Google</string>
+    <string name="google_sign_in_banner_title">Sign in with Google</string>
+    <string name="google_sign_in_banner_subtitle">Save your animal profiles, checkups, and track requests securely in your account.</string>
+    <string name="google_sign_out_cta">Sign Out</string>
+    <string name="cd_account_button">Account and Google Sign-In</string>
+    <string name="google_auth_active_note">Google Sign-In is active and secured via Firebase. It verifies your account identity only and does not represent professional vet verification.</string>
+    <string name="google_auth_default_user">VetLink User</string>
+    <string name="google_signed_in_welcome">Welcome, %1$s</string>
+    <string name="google_manage_account">Manage Account</string>
 </resources>

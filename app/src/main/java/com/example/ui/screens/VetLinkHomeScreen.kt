@@ -66,9 +66,11 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.components.VetLinkEmptyDirectoryEmblem
 import com.example.ui.components.VetLinkFooter
+import com.example.ui.components.VetLinkGoogleAccountBanner
 import com.example.ui.components.VetLinkHeroIllustration
 import com.example.ui.components.VetLinkNearbyAlertsCard
 import com.example.ui.components.VetResponsiveContainer
+import com.google.firebase.auth.FirebaseUser
 import com.example.ui.model.AnimalScopeFilter
 import com.example.ui.model.VetServiceCategory
 import com.example.ui.model.khartoumStateLocalities
@@ -112,6 +114,12 @@ fun VetLinkHomeScreen(
     onOpenRequest: () -> Unit,
     onBrandClick: () -> Unit,
     modifier: Modifier = Modifier,
+    currentUser: FirebaseUser? = null,
+    isAuthLoading: Boolean = false,
+    authError: String? = null,
+    onGoogleSignIn: () -> Unit = {},
+    onGoogleSignOut: () -> Unit = {},
+    onOpenMyAnimals: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier
@@ -148,6 +156,24 @@ fun VetLinkHomeScreen(
                 VetResponsiveContainer {
                     VetLinkHeroIllustration()
                 }
+            }
+        }
+
+        // 2a. Google Sign-In / Signed-in Account Banner
+        item(key = "home_google_auth") {
+            VetResponsiveContainer(
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+            ) {
+                VetLinkGoogleAccountBanner(
+                    currentUser = currentUser,
+                    isLoading = isAuthLoading,
+                    errorMessage = authError,
+                    onSignInClick = onGoogleSignIn,
+                    onSignOutClick = onGoogleSignOut,
+                    onOpenMyAnimals = if (currentUser != null) onOpenMyAnimals else null,
+                    signInButtonTag = "home_google_sign_in_button",
+                    signOutButtonTag = "home_google_sign_out_button",
+                )
             }
         }
 

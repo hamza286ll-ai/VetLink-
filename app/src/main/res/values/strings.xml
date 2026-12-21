@@ -352,5 +352,15 @@
     <string name="privacy_s11_body">قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر لتعكس أي ميزات جديدة (مثل إضافة وسائل دفع مثل بنكك وفوري، أو تحسين خدمات التواصل والخرائط) أو للالتزام بالمتطلبات القانونية وسياسات متجر Google Play. سيتم تحديث تاريخ «آخر تحديث» في أعلى هذه الصفحة عند إجراء أي تعديل جوهري.</string>
     <string name="privacy_contact_title">التواصل والاستفسارات حول الخصوصية</string>
     <string name="privacy_contact_body">إذا كان لديك أي سؤال أو ملاحظة حول سياسة الخصوصية أو طريقة حماية بياناتك، أو كنت ترغب في طلب حذف بيانات حسابك بالكامل، يمكنك التواصل مع فريق إدارة VetLink في أي وقت عبر البريد الإلكتروني الرسمي للإدارة:\nhamza286ll@gmail.com</string>
+    <string name="google_sign_in_cta">تسجيل الدخول بحساب Google</string>
+    <string name="google_signed_in_badge">متصل بحساب Google</string>
+    <string name="google_sign_in_banner_title">سجّل الدخول بحساب Google</string>
+    <string name="google_sign_in_banner_subtitle">احفظ ملفات حيواناتك وفحوصاتك وتابع طلباتك بأمان على حسابك الشخصي.</string>
+    <string name="google_sign_out_cta">تسجيل الخروج</string>
+    <string name="cd_account_button">الحساب وتسجيل الدخول بحساب Google</string>
+    <string name="google_auth_active_note">تسجيل الدخول بحساب Google مفعّل وآمن عبر Firebase، ويثبت هوية حسابك فقط ولا يمثل توثيقًا مهنيًا للطبيب.</string>
+    <string name="google_auth_default_user">مستخدم VetLink</string>
+    <string name="google_signed_in_welcome">مرحبًا، %1$s</string>
+    <string name="google_manage_account">إدارة الحساب</string>
 </resources>
 

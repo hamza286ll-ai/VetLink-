@@ -9,6 +9,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.example.R
+import com.example.ui.util.VetLinkLanguagePrefs
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -30,15 +32,9 @@ tailrec fun Context?.findActivity(): Activity? = when (this) {
 }
 
 private fun resolveDefaultWebClientId(context: Context): String? {
-    val resId = context.resources.getIdentifier(
-        "default_web_client_id",
-        "string",
-        context.packageName,
-    )
-    if (resId == 0) return null
-    return runCatching { context.getString(resId).trim() }
-        .getOrNull()
-        ?.takeIf { it.isNotEmpty() }
+    return runCatching {
+        context.getString(R.string.default_web_client_id).trim()
+    }.getOrNull()?.takeIf { it.isNotEmpty() }
 }
 
 /**
@@ -104,12 +100,19 @@ fun onGoogleSignInClicked(
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {},
 ) {
+    val isEnglish = VetLinkLanguagePrefs.load(context).isEnglish
     val activity = context.findActivity() ?: run {
-        onAuthError("تعذر تشغيل تسجيل الدخول بحساب Google بدون نافذة نشطة.")
+        onAuthError(
+            if (isEnglish) "Unable to launch Google Sign-In without an active window."
+            else "تعذر تشغيل تسجيل الدخول بحساب Google بدون نافذة نشطة.",
+        )
         return
     }
     val clientId = resolveDefaultWebClientId(context) ?: run {
-        onAuthError("إعداد Google Sign-In غير مكتمل في هذه النسخة: أضف ملف app/google-services.json في المستودع أو كـ Secret باسم GOOGLE_SERVICES_JSON ثم أعد البناء.")
+        onAuthError(
+            if (isEnglish) "Google Sign-In configuration missing: default_web_client_id not found."
+            else "إعداد تسجيل الدخول بحساب Google غير مكتمل في هذه النسخة (default_web_client_id غير متوفر).",
+        )
         return
     }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
@@ -124,7 +127,10 @@ fun onGoogleSignInClicked(
                 Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
                 onAuthSuccess()
             } else {
-                onAuthError("نوع بيانات الاعتماد غير متوقع.")
+                onAuthError(
+                    if (isEnglish) "Unexpected credential type returned."
+                    else "نوع بيانات الاعتماد المستلم غير متوقع.",
+                )
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
@@ -133,7 +139,13 @@ fun onGoogleSignInClicked(
             throw e
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "تعذر تسجيل الدخول بحساب Google.")
+            onAuthError(
+                e.localizedMessage ?: if (isEnglish) {
+                    "Could not sign in with Google."
+                } else {
+                    "تعذر تسجيل الدخول بحساب Google."
+                },
+            )
         }
     }
 }
@@ -150,7 +162,7 @@ fun signOutGoogle(
             } catch (e: Exception) {
                 Log.w("Auth", "Failed to clear credential state: ${e.message}")
             } finally {
-                Firebase.auth.signOut()
+                runCatching { Firebase.auth.signOut() }
                 onSignOutComplete()
             }
         }

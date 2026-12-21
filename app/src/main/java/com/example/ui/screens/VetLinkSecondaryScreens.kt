@@ -62,9 +62,11 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.components.VetLinkEmptyDirectoryEmblem
 import com.example.ui.components.VetLinkFooter
+import com.example.ui.components.VetLinkGoogleAccountBanner
 import com.example.ui.components.VetLinkNearbyAlertsCard
 import com.example.ui.components.VetResponsiveContainer
 import com.example.ui.components.VetServiceTierSelector
+import com.google.firebase.auth.FirebaseUser
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetPresenceStatus
 import com.example.ui.data.VetProfileRecord
@@ -987,6 +989,11 @@ fun VetLinkAccessScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenMyAnimals: () -> Unit = {},
+    currentUser: FirebaseUser? = null,
+    isAuthLoading: Boolean = false,
+    authError: String? = null,
+    onGoogleSignIn: () -> Unit = {},
+    onGoogleSignOut: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val isEnglish = LocalAppLanguage.current.isEnglish
@@ -1074,6 +1081,17 @@ fun VetLinkAccessScreen(
                             )
                         }
 
+                        VetLinkGoogleAccountBanner(
+                            currentUser = currentUser,
+                            isLoading = isAuthLoading,
+                            errorMessage = authError,
+                            onSignInClick = onGoogleSignIn,
+                            onSignOutClick = onGoogleSignOut,
+                            onOpenMyAnimals = if (role == AccountRoleType.OWNER && currentUser != null) onOpenMyAnimals else null,
+                            signInButtonTag = "access_google_sign_in_button",
+                            signOutButtonTag = "access_google_sign_out_button",
+                        )
+
                         Surface(
                             shape = RoundedCornerShape(14.dp),
                             color = VetCanvas,
@@ -1091,8 +1109,7 @@ fun VetLinkAccessScreen(
                                     modifier = Modifier.size(19.dp),
                                 )
                                 Text(
-                                    text = if (isEnglish) "Signing in verifies your account identity only and does not represent professional verification."
-                                    else "تسجيل الدخول يثبت هوية الحساب فقط ولا يمثل توثيقًا مهنيًا. يتفعل الدخول الفعلي فور ربط خادم VetLink المعتمد.",
+                                    text = stringResource(R.string.google_auth_active_note),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = VetTextSecondary,
                                 )

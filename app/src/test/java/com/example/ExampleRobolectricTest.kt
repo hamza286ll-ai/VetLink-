@@ -263,4 +263,27 @@ class ExampleRobolectricTest {
       com.example.ui.util.VetLinkLanguagePrefs.save(context, com.example.ui.util.AppLanguage.AR)
     }
   }
+
+  @Test
+  fun `google sign in button is accessible from header account screen menu and home`() {
+    val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+    // Home screen banner
+    composeTestRule.onNode(verticalScroll)
+      .performScrollToNode(hasTestTag("home_google_sign_in_button"))
+    composeTestRule.onNodeWithTag("home_google_sign_in_button").assertExists()
+
+    // Header account button -> Account screen Google Sign-In button
+    composeTestRule.onNodeWithTag("header_account_button").assertExists().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("access_google_sign_in_button")
+      .performScrollTo()
+      .assertExists()
+
+    // Navigation menu sheet Google Sign-In button
+    composeTestRule.onNodeWithTag("header_menu_button").performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("nav_google_sign_in_button")
+      .performScrollTo()
+      .assertExists()
+  }
 }

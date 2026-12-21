@@ -26,11 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Language
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
+import com.google.firebase.auth.FirebaseUser
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -329,6 +332,8 @@ fun VetLinkTopChrome(
     onMenuClick: () -> Unit = {},
     currentLanguage: AppLanguage = LocalAppLanguage.current,
     onToggleLanguage: () -> Unit = {},
+    currentUser: FirebaseUser? = null,
+    onAccountClick: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         // Dark navy Khartoum & Omdurman top strip (matching Screenshot 1)
@@ -433,6 +438,28 @@ fun VetLinkTopChrome(
                         }
 
                         IconButton(
+                            onClick = onAccountClick,
+                            modifier = Modifier.testTag("header_account_button"),
+                        ) {
+                            Box(contentAlignment = Alignment.TopEnd) {
+                                Icon(
+                                    imageVector = if (currentUser != null) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle,
+                                    contentDescription = stringResource(R.string.cd_account_button),
+                                    tint = if (currentUser != null) VetTeal else VetNavy,
+                                    modifier = Modifier.size(25.dp),
+                                )
+                                if (currentUser != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(VetTealBright),
+                                    )
+                                }
+                            }
+                        }
+
+                        IconButton(
                             onClick = onMenuClick,
                             modifier = Modifier.testTag("header_menu_button"),
                         ) {
@@ -458,6 +485,11 @@ fun VetLinkNavigationSheet(
     isVetEnRouteConfirmed: Boolean,
     onNavigate: (VetLinkScreen) -> Unit,
     onDismiss: () -> Unit,
+    currentUser: FirebaseUser? = null,
+    isAuthLoading: Boolean = false,
+    authError: String? = null,
+    onGoogleSignIn: () -> Unit = {},
+    onGoogleSignOut: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -492,6 +524,23 @@ fun VetLinkNavigationSheet(
             Spacer(modifier = Modifier.height(6.dp))
             HorizontalDivider(color = VetDivider)
             Spacer(modifier = Modifier.height(6.dp))
+
+            VetLinkGoogleAccountBanner(
+                currentUser = currentUser,
+                isLoading = isAuthLoading,
+                errorMessage = authError,
+                onSignInClick = {
+                    onGoogleSignIn()
+                },
+                onSignOutClick = onGoogleSignOut,
+                onManageAccount = {
+                    onNavigate(VetLinkScreen.ACCESS)
+                    onDismiss()
+                },
+                signInButtonTag = "nav_google_sign_in_button",
+                signOutButtonTag = "nav_google_sign_out_button",
+            )
+            Spacer(modifier = Modifier.height(4.dp))
 
             NavSheetItem(
                 label = stringResource(R.string.menu_home),
