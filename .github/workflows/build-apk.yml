@@ -81,20 +81,35 @@ jobs:
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "Alias name:|SHA1:|SHA256:"
 
       - name: Restore and validate Firebase config
+        id: firebase_cfg
         shell: bash
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           set -euo pipefail
-          if [ ! -s app/google-services.json ]; then
-            if [ -s google-services.json ]; then
-              cp google-services.json app/google-services.json
-              echo "Copied google-services.json from repository root to app/google-services.json"
-            elif [ -s android/app/google-services.json ]; then
-              cp android/app/google-services.json app/google-services.json
-              echo "Copied android/app/google-services.json to app/google-services.json"
-            elif [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
-              python3 -c '
+          CFG_SOURCE="NOT_FOUND"
+          echo "Files in app/:"
+          ls -la app/ || true
+          echo "Matching google-services files in repo (excluding build/.gradle):"
+          find . -maxdepth 4 -not -path "./.git/*" -not -path "*/build/*" -not -path "./.gradle/*" -iname "*google*service*" || true
+
+          if [ -s app/google-services.json ]; then
+            CFG_SOURCE="REPO_APP_DIR"
+            echo "Found app/google-services.json in repository."
+          elif [ -s google-services.json ]; then
+            cp google-services.json app/google-services.json
+            CFG_SOURCE="COPIED_FROM_ROOT"
+            echo "Copied google-services.json from repository root to app/google-services.json"
+          elif [ -s android/app/google-services.json ]; then
+            cp android/app/google-services.json app/google-services.json
+            CFG_SOURCE="COPIED_FROM_ANDROID_APP"
+            echo "Copied android/app/google-services.json to app/google-services.json"
+          elif [ -s app/src/google-services.json ]; then
+            cp app/src/google-services.json app/google-services.json
+            CFG_SOURCE="COPIED_FROM_APP_SRC"
+            echo "Copied app/src/google-services.json to app/google-services.json"
+          elif [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+            python3 -c '
           import base64, json, os, pathlib, re
           raw = os.environ["GOOGLE_SERVICES_JSON"].strip()
           raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.I)
@@ -109,6 +124,13 @@ jobs:
           pathlib.Path("app/google-services.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
           print("Restored app/google-services.json from GOOGLE_SERVICES_JSON secret")
           '
+            CFG_SOURCE="GITHUB_SECRET"
+          else
+            FOUND_OTHER="$(find . -maxdepth 4 -not -path "./.git/*" -not -path "*/build/*" -not -path "./.gradle/*" -iname "google-services*.json" | head -n 1 || true)"
+            if [ -n "$FOUND_OTHER" ]; then
+              cp "$FOUND_OTHER" app/google-services.json
+              CFG_SOURCE="COPIED_FROM_MATCH"
+              echo "Copied $FOUND_OTHER to app/google-services.json"
             else
               echo "::warning::app/google-services.json is missing and GOOGLE_SERVICES_JSON secret is not set. Google Sign-In will be unavailable in this APK."
             fi
@@ -127,6 +149,8 @@ jobs:
               print("::warning::app/google-services.json is missing matching package_name or client_type=3 Web OAuth client; Google Sign-In will fail.")
           '
           fi
+          echo "cfg_source=$CFG_SOURCE" >> "$GITHUB_OUTPUT"
+          echo "- **Firebase config source:** \`$CFG_SOURCE\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build Debug APK
         shell: bash
@@ -165,13 +189,32 @@ jobs:
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK_PATH"
           ls -lh "$APK_PATH"
+          unzip -tq "$APK_PATH"
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          if [ -x "$SDK_DIR/build-tools/37.0.0/apksigner" ]; then
-            "$SDK_DIR/build-tools/37.0.0/apksigner" verify --print-certs "$APK_PATH"
+          BT_DIR="$SDK_DIR/build-tools/37.0.0"
+          if [ -x "$BT_DIR/apksigner" ] && [ -f debug.keystore ]; then
+            "$BT_DIR/apksigner" sign \
+              --ks debug.keystore \
+              --ks-pass pass:android \
+              --ks-key-alias androiddebugkey \
+              --key-pass pass:android \
+              --min-sdk-version 21 \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              "$APK_PATH"
+            rm -f "${APK_PATH}.idsig"
+          fi
+          if [ -x "$BT_DIR/zipalign" ]; then
+            "$BT_DIR/zipalign" -c -P 16 4 "$APK_PATH"
+            echo "APK 16KB zipalign check PASSED."
+          fi
+          if [ -x "$BT_DIR/apksigner" ]; then
+            "$BT_DIR/apksigner" verify --min-sdk-version 21 --print-certs "$APK_PATH"
           fi
           GSI_STATUS="UNKNOWN"
-          if [ -x "$SDK_DIR/build-tools/37.0.0/aapt2" ]; then
-            if "$SDK_DIR/build-tools/37.0.0/aapt2" dump resources "$APK_PATH" | grep -F "string/default_web_client_id" >/dev/null; then
+          if [ -x "$BT_DIR/aapt2" ]; then
+            if "$BT_DIR/aapt2" dump resources "$APK_PATH" | grep -F "string/default_web_client_id" >/dev/null; then
               GSI_STATUS="READY"
               echo "Google Sign-In resource default_web_client_id IS packaged inside APK."
               echo "- **Google Sign-In (`default_web_client_id`):** Present in APK" >> "$GITHUB_STEP_SUMMARY"
@@ -196,7 +239,7 @@ jobs:
         with:
           tag_name: latest-apk
           name: VetLink Android APK (Preview)
-          body: "أحدث نسخة من تطبيق VetLink بصيغة APK. حالة Google Sign-In داخل الحزمة: ${{ steps.verify_apk.outputs.gsi_status }}. التزام: ${{ github.sha }}"
+          body: "أحدث نسخة من تطبيق VetLink بصيغة APK. حالة Google Sign-In داخل الحزمة: ${{ steps.verify_apk.outputs.gsi_status }} (المصدر: ${{ steps.firebase_cfg.outputs.cfg_source }}). التزام: ${{ github.sha }}"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: "true"
           fail_on_unmatched_files: true
