@@ -63,14 +63,19 @@ jobs:
 
       - name: Restore project debug keystore for consistent APK signing
         shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
               tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
               echo "Restored debug.keystore from debug.keystore.base64"
+            elif [ -n "${DEBUG_KEYSTORE_BASE64:-}" ]; then
+              printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > debug.keystore
+              echo "Restored debug.keystore from DEBUG_KEYSTORE_BASE64 secret"
             else
-              echo "::warning::debug.keystore.base64 not found; generating a temporary debug keystore"
+              echo "::warning::debug.keystore.base64 file and DEBUG_KEYSTORE_BASE64 secret are missing; generating a temporary debug keystore (SHA-1 will change every build and break updates / Google Sign-In!)"
               keytool -genkeypair \
                 -keystore debug.keystore \
                 -storepass android \
@@ -202,8 +207,8 @@ jobs:
               --ks-pass pass:android \
               --ks-key-alias androiddebugkey \
               --key-pass pass:android \
-              --min-sdk-version 21 \
-              --v1-signing-enabled true \
+              --min-sdk-version 24 \
+              --v1-signing-enabled false \
               --v2-signing-enabled true \
               --v3-signing-enabled true \
               "$APK_PATH"
@@ -214,7 +219,7 @@ jobs:
             echo "APK 16KB zipalign check PASSED."
           fi
           if [ -x "$BT_DIR/apksigner" ]; then
-            "$BT_DIR/apksigner" verify --min-sdk-version 21 --print-certs "$APK_PATH"
+            "$BT_DIR/apksigner" verify --min-sdk-version 24 --print-certs "$APK_PATH"
           fi
           GSI_STATUS="UNKNOWN"
           if [ -x "$BT_DIR/aapt2" ]; then
