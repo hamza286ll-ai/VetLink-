@@ -298,6 +298,8 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
                 "ownerLatitude" to ownerLatitude.coerceIn(-90.0, 90.0),
                 "ownerLongitude" to ownerLongitude.coerceIn(-180.0, 180.0),
                 "status" to if (scheduledForTomorrow9Am) "scheduled" else "open",
+                "vetConfirmedEnRoute" to false,
+                "vetPriceNote" to "",
                 "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp(),
             )
@@ -339,5 +341,90 @@ class VetAvailabilityRepository(private val db: FirebaseFirestore) {
                     throw error
                 },
         )
+    }
+
+    /**
+     * Queries strictly requests assigned to the authenticated veterinarian
+     * to match firestore.rules `allow list` predicate (`resource.data.assignedVetId == request.auth.uid`).
+     */
+    fun observeAssignedRequests(): Flow<List<ServiceRequestRecord>> = flow {
+        val uid = requireUserId()
+        val path = "requests"
+        emitAll(
+            db.collection("requests")
+                .whereEqualTo("assignedVetId", uid)
+                .snapshots()
+                .map { snapshot ->
+                    snapshot.toObjects(ServiceRequestRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                }
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    val ex = firestoreError ?: (error as? Exception)
+                    if (ex != null && auth.currentUser?.uid == uid) {
+                        handleFirestoreError(ex, OperationType.LIST, path)
+                    }
+                    throw error
+                },
+        )
+    }
+
+    /**
+     * Assigned veterinarian confirms they are on the way and sends the final service price to the client.
+     */
+    suspend fun confirmEnRouteAndSendPrice(
+        requestId: String,
+        serviceTier: VetServiceTier,
+        finalPriceSdg: Int,
+        vetPriceNote: String = "",
+    ): Result<Unit> {
+        var docPath = "requests/$requestId"
+        return try {
+            requireUserId()
+            require(requestId.isNotBlank()) { "Request ID is required." }
+            val safePrice = finalPriceSdg.coerceIn(serviceTier.minPriceSdg, serviceTier.maxPriceSdg)
+            val ref = db.collection("requests").document(requestId)
+            docPath = ref.path
+            ref.update(
+                mapOf(
+                    "status" to "accepted",
+                    "quotedPriceSdg" to safePrice.toLong(),
+                    "vetConfirmedEnRoute" to true,
+                    "vetPriceNote" to vetPriceNote.trim().take(200),
+                    "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docPath)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun markRequestCompleted(requestId: String): Result<Unit> {
+        var docPath = "requests/$requestId"
+        return try {
+            requireUserId()
+            require(requestId.isNotBlank()) { "Request ID is required." }
+            val ref = db.collection("requests").document(requestId)
+            docPath = ref.path
+            ref.update(
+                mapOf(
+                    "status" to "completed",
+                    "updatedAt" to FieldValue.serverTimestamp(),
+                ),
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docPath)
+            Result.failure(e)
+        }
     }
 }

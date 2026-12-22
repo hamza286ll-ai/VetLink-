@@ -99,7 +99,7 @@
       privacyLink: "سياسة الخصوصية",
       contactLink: "تواصل مع الإدارة",
       footerLocations: "ولاية الخرطوم: الخرطوم · أم درمان · بحري · شرق النيل · كرري · أمبدة · جبل أولياء",
-      footerCopyright: "© 2026 بيطري — جميع الحقوق محفوظة",
+      footerCopyright: "بيطري™ 2026 — جميع الحقوق محفوظة",
       privacyTitle: "سياسة الخصوصية",
       privacyBody1:
         "يحترم تطبيق بيطري خصوصيتك بالكامل. تُحفظ بيانات حيواناتك وسجل الفحوصات وإشعارات الدفع بشكل خاص وآمن داخل Firebase Firestore عبر تسجيل الدخول بحساب Google، ولا يتم بيع بياناتك أو مشاركتها مع أي جهة إعلانية.",
@@ -206,7 +206,7 @@
       privacyLink: "Privacy Policy",
       contactLink: "Contact Admin",
       footerLocations: "Khartoum State: Khartoum · Omdurman · Bahri · East Nile · Karari · Ombada · Jabal Awliya",
-      footerCopyright: "© 2026 Baitari — All rights reserved",
+      footerCopyright: "Baitari™ 2026 — All rights reserved",
       privacyTitle: "Privacy Policy",
       privacyBody1:
         "Baitari respects your privacy. Animal profiles, checkup logs, and payment receipts are stored privately in Firebase Firestore under your Google account and are never sold or shared with ad networks.",

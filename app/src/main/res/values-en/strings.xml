@@ -49,7 +49,7 @@
     <string name="footer_tagline">Bringing veterinary care closer to you and connecting animal owners with verified providers.</string>
     <string name="footer_locations">Khartoum State · Khartoum · Omdurman · Bahri · East Nile · Karari · Ombada · Jabal Awliya</string>
     <string name="footer_status">Platform in preparation — no verified listings yet.</string>
-    <string name="footer_copyright">© 2026 Baitari</string>
+    <string name="footer_copyright">Baitari™ 2026</string>
     <string name="footer_closing">Care starts with a clear step.</string>
     <string name="footer_privacy_link">Privacy Policy</string>
     <string name="cd_open_menu">Open menu</string>
@@ -416,4 +416,20 @@
     <string name="status_rejected">Rejected</string>
     <string name="cd_hero_animals">Illustration of pets and farm animals cared for by Baitari</string>
     <string name="cd_khartoum_skyline">Aqua-teal Khartoum skyline and Nile bridge banner</string>
+    <string name="vet_incoming_title">Incoming Requests &amp; Arrival Confirmation</string>
+    <string name="vet_incoming_subtitle">Set the final service price and confirm you are on the way so the client can pay.</string>
+    <string name="vet_incoming_empty">No active requests assigned to you yet. New owner requests will appear here so you can confirm arrival and send your price.</string>
+    <string name="vet_incoming_price_label">Final service price (SDG)</string>
+    <string name="vet_incoming_note_label">Note for owner (optional)</string>
+    <string name="vet_incoming_note_placeholder">e.g. On my way, arriving in 20 minutes</string>
+    <string name="vet_incoming_confirm_send_button">Confirm Arrival &amp; Send Price</string>
+    <string name="vet_incoming_sent_badge">Arrival confirmed &amp; price sent: %1$s</string>
+    <string name="vet_incoming_complete_button">Mark Visit Completed</string>
+    <string name="tracking_send_request_cta">Send Request to Vet for Confirmation &amp; Price</string>
+    <string name="tracking_waiting_vet_title">Waiting for vet confirmation &amp; price</string>
+    <string name="tracking_waiting_vet_body">Your request was sent to %1$s. Once the vet confirms arrival and sends the final price, payment details will unlock automatically.</string>
+    <string name="tracking_vet_confirmed_title">Vet confirmed arrival &amp; sent final price</string>
+    <string name="tracking_vet_confirmed_amount">Amount due: %1$s</string>
+    <string name="tracking_request_sent_msg">Request sent to the vet. Waiting for arrival confirmation and final price.</string>
+    <string name="tracking_sign_in_to_request">Sign in with Google first to send a request to this vet.</string>
 </resources>

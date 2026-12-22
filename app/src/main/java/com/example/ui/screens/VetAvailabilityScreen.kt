@@ -64,11 +64,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
+import com.example.ui.components.VetIncomingRequestsCard
 import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetPayoutPricingCard
 import com.example.ui.components.VetResponsiveContainer
 import com.example.ui.data.AutoOffTimerMode
 import com.example.ui.data.FirestoreUiState
+import com.example.ui.data.ServiceRequestRecord
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetAvailabilityRepository
 import com.example.ui.data.VetAvailabilityViewModel
@@ -324,6 +326,7 @@ private fun VetAvailabilityDashboardBody(
 ) {
     val isEnglish = LocalAppLanguage.current.isEnglish
     val profileState by viewModel.vetProfileState.collectAsStateWithLifecycle()
+    val incomingRequestsState by viewModel.incomingRequestsState.collectAsStateWithLifecycle()
     val timerMode by viewModel.selectedTimerMode.collectAsStateWithLifecycle()
     val isMutating by viewModel.isMutating.collectAsStateWithLifecycle()
     val actionMessage by viewModel.actionMessage.collectAsStateWithLifecycle()
@@ -601,6 +604,26 @@ private fun VetAvailabilityDashboardBody(
                     }
                 }
             }
+
+            val incomingRequests = (incomingRequestsState as? FirestoreUiState.Success<List<ServiceRequestRecord>>)?.data.orEmpty()
+
+            // Incoming client requests where the vet sets price, confirms arrival, and sends quote
+            VetIncomingRequestsCard(
+                requests = incomingRequests,
+                vet = vet,
+                isMutating = isMutating,
+                onConfirmAndSendPrice = { reqId, tier, finalPrice, note ->
+                    viewModel.confirmArrivalAndSendPrice(
+                        requestId = reqId,
+                        serviceTier = tier,
+                        finalPriceSdg = finalPrice,
+                        vetPriceNote = note,
+                    )
+                },
+                onCompleteRequest = { reqId ->
+                    viewModel.completeAssignedRequest(reqId)
+                },
+            )
 
             // Vet Direct Payout Account & Capped Exam Pricing Card
             VetPayoutPricingCard(

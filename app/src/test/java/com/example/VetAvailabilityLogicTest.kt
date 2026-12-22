@@ -128,20 +128,20 @@ class VetAvailabilityLogicTest {
 
     @Test
     fun `validateServicePrice enforces fair min and max caps for every tier`() {
-        // Routine: 6,000 - 20,000
+        // Routine: 6,000 - 100,000
         assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "5999") is PriceValidationResult.Invalid)
-        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "25000") is PriceValidationResult.Invalid)
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "100001") is PriceValidationResult.Invalid)
         assertEquals(
-            PriceValidationResult.Valid(12000),
-            VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "12,000"),
+            PriceValidationResult.Valid(65000),
+            VetAvailabilityLogic.validateServicePrice(VetServiceTier.ROUTINE, "65,000"),
         )
 
-        // Emergency: 15,000 - 45,000
+        // Emergency: 15,000 - 250,000
         assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "14999") is PriceValidationResult.Invalid)
-        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "45001") is PriceValidationResult.Invalid)
+        assertTrue(VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "250001") is PriceValidationResult.Invalid)
         assertEquals(
-            PriceValidationResult.Valid(30000),
-            VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "30000"),
+            PriceValidationResult.Valid(120000),
+            VetAvailabilityLogic.validateServicePrice(VetServiceTier.EMERGENCY, "120000"),
         )
     }
 

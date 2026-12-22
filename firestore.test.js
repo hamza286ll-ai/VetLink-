@@ -194,16 +194,43 @@ test('Firestore security rules for VetLink availability and requests', async (t)
       );
     });
 
-    await t.test('assigned vet can accept and complete request, then terminal lock applies', async () => {
+    await t.test('assigned vet can confirm arrival, send raised final price, and complete request', async () => {
       const now = new Date();
       await assertSucceeds(
         ownerDb.collection('requests').doc('req_2').set(
-          baseRequestDoc('owner_1', { status: 'open', assignedVetId: 'vet_1' })
+          baseRequestDoc('owner_1', {
+            status: 'open',
+            assignedVetId: 'vet_1',
+            vetConfirmedEnRoute: false,
+            vetPriceNote: '',
+          })
         )
       );
+      // Over raised cap (250,000) must fail
+      await assertFails(
+        vet1Db.collection('requests').doc('req_2').update({
+          status: 'accepted',
+          quotedPriceSdg: 300000,
+          vetConfirmedEnRoute: true,
+          vetPriceNote: 'مبلغ أعلى من السقف',
+          updatedAt: now,
+        })
+      );
+      // Valid raised price sent by assigned vet
       await assertSucceeds(
         vet1Db.collection('requests').doc('req_2').update({
           status: 'accepted',
+          quotedPriceSdg: 85000,
+          vetConfirmedEnRoute: true,
+          vetPriceNote: 'في الطريق إليك خلال 20 دقيقة',
+          updatedAt: now,
+        })
+      );
+      // Owner cannot tamper with quotedPriceSdg
+      await assertFails(
+        ownerDb.collection('requests').doc('req_2').update({
+          status: 'cancelled',
+          quotedPriceSdg: 1000,
           updatedAt: now,
         })
       );

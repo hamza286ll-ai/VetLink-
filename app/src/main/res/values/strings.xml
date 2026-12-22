@@ -46,7 +46,7 @@
     <string name="footer_tagline">نقرّب الرعاية البيطرية إليك، ونوصل أصحاب الحيوانات بمقدمي الخدمات.</string>
     <string name="footer_locations">ولاية الخرطوم · الخرطوم · أم درمان · بحري · شرق النيل · كرري · أمبدة · جبل أولياء</string>
     <string name="footer_status">منصة في طور الإعداد — لا توجد إدراجات موثقة بعد.</string>
-    <string name="footer_copyright">© 2026 بيطري</string>
+    <string name="footer_copyright">بيطري™ 2026</string>
     <string name="footer_closing">الرعاية تبدأ بخطوة واضحة.</string>
     <string name="cd_open_menu">فتح القائمة</string>
     <string name="cd_close_menu">إغلاق القائمة</string>
@@ -416,5 +416,21 @@
     <string name="status_rejected">مرفوض</string>
     <string name="cd_hero_animals">رسم توضيحي للحيوانات الأليفة وحيوانات المزرعة مع بيطري</string>
     <string name="cd_khartoum_skyline">مشهد لأفق ولاية الخرطوم وجسر النيل بالألوان المائية الفيروزية</string>
+    <string name="vet_incoming_title">الطلبات الواردة وتأكيد القدوم</string>
+    <string name="vet_incoming_subtitle">حدّد سعر الخدمة النهائي، وأكّد قدومك لإرساله للعميل قبل الدفع.</string>
+    <string name="vet_incoming_empty">لا توجد طلبات جديدة مسندة إليك حاليًا. عند اختيارك من عميل ستظهر هنا لتأكيد قدومك وإرسال السعر.</string>
+    <string name="vet_incoming_price_label">السعر النهائي للخدمة (ج.س)</string>
+    <string name="vet_incoming_note_label">ملاحظة للعميل (اختياري)</string>
+    <string name="vet_incoming_note_placeholder">مثال: في الطريق إليك خلال 20 دقيقة</string>
+    <string name="vet_incoming_confirm_send_button">تأكيد القدوم وإرسال السعر</string>
+    <string name="vet_incoming_sent_badge">تم تأكيد قدومك وإرسال السعر: %1$s</string>
+    <string name="vet_incoming_complete_button">إنهاء الزيارة (مكتمل)</string>
+    <string name="tracking_send_request_cta">إرسال الطلب للطبيب لتأكيد القدوم والسعر</string>
+    <string name="tracking_waiting_vet_title">بانتظار تأكيد الطبيب وإرسال السعر</string>
+    <string name="tracking_waiting_vet_body">تم إرسال طلبك إلى %1$s. سيقوم الطبيب بتأكيد قدومه وإرسال السعر النهائي لتظهر لك حسابات الدفع فورًا.</string>
+    <string name="tracking_vet_confirmed_title">أكّد الطبيب قدومه وأرسل السعر النهائي</string>
+    <string name="tracking_vet_confirmed_amount">المبلغ المطلوب للدفع: %1$s</string>
+    <string name="tracking_request_sent_msg">تم إرسال طلبك للطبيب بنجاح. بانتظار تأكيد قدومه وإرسال السعر.</string>
+    <string name="tracking_sign_in_to_request">سجّل الدخول بحساب Google أولًا لإرسال الطلب للطبيب.</string>
 </resources>
 

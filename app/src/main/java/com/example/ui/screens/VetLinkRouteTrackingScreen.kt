@@ -79,6 +79,7 @@ import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetLinkOfflineRouteMap
 import com.example.ui.components.VetLinkOsmRouteMap
 import com.example.ui.components.VetResponsiveContainer
+import com.example.ui.data.ServiceRequestRecord
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetProfileRecord
 import com.example.ui.data.VetServiceTier
@@ -125,6 +126,10 @@ fun VetLinkRouteTrackingScreen(
     selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     selectedVetRecord: VetProfileRecord? = null,
     emergencyDistanceKm: Double? = null,
+    activeServiceRequest: ServiceRequestRecord? = null,
+    isCreatingRequest: Boolean = false,
+    requestFeedback: String? = null,
+    onSendRequestToVet: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -722,7 +727,11 @@ fun VetLinkRouteTrackingScreen(
                     selectedVetName = selectedVetName,
                     selectedServiceTier = selectedServiceTier,
                     selectedVetRecord = selectedVetRecord,
-                    isConfirmed = isVetEnRouteConfirmed,
+                    activeServiceRequest = activeServiceRequest,
+                    isCreatingRequest = isCreatingRequest,
+                    requestFeedback = requestFeedback,
+                    onSendRequestToVet = onSendRequestToVet,
+                    isConfirmed = isVetEnRouteConfirmed || activeServiceRequest?.vetConfirmedEnRoute == true,
                     copiedAccountId = copiedAccountId,
                     onConfirm = {
                         onConfirmVetEnRoute()
@@ -945,6 +954,10 @@ private fun VetEnRouteConfirmationCard(
     selectedVetName: String?,
     selectedServiceTier: VetServiceTier,
     selectedVetRecord: VetProfileRecord?,
+    activeServiceRequest: ServiceRequestRecord?,
+    isCreatingRequest: Boolean,
+    requestFeedback: String?,
+    onSendRequestToVet: () -> Unit,
     isConfirmed: Boolean,
     copiedAccountId: String?,
     onConfirm: () -> Unit,
@@ -956,15 +969,33 @@ private fun VetEnRouteConfirmationCard(
     val isEnglish = LocalAppLanguage.current.isEnglish
     val vetDisplayName = selectedVetName?.takeIf { it.isNotBlank() }
         ?: stringResource(R.string.confirm_vet_default_name)
+    val vetConfirmedQuote = activeServiceRequest?.vetConfirmedEnRoute == true ||
+        activeServiceRequest?.status == "accepted"
+    val awaitingVetResponse = activeServiceRequest != null &&
+        !vetConfirmedQuote &&
+        activeServiceRequest.status in listOf("open", "scheduled")
+    val displayedPriceSdg = activeServiceRequest
+        ?.takeIf { it.quotedPriceSdg > 0L }
+        ?.quotedPriceSdg?.toInt()
+        ?: selectedVetRecord?.priceForTier(selectedServiceTier)
+        ?: selectedServiceTier.defaultPriceSdg
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
-            color = if (isConfirmed) VetOliveTint else VetSurface,
+            color = when {
+                isConfirmed -> VetOliveTint
+                awaitingVetResponse -> VetMintSoft
+                else -> VetSurface
+            },
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isConfirmed) VetOliveAccent.copy(alpha = 0.5f) else VetCardBorder,
+                color = when {
+                    isConfirmed -> VetOliveAccent.copy(alpha = 0.5f)
+                    awaitingVetResponse -> VetTeal.copy(alpha = 0.55f)
+                    else -> VetCardBorder
+                },
             ),
         ) {
             Column(
@@ -984,7 +1015,12 @@ private fun VetEnRouteConfirmationCard(
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = stringResource(
-                                if (isConfirmed) R.string.confirm_vet_done_title else R.string.confirm_vet_section_title,
+                                when {
+                                    vetConfirmedQuote -> R.string.tracking_vet_confirmed_title
+                                    isConfirmed -> R.string.confirm_vet_done_title
+                                    awaitingVetResponse -> R.string.tracking_waiting_vet_title
+                                    else -> R.string.confirm_vet_section_title
+                                },
                             ),
                             style = MaterialTheme.typography.titleMedium,
                             color = VetNavy,
@@ -1007,14 +1043,17 @@ private fun VetEnRouteConfirmationCard(
                         if (selectedServiceTier.isEmergency) VetError.copy(alpha = 0.35f) else VetMintBorder,
                     ),
                 ) {
-                    val tierSummary = if (selectedVetRecord != null) {
-                        stringResource(
+                    val tierSummary = when {
+                        vetConfirmedQuote -> stringResource(
+                            R.string.tracking_vet_confirmed_amount,
+                            VetLinkTextLocalizer.sdg(displayedPriceSdg, isEnglish),
+                        )
+                        selectedVetRecord != null -> stringResource(
                             R.string.selected_tier_summary,
                             selectedServiceTier.displayTitle(isEnglish),
-                            VetLinkTextLocalizer.sdg(selectedVetRecord.priceForTier(selectedServiceTier), isEnglish),
+                            VetLinkTextLocalizer.sdg(displayedPriceSdg, isEnglish),
                         )
-                    } else {
-                        stringResource(
+                        else -> stringResource(
                             R.string.selected_tier_cap_summary,
                             selectedServiceTier.displayTitle(isEnglish),
                             VetLinkTextLocalizer.sdg(selectedServiceTier.minPriceSdg, isEnglish),
@@ -1032,34 +1071,78 @@ private fun VetEnRouteConfirmationCard(
                     )
                 }
 
-                if (!isConfirmed) {
+                if (vetConfirmedQuote && !activeServiceRequest?.vetPriceNote.isNullOrBlank()) {
                     Text(
-                        text = stringResource(R.string.confirm_vet_hint),
+                        text = activeServiceRequest?.vetPriceNote.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VetNavy,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+
+                if (awaitingVetResponse) {
+                    Text(
+                        text = stringResource(R.string.tracking_waiting_vet_body, vetDisplayName),
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextSecondary,
                     )
-                    Button(
-                        onClick = onConfirm,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 50.dp)
-                            .testTag("confirm_vet_en_route_button"),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = VetTeal,
-                            contentColor = Color.White,
-                        ),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CheckCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                } else if (!isConfirmed) {
+                    if (selectedVetRecord != null) {
+                        Button(
+                            onClick = onSendRequestToVet,
+                            enabled = !isCreatingRequest,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 50.dp)
+                                .testTag("send_request_to_vet_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = VetTeal,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.tracking_send_request_cta),
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        if (requestFeedback != null) {
+                            Text(
+                                text = requestFeedback,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VetTealDeep,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    } else {
                         Text(
-                            text = stringResource(R.string.confirm_vet_button),
-                            fontWeight = FontWeight.Bold,
+                            text = stringResource(R.string.confirm_vet_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VetTextSecondary,
                         )
+                        Button(
+                            onClick = onConfirm,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 50.dp)
+                                .testTag("confirm_vet_en_route_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = VetTeal,
+                                contentColor = Color.White,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.CheckCircle,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.confirm_vet_button),
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
                     }
                 } else {
                     Row(
@@ -1089,20 +1172,22 @@ private fun VetEnRouteConfirmationCard(
                                 fontWeight = FontWeight.Bold,
                             )
                         }
-                        OutlinedButton(
-                            onClick = onReset,
-                            modifier = Modifier
-                                .weight(0.8f)
-                                .heightIn(min = 48.dp)
-                                .testTag("reset_vet_confirmation_button"),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, VetCardBorder),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.confirm_vet_reset),
-                                color = VetNavy,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
+                        if (!vetConfirmedQuote) {
+                            OutlinedButton(
+                                onClick = onReset,
+                                modifier = Modifier
+                                    .weight(0.8f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("reset_vet_confirmation_button"),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, VetCardBorder),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.confirm_vet_reset),
+                                    color = VetNavy,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                         }
                     }
                 }
@@ -1124,7 +1209,7 @@ private fun VetEnRouteConfirmationCard(
                     DirectVetPayoutCard(
                         vet = selectedVetRecord,
                         serviceTier = selectedServiceTier,
-                        quotedPriceSdg = selectedVetRecord.priceForTier(selectedServiceTier),
+                        quotedPriceSdg = displayedPriceSdg,
                         isCopied = copiedAccountId == "direct_vet_${selectedVetRecord.id}",
                         onCopy = onCopyDirectVetAccount,
                     )

@@ -52,8 +52,8 @@ enum class VetServiceTier(
         arabicTitle = "فحوصات ولقاحات",
         arabicSubtitle = "فحص عام، تطعيمات ولقاحات ووقاية للحيوان أو القطيع",
         minPriceSdg = 6_000,
-        maxPriceSdg = 20_000,
-        defaultPriceSdg = 12_000,
+        maxPriceSdg = 100_000,
+        defaultPriceSdg = 15_000,
         isEmergency = false,
     ),
     EMERGENCY(
@@ -61,8 +61,8 @@ enum class VetServiceTier(
         arabicTitle = "خدمة الطوارئ",
         arabicSubtitle = "عاجل · استدعاء أقرب بيطري متصل بسرعة",
         minPriceSdg = 15_000,
-        maxPriceSdg = 45_000,
-        defaultPriceSdg = 25_000,
+        maxPriceSdg = 250_000,
+        defaultPriceSdg = 35_000,
         isEmergency = true,
     );
 
@@ -157,6 +157,8 @@ data class ServiceRequestRecord(
     val ownerLatitude: Double = 15.5007,
     val ownerLongitude: Double = 32.5599,
     val status: String = "open",
+    val vetConfirmedEnRoute: Boolean = false,
+    val vetPriceNote: String = "",
     val scheduledFor: Timestamp? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null,

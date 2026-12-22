@@ -39,8 +39,8 @@ service cloud.firestore {
              (!('offersRoutine' in data) || data.offersRoutine is bool) &&
              (!('offersEmergency' in data) || data.offersEmergency is bool) &&
              isValidOptionalPrice(data, 'consultationPriceSdg', 2000, 8000) &&
-             isValidOptionalPrice(data, 'routinePriceSdg', 6000, 20000) &&
-             isValidOptionalPrice(data, 'emergencyPriceSdg', 15000, 45000);
+             isValidOptionalPrice(data, 'routinePriceSdg', 6000, 100000) &&
+             isValidOptionalPrice(data, 'emergencyPriceSdg', 15000, 250000);
     }
 
     function isValidVetProfile(data) {
@@ -72,7 +72,9 @@ service cloud.firestore {
              data.categoryId is string && data.categoryId.size() >= 2 && data.categoryId.size() <= 40 &&
              (!('serviceTier' in data) || data.serviceTier in ['consultation', 'routine', 'emergency']) &&
              (!('priority' in data) || data.priority in ['normal', 'urgent']) &&
-             (!('quotedPriceSdg' in data) || (data.quotedPriceSdg is int && data.quotedPriceSdg >= 0 && data.quotedPriceSdg <= 45000)) &&
+             (!('quotedPriceSdg' in data) || (data.quotedPriceSdg is int && data.quotedPriceSdg >= 0 && data.quotedPriceSdg <= 250000)) &&
+             (!('vetConfirmedEnRoute' in data) || data.vetConfirmedEnRoute is bool) &&
+             (!('vetPriceNote' in data) || (data.vetPriceNote is string && data.vetPriceNote.size() <= 200)) &&
              data.description is string && data.description.size() >= 5 && data.description.size() <= 500 &&
              isValidCoord(data.ownerLatitude, data.ownerLongitude) &&
              data.status in ['open', 'scheduled', 'accepted', 'completed', 'cancelled'] &&
@@ -175,6 +177,7 @@ service cloud.firestore {
         incoming().keys().hasOnly([
           'ownerId', 'assignedVetId', 'region', 'categoryId',
           'serviceTier', 'priority', 'quotedPriceSdg',
+          'vetConfirmedEnRoute', 'vetPriceNote',
           'description', 'ownerLatitude', 'ownerLongitude',
           'status', 'scheduledFor', 'createdAt', 'updatedAt'
         ]) &&
@@ -193,11 +196,20 @@ service cloud.firestore {
             incoming().status == 'cancelled' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
           ) ||
-          // Assigned vet may accept or complete the request
+          // Assigned vet may confirm arrival & send the final service price, or complete the request
           (
-            request.auth.uid == existing().assignedVetId &&
-            incoming().status in ['accepted', 'completed'] &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            request.auth.uid == existing().assignedVetId && (
+              (
+                incoming().status == 'accepted' &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status', 'quotedPriceSdg', 'vetConfirmedEnRoute', 'vetPriceNote', 'updatedAt'
+                ])
+              ) ||
+              (
+                incoming().status == 'completed' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              )
+            )
           )
         );
 
@@ -224,7 +236,7 @@ service cloud.firestore {
              (!('vetName' in data) || (data.vetName is string && data.vetName.size() <= 80)) &&
              data.findings is string && data.findings.size() >= 5 && data.findings.size() <= 500 &&
              (!('treatment' in data) || (data.treatment is string && data.treatment.size() <= 300)) &&
-             data.costSdg is int && data.costSdg >= 0 && data.costSdg <= 100000 &&
+             data.costSdg is int && data.costSdg >= 0 && data.costSdg <= 250000 &&
              (!('checkupDateLabel' in data) || (data.checkupDateLabel is string && data.checkupDateLabel.size() <= 40)) &&
              data.createdAt is timestamp && data.createdAt <= request.time;
     }

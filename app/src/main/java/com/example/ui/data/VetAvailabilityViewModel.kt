@@ -71,6 +71,23 @@ class VetAvailabilityViewModel(
                 initialValue = FirestoreUiState.Loading,
             )
 
+    val incomingRequestsState: StateFlow<FirestoreUiState<List<ServiceRequestRecord>>> =
+        repository.observeAssignedRequests()
+            .map<List<ServiceRequestRecord>, FirestoreUiState<List<ServiceRequestRecord>>> { FirestoreUiState.Success(it) }
+            .catch { error ->
+                val firestoreError = generateSequence(error) { it.cause }
+                    .filterIsInstance<FirebaseFirestoreException>()
+                    .firstOrNull()
+                if (firestoreError == null && error is CancellationException) throw error
+                val rootError = firestoreError ?: error
+                emit(FirestoreUiState.Error(rootError.message ?: "تعذرت قراءة الطلبات الواردة."))
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000L),
+                initialValue = FirestoreUiState.Loading,
+            )
+
     init {
         viewModelScope.launch {
             repository.ensureOwnVetProfile(
@@ -215,6 +232,44 @@ class VetAvailabilityViewModel(
                 "تم حفظ بيانات الحساب البنكي وأسعار الخدمات بنجاح."
             } else {
                 "تعذر حفظ البيانات حاليًا. تحقق من الاتصال وأعد المحاولة."
+            }
+        }
+    }
+
+    fun confirmArrivalAndSendPrice(
+        requestId: String,
+        serviceTier: VetServiceTier,
+        finalPriceSdg: Int,
+        vetPriceNote: String,
+    ) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            _actionMessage.value = null
+            val result = repository.confirmEnRouteAndSendPrice(
+                requestId = requestId,
+                serviceTier = serviceTier,
+                finalPriceSdg = finalPriceSdg,
+                vetPriceNote = vetPriceNote,
+            )
+            _isMutating.value = false
+            _actionMessage.value = if (result.isSuccess) {
+                "تم تأكيد قدومك وإرسال السعر (${VetAvailabilityLogic.formatSdg(finalPriceSdg)}) للعميل."
+            } else {
+                "تعذر إرسال السعر وتأكيد القدوم حاليًا. تحقق من الاتصال وأعد المحاولة."
+            }
+        }
+    }
+
+    fun completeAssignedRequest(requestId: String) {
+        viewModelScope.launch {
+            _isMutating.value = true
+            _actionMessage.value = null
+            val result = repository.markRequestCompleted(requestId)
+            _isMutating.value = false
+            _actionMessage.value = if (result.isSuccess) {
+                "تم إنهاء الطلب وتحديث حالته إلى مكتمل."
+            } else {
+                "تعذر تحديث حالة الطلب حاليًا."
             }
         }
     }

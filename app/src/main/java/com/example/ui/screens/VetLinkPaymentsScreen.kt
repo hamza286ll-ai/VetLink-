@@ -86,10 +86,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.components.PaymentBrandIcon
+import com.example.ui.components.paymentMethodIdFromProvider
 import com.example.ui.components.VetLinkFooter
 import com.example.ui.components.VetResponsiveContainer
 import com.example.ui.data.AiCheckUiState
 import com.example.ui.data.ReceiptAiCheckResult
+import com.example.ui.data.ServiceRequestRecord
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetLinkAiVerifier
 import com.example.ui.data.VetLinkImageHelper
@@ -135,6 +137,7 @@ fun VetLinkPaymentsScreen(
     modifier: Modifier = Modifier,
     selectedServiceTier: VetServiceTier = VetServiceTier.ROUTINE,
     selectedVetRecord: VetProfileRecord? = null,
+    activeServiceRequest: ServiceRequestRecord? = null,
     currentUser: FirebaseUser? = null,
     onGoogleSignIn: () -> Unit = {},
     onOpenReceiptsInbox: () -> Unit = {},
@@ -145,7 +148,7 @@ fun VetLinkPaymentsScreen(
     val isEnglish = LocalAppLanguage.current.isEnglish
     val scope = rememberCoroutineScope()
     val aiVerifier = remember { VetLinkAiVerifier() }
-    val isUnlocked = isVetEnRouteConfirmed
+    val isUnlocked = isVetEnRouteConfirmed || activeServiceRequest?.vetConfirmedEnRoute == true
     var copiedAccountId by remember { mutableStateOf<String?>(null) }
 
     var receiptBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -155,7 +158,10 @@ fun VetLinkPaymentsScreen(
     var isSubmittingReceipt by remember { mutableStateOf(false) }
     var submittedReceiptId by remember { mutableStateOf<String?>(null) }
 
-    val expectedAmountSdg = selectedVetRecord?.priceForTier(selectedServiceTier)
+    val expectedAmountSdg = activeServiceRequest
+        ?.takeIf { it.quotedPriceSdg > 0L }
+        ?.quotedPriceSdg?.toInt()
+        ?: selectedVetRecord?.priceForTier(selectedServiceTier)
         ?: selectedServiceTier.defaultPriceSdg
     val defaultAccount = vetPaymentAccounts.first()
     val expectedProvider = selectedVetRecord?.takeIf { it.hasPayoutInfo }?.payoutBankOrWallet
@@ -1011,16 +1017,23 @@ internal fun PaymentAccountCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    PaymentBrandIcon(
+                        methodId = account.id,
+                        contentDescriptionText = providerLabel,
+                        size = 44.dp,
+                        modifier = Modifier.testTag("payment_icon_${account.id}"),
+                    )
+
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Text(
                             text = account.accountNumber,
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 20.sp,
-                                letterSpacing = 0.8.sp,
+                                fontSize = 18.sp,
+                                letterSpacing = 0.6.sp,
                                 fontFeatureSettings = "tnum",
                             ),
                             color = VetNavy,
@@ -1030,8 +1043,6 @@ internal fun PaymentAccountCard(
                             modifier = Modifier.weight(1f),
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(8.dp))
 
                     OutlinedButton(
                         onClick = onCopy,
@@ -1099,30 +1110,21 @@ internal fun PaymentAccountCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(
+                Column(
                     modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
-                    PaymentBrandIcon(
-                        methodId = account.id,
-                        contentDescriptionText = providerLabel,
-                        size = 48.dp,
-                        modifier = Modifier.testTag("payment_icon_${account.id}"),
+                    Text(
+                        text = stringResource(R.string.payments_provider_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VetTextMuted,
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text(
-                            text = stringResource(R.string.payments_provider_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = VetTextMuted,
-                        )
-                        Text(
-                            text = providerLabel,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = VetNavy,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    Text(
+                        text = providerLabel,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = VetNavy,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
 
                 Surface(
@@ -1294,15 +1296,20 @@ internal fun DirectVetPayoutCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    PaymentBrandIcon(
+                        methodId = paymentMethodIdFromProvider(vet.payoutBankOrWallet),
+                        contentDescriptionText = VetLinkTextLocalizer.provider(vet.payoutBankOrWallet, isEnglish),
+                        size = 42.dp,
+                    )
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Text(
                             text = vet.payoutAccountNumber,
                             style = MaterialTheme.typography.titleMedium.copy(
-                                letterSpacing = 0.8.sp,
+                                letterSpacing = 0.6.sp,
                                 fontFeatureSettings = "tnum",
                             ),
                             color = VetNavy,
@@ -1312,7 +1319,6 @@ internal fun DirectVetPayoutCard(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
                     OutlinedButton(
                         onClick = onCopy,
                         modifier = Modifier

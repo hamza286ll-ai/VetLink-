@@ -40,6 +40,7 @@ import com.example.ui.components.VetLinkBottomNavBar
 import com.example.ui.components.VetLinkNavigationSheet
 import com.example.ui.components.VetLinkTopChrome
 import androidx.credentials.CredentialManager
+import com.example.ui.data.ServiceRequestRecord
 import com.example.ui.data.VetAvailabilityLogic
 import com.example.ui.data.VetAvailabilityRepository
 import com.example.ui.data.VetProfileRecord
@@ -169,6 +170,26 @@ fun VetLinkApp(
     var emergencyDistanceKm by remember { mutableStateOf<Double?>(null) }
     var emergencyFeedback by remember { mutableStateOf<String?>(null) }
     var isVetEnRouteConfirmed by remember { mutableStateOf(false) }
+    var ownRequests by remember { mutableStateOf<List<ServiceRequestRecord>>(emptyList()) }
+    var activeRequestId by remember { mutableStateOf<String?>(null) }
+    var isCreatingRequest by remember { mutableStateOf(false) }
+    var requestFeedback by remember { mutableStateOf<String?>(null) }
+
+    val activeServiceRequest = remember(ownRequests, activeRequestId, selectedVetRecord) {
+        val byId = activeRequestId?.let { id -> ownRequests.firstOrNull { it.id == id } }
+        byId ?: selectedVetRecord?.let { vet ->
+            val targetId = vet.id.ifBlank { vet.ownerUid }
+            ownRequests.firstOrNull {
+                it.assignedVetId == targetId && it.status !in listOf("cancelled", "completed")
+            }
+        }
+    }
+
+    LaunchedEffect(activeServiceRequest?.vetConfirmedEnRoute) {
+        if (activeServiceRequest?.vetConfirmedEnRoute == true) {
+            isVetEnRouteConfirmed = true
+        }
+    }
 
     val googleSignInFlow: () -> Unit = {
         authError = null
@@ -234,11 +255,19 @@ fun VetLinkApp(
         val uid = currentUser?.uid
         if (uid == null) {
             verifiedVets = emptyList()
+            ownRequests = emptyList()
         } else {
             val repo = runCatching { VetAvailabilityRepository(context) }.getOrNull()
-            repo?.observeVerifiedVets()
-                ?.catch { verifiedVets = emptyList() }
-                ?.collect { vets -> verifiedVets = vets }
+            launch {
+                repo?.observeVerifiedVets()
+                    ?.catch { verifiedVets = emptyList() }
+                    ?.collect { vets -> verifiedVets = vets }
+            }
+            launch {
+                repo?.observeOwnRequests()
+                    ?.catch { ownRequests = emptyList() }
+                    ?.collect { reqs -> ownRequests = reqs }
+            }
         }
     }
 
@@ -301,7 +330,7 @@ fun VetLinkApp(
                 currentScreen = VetLinkScreen.ROUTE_TRACKING
                 val repoRegion = if (VetLinkLocationHelper.isAllRegions(vet.region)) "الخرطوم" else vet.region
                 coroutineScope.launch {
-                    runCatching {
+                    val result = runCatching {
                         VetAvailabilityRepository(context).createServiceRequest(
                             region = repoRegion,
                             categoryId = selectedCategoryId ?: "doctors",
@@ -313,7 +342,49 @@ fun VetLinkApp(
                             serviceTier = VetServiceTier.EMERGENCY,
                             quotedPriceSdg = vetPrice,
                         )
+                    }.getOrNull()
+                    val createdId = result?.getOrNull()
+                    if (createdId != null) {
+                        activeRequestId = createdId
+                        requestFeedback = context.getString(R.string.tracking_request_sent_msg)
                     }
+                }
+            }
+        }
+    }
+
+    val sendRequestToSelectedVetFlow: () -> Unit = {
+        val vet = selectedVetRecord
+        if (currentUser == null) {
+            requestFeedback = context.getString(R.string.tracking_sign_in_to_request)
+        } else if (vet != null) {
+            isCreatingRequest = true
+            requestFeedback = null
+            val detected = (locationState as? LocationUiState.Detected)?.result
+            val center = VetLinkLocationHelper.supportedRegionCenters.firstOrNull { it.name == selectedRegion }
+                ?: VetLinkLocationHelper.supportedRegionCenters.first()
+            val lat = detected?.latitude ?: center.latitude
+            val lon = detected?.longitude ?: center.longitude
+            val repoRegion = if (VetLinkLocationHelper.isAllRegions(vet.region)) "الخرطوم" else vet.region
+            coroutineScope.launch {
+                val res = VetAvailabilityRepository(context).createServiceRequest(
+                    region = repoRegion,
+                    categoryId = selectedCategoryId ?: "doctors",
+                    description = "طلب ${selectedServiceTier.arabicTitle} — ${vet.displayName}",
+                    ownerLatitude = lat,
+                    ownerLongitude = lon,
+                    scheduledForTomorrow9Am = false,
+                    assignedVetId = vet.id.ifBlank { vet.ownerUid },
+                    serviceTier = selectedServiceTier,
+                    quotedPriceSdg = vet.priceForTier(selectedServiceTier),
+                )
+                isCreatingRequest = false
+                val createdId = res.getOrNull()
+                if (createdId != null) {
+                    activeRequestId = createdId
+                    requestFeedback = context.getString(R.string.tracking_request_sent_msg)
+                } else {
+                    requestFeedback = context.getString(R.string.avail_sync_error)
                 }
             }
         }
@@ -551,6 +622,8 @@ fun VetLinkApp(
                         selectedVetRecord = vet
                         selectedVetName = vet.displayName
                         emergencyDistanceKm = null
+                        activeRequestId = null
+                        requestFeedback = null
                         isVetEnRouteConfirmed = false
                         currentScreen = VetLinkScreen.ROUTE_TRACKING
                     },
@@ -670,6 +743,10 @@ fun VetLinkApp(
                     selectedServiceTier = selectedServiceTier,
                     selectedVetRecord = selectedVetRecord,
                     emergencyDistanceKm = emergencyDistanceKm,
+                    activeServiceRequest = activeServiceRequest,
+                    isCreatingRequest = isCreatingRequest,
+                    requestFeedback = requestFeedback,
+                    onSendRequestToVet = sendRequestToSelectedVetFlow,
                 )
 
                 VetLinkScreen.PAYMENTS -> VetLinkPaymentsScreen(
@@ -681,6 +758,7 @@ fun VetLinkApp(
                     modifier = Modifier.fillMaxSize(),
                     selectedServiceTier = selectedServiceTier,
                     selectedVetRecord = selectedVetRecord,
+                    activeServiceRequest = activeServiceRequest,
                     currentUser = currentUser,
                     onGoogleSignIn = googleSignInFlow,
                     onOpenReceiptsInbox = { currentScreen = VetLinkScreen.RECEIPTS_INBOX },
